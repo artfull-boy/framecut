@@ -1,6 +1,15 @@
 // Keeps the website version working without internet after the first visit.
 const CACHE = 'framecut-VERSION',
-  FILES = ['./', 'icon.svg', 'manifest.webmanifest', 'engine/ort.bin', 'engine/wasm.bin', 'engine/face.bin', 'engine/model.bin'];
+  FILES = [
+    './',
+    'icon.svg',
+    'manifest.webmanifest',
+    'engine/ort.bin',
+    'engine/wasm.bin',
+    'engine/face.bin',
+    'engine/model.bin',
+    'engine/people.bin',
+  ];
 self.addEventListener('install', e =>
   e.waitUntil(
     caches

@@ -9,6 +9,7 @@ New
 - "Add two different ideas" builds two more versions that really differ, for YouTube's dynamic thumbnails and A/B tests. Each version can have its own title, and the titles are saved with the pictures.
 - A free edition with Microsoft's Fluent emoji, which may be shared. Mac, iPhone and iPad show their own emoji.
 - The page now forbids itself any connection to the internet, so photos cannot leave it.
+- A much better cutout. A second model brings back dark hair at night, the arm that holds the camera, hands and clothes that were lost before.
 - On phones, your photos and words come first and the thumbnail stays in sight while you edit.
 - The same app can be built as a website that also works offline.
 

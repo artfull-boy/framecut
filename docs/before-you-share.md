@@ -22,7 +22,7 @@ The repository is built so that it can be made public. These points are still op
 
 1. GitHub, Settings, General, "Change repository visibility".
 2. Push a tag such as `v6.0.0`. The Release workflow tests the app and attaches `Framecut.html`.
-3. For a website, choose "GitHub Actions" under Settings, Pages, and start the "Website" workflow in the Actions tab. On a free account, GitHub Pages needs a public repository. The website is about 52 MB for a first visit with a cutout and then works offline. GitHub's soft limit is 100 GB a month, which is about 2,000 first visits.
+3. For a website, choose "GitHub Actions" under Settings, Pages, and start the "Website" workflow in the Actions tab. On a free account, GitHub Pages needs a public repository. The website is about 56 MB for a first visit with a cutout and then works offline. GitHub's soft limit is 100 GB a month, which is about 1,800 first visits.
 
 ## Known limits
 

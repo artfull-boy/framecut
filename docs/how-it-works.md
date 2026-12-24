@@ -21,7 +21,7 @@ Projects are saved in IndexedDB in the browser (`06-store.js`). Your own fonts a
 |---|---|
 | `00-base.js` | Helpers, and reading the parts packed into the page |
 | `01-pixels.js` | Light, colour and edges |
-| `02-cutout.js` | The person cutout, in a worker. A model finds the person, a second small one finds faces |
+| `02-cutout.js` | The person cutout, in a worker. One model finds the outline, a second adds hair, arms and clothes that the first one missed, a third finds faces |
 | `03-text.js` | Title looks, line breaks, stretching Arabic letters |
 | `04-render.js` | Draws a layer |
 | `05-geometry.js` | Where things are |
@@ -35,6 +35,13 @@ Projects are saved in IndexedDB in the browser (`06-store.js`). Your own fonts a
 | `12-checks.js`, `14-check.js` | The checks and the Check page |
 | `13-start.js` | The Templates page |
 | `99-boot.js` | Keyboard, paste, start |
+
+## The cutout
+
+1. The face finder looks for faces.
+2. IS-Net draws the outline, once for the whole picture and once closer around each of the two biggest faces.
+3. MediaPipe's model looks at a square around the face. It knows hair, skin and clothes, but its edges are coarse. So it only adds pieces that are clearly missing, that hang together with this face, and that have no head of their own (that would be somebody else). In a check with 72 real thumbnails it changed about one in five and left the others exactly as they were.
+4. Loose bits are dropped and the edge is moved onto the real edge in the photo.
 
 ## Add a template
 

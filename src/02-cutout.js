@@ -18,7 +18,7 @@ const gunzip = async u8 =>
   new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 
 const cutWorkerSrc = `
-let seg, det;
+let seg, det, people;
 async function boot(d){
   ort.env.wasm.numThreads=1; ort.env.wasm.simd=true; ort.env.logLevel='error';
   // Safari does not let a file opened from disk fetch its own blobs, so the engine is handed over directly.
@@ -29,6 +29,8 @@ async function boot(d){
 onmessage=async e=>{const d=e.data;try{
   if(d.op==='boot'){await boot(d);postMessage({id:d.id,ok:1});return}
   if(d.op==='model'){seg=await ort.InferenceSession.create(d.model,{executionProviders:['wasm'],logSeverityLevel:3});postMessage({id:d.id,ok:1});return}
+  if(d.op==='people-model'){people=await ort.InferenceSession.create(d.model,{executionProviders:['wasm'],logSeverityLevel:3});postMessage({id:d.id,ok:1});return}
+  if(d.op==='people'){const r=await people.run({[people.inputNames[0]]:new ort.Tensor('float32',d.x,[1,256,256,3])});postMessage({id:d.id,y:r[people.outputNames[0]].data.slice()});return}
   if(d.op==='face'){const r=await det.run({input:new ort.Tensor('float32',d.x,[1,3,240,320])});postMessage({id:d.id,scores:r.scores.data.slice(),boxes:r.boxes.data.slice()});return}
   if(d.op==='seg'){const r=await seg.run({[seg.inputNames[0]]:new ort.Tensor('float32',d.x,[1,3,1024,1024])});const m=r[seg.outputNames[0]].data.slice();postMessage({id:d.id,m},[m.buffer])}
 }catch(err){postMessage({id:d.id,error:String(err&&err.message||err)})}}`;
@@ -38,6 +40,7 @@ const Cut = {
   n: 0,
   wait: new Map(),
   hasModel: false,
+  hasPeople: false,
   call(msg, tr = []) {
     return new Promise((ok, no) => {
       const id = ++this.n;
@@ -74,6 +77,7 @@ const Cut = {
     this.w = null;
     this.ready = null;
     this.hasModel = false;
+    this.hasPeople = false;
     for (const p of this.wait.values()) p.no(Error('stopped'));
     this.wait.clear();
   },
@@ -205,10 +209,161 @@ const Cut = {
       }
     }
     step(views.length, views.length);
+    if (!box)
+      for (const f of (faces || []).slice(0, 2)) {
+        const found = out[Math.round((f.y + f.h / 2) * h) * w + Math.round((f.x + f.w / 2) * w)] > 0.5;
+        if (found || f === faces[0]) await this.complete(c, out, w, h, f);
+      }
     keepMain(out, w, h, faces);
     return refineMask(c, out, w, h);
   },
+
+  // A second, small model knows hair, skin and clothes. It sees dark hair at night and an arm that holds the camera, which the
+  // first one sometimes drops. Its edges are coarse, so it only adds what is missing and leaves a good cutout alone.
+  async complete(c, a, w, h, f) {
+    if (f.h * c.height < 40) return;
+    if (!this.hasPeople) {
+      const model = await gunzip(await enginePart('people'));
+      await this.call({ op: 'people-model', model }, [model.buffer]);
+      this.hasPeople = true;
+    }
+    await this.addMissing(c, a, w, h, f, { reach: 1.3, head: true });
+    const goesOn = await this.addMissing(c, a, w, h, f, { reach: 2.3 });
+    if (goesOn) await this.addMissing(c, a, w, h, f, { reach: 4, from: 2.3 });
+  },
+
+  // Looks at a square around one face. reach is half its side, in face heights. Returns true if the person goes on beyond the left or
+  // right border. The next, wider look then only adds what crosses that border (from).
+  async addMissing(c, a, w, h, f, { reach, head, from }) {
+    const N = 256,
+      n = N * N,
+      fh = f.h * c.height,
+      side = fh * reach * 2,
+      x0 = (f.x + f.w / 2) * c.width - side / 2,
+      y0 = f.y * c.height - (head ? fh * 0.95 : fh * (0.7 + (reach - 2.3) * 0.6)),
+      z = N / side,
+      look = src => {
+        const t = mk(N, N),
+          g = t.getContext('2d', { willReadFrequently: true });
+        g.imageSmoothingQuality = 'high';
+        g.drawImage(src, -x0 * z, -y0 * z, c.width * z, c.height * z);
+        return g.getImageData(0, 0, N, N).data;
+      },
+      d = look(c),
+      x = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) x[i * 3 + j] = d[i * 4 + j] / 255;
+    const { y } = await this.call({ op: 'people', x }, [x.buffer]);
+    const have = look(maskCanvas(a, w, h)),
+      sure = new Float32Array(n), // how sure it is that this is the person
+      heads = new Float32Array(n), // hair or face, of anybody
+      extras = new Float32Array(n); // hats, rings, headphones, things in a hand
+    for (let i = 0; i < n; i++) {
+      let top = -Infinity,
+        sum = 0;
+      for (let j = 0; j < 6; j++) top = Math.max(top, y[i * 6 + j]);
+      const p = [0, 0, 0, 0, 0, 0]; // background, hair, body, face, clothes, other
+      for (let j = 0; j < 6; j++) sum += p[j] = Math.exp(y[i * 6 + j] - top);
+      heads[i] = (p[1] + p[3]) / sum;
+      sure[i] = head ? heads[i] : (p[1] + p[2] + p[3] + p[4]) / sum;
+      extras[i] = p[5] / sum;
+    }
+    // only what hangs together with this face
+    const fx = Math.round((f.x * c.width - x0) * z),
+      fy = Math.round((f.y * c.height - y0) * z),
+      fw = f.w * c.width * z,
+      ft = fh * z,
+      seeds = [];
+    for (let j = 0.35; j < 0.66; j += 0.1)
+      for (let i = 0.35; i < 0.66; i += 0.1) seeds.push(Math.round(fy + ft * j) * N + Math.round(fx + fw * i));
+    const least = head ? 0.5 : 0.55;
+    if (!from) {
+      const touching = grow(flood(sure, seeds, N, least), N, 5);
+      for (let i = 0; i < n; i++) if (touching[i]) sure[i] += extras[i];
+    }
+    const mine = grow(flood(sure, seeds, N, least), N, 1),
+      lo = head ? 0.35 : 0.45,
+      hi = head ? 0.6 : 0.7,
+      miss = new Float32Array(n);
+    let all = 0,
+      border = 0;
+    for (let i = 0; i < n; i++) {
+      sure[i] = mine[i] ? clamp((sure[i] - lo) / 0.4) : 0;
+      if (sure[i] <= hi) continue;
+      all++;
+      if (i % N < 2 || i % N > N - 3) border++;
+      if (have[i * 4 + 3] < 0.35 * 255) miss[i] = 1;
+    }
+    // a missing piece with a head of its own is somebody else
+    let count = 0;
+    const seen = new Uint8Array(n),
+      wide = grow(miss, N, 1);
+    for (let i = 0; i < n; i++) {
+      if (!wide[i] || seen[i]) continue;
+      const piece = flood(wide, [i], N, 0.5);
+      let other = 0,
+        size = 0,
+        crosses = !from;
+      for (let k = 0; k < n; k++) {
+        if (!piece[k]) continue;
+        seen[k] = 1;
+        size += miss[k];
+        const px = k % N,
+          py = (k / N) | 0,
+          own = px > fx - fw * 0.7 && px < fx + fw * 1.7 && py > fy - ft * 0.7 && py < fy + ft * 1.25;
+        if (miss[k] && !own && heads[k] > 0.45) other++;
+        if (from && Math.abs(Math.abs(px - N / 2) - (N / 2) * (from / reach)) < 3) crosses = true;
+      }
+      if (!crosses || (!head && other > 0.06 * fw * ft)) for (let k = 0; k < n; k++) miss[k] *= piece[k] ? 0 : 1;
+      else count += size;
+    }
+    if (count < all * (head ? 0.04 : from ? 0.005 : 0.05)) return border > 4;
+    const near = blurPlane(miss, N, N, Math.max(1, Math.round(4 / reach)), 2);
+    for (let i = 0; i < n; i++) sure[i] *= clamp(near[i] * 3);
+    const t = mk(w, h),
+      q = t.getContext('2d', { willReadFrequently: true }),
+      k = w / c.width;
+    q.imageSmoothingQuality = 'high';
+    q.drawImage(maskCanvas(sure, N, N), x0 * k, y0 * k, side * k, side * k);
+    const add = q.getImageData(0, 0, w, h).data;
+    for (let i = 0; i < a.length; i++) a[i] = Math.max(a[i], add[i * 4 + 3] / 255);
+    return border > 4;
+  },
 };
+
+// A plane of numbers from 0 to 1 as the transparency of a picture
+function maskCanvas(a, w, h) {
+  const m = mk(w, h),
+    g = m.getContext('2d'),
+    im = g.createImageData(w, h);
+  for (let i = 0; i < a.length; i++) im.data[i * 4 + 3] = 255 * a[i];
+  g.putImageData(im, 0, 0);
+  return m;
+}
+// Everything above a limit that is connected to the starting points, on an n x n grid
+function flood(a, from, n, limit) {
+  const out = new Uint8Array(n * n),
+    todo = from.filter(i => i >= 0 && i < n * n && a[i] > limit);
+  for (const i of todo) out[i] = 1;
+  while (todo.length) {
+    const i = todo.pop(),
+      x = i % n;
+    for (const k of [x ? i - 1 : -1, x < n - 1 ? i + 1 : -1, i - n, i + n])
+      if (k >= 0 && k < n * n && !out[k] && a[k] > limit) {
+        out[k] = 1;
+        todo.push(k);
+      }
+  }
+  return out;
+}
+// Makes the marked area r cells larger on every side
+function grow(a, n, r) {
+  const out = new Uint8Array(n * n);
+  for (let i = 0; i < n * n; i++)
+    if (a[i])
+      for (let y = Math.max(0, ((i / n) | 0) - r); y <= Math.min(n - 1, ((i / n) | 0) + r); y++)
+        for (let x = Math.max(0, (i % n) - r); x <= Math.min(n - 1, (i % n) + r); x++) out[y * n + x] = 1;
+  return out;
+}
 
 // Drop stray islands, keep every person that has a face plus anything sizeable they hold.
 function keepMain(a, w, h, faces) {

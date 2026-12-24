@@ -5,6 +5,7 @@ The full licence texts are in [licenses/NOTICES.txt](licenses/NOTICES.txt). They
 | Part | Where it comes from | Licence |
 |---|---|---|
 | Cutout model: isnet-general-use, stored in 8 bit here | [DIS](https://github.com/xuebinqin/DIS), ONNX file from the [rembg](https://github.com/danielgatis/rembg) releases | Apache 2.0 for the code. The training photos (DIS5K) have their own terms, see [before you share](docs/before-you-share.md). |
+| Second look for hair, arms and clothes: MediaPipe Selfie Multiclass, turned into ONNX and stored in 8 bit here | [Google](https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-Selfie-Multiclass) | Apache 2.0 |
 | Face finder: Ultra-Light-Fast-Generic-Face-Detector, RFB-320 | [Linzaer](https://github.com/Linzaer/Ultra-Light-Fast-Generic-Face-Detector-1MB) | MIT |
 | ONNX Runtime Web 1.17.3 | npm `onnxruntime-web` | MIT |
 | Emoji: Fluent Emoji, 3D style | [Microsoft](https://github.com/microsoft/fluentui-emoji), from npm `@lobehub/fluent-emoji-3d` 1.1.0 | MIT |

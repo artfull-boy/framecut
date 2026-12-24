@@ -20,7 +20,7 @@ AI is used for one thing only, deciding which pixels are you. **Your face is nev
 
 - **Fifteen designs, wide and tall.** Every one is made of normal layers. Move, change, hide, lock or delete any part, or start from a blank canvas.
 - **Arabic done properly.** Eleven Arabic fonts, right to left text, and a slider that stretches the joining stroke (kashida) without breaking the letters. Latin fonts are there too, and you can add your own.
-- **Cutout in one click.** It runs on your computer. Fix the edge with a brush, or draw the outline by hand.
+- **Cutout in one click.** It runs on your computer, and it keeps dark hair at night and the arm that holds the camera. Fix the edge with a brush, or draw the outline by hand.
 - **Your look stays.** Pick your title style and colors once. Save any design as your own template for the next video.
 - **Flags, maps, emoji, shapes.** Every country as a flag and on a real map you can edit.
 - **Several versions.** YouTube accepts up to three thumbnails for one video. Framecut builds different ideas, tells you when two of them look too much alike, and saves all of them with their titles.
@@ -40,7 +40,7 @@ You need [Node.js](https://nodejs.org) 20 or newer. The build itself has no depe
 ```sh
 git clone <this repository>
 cd framecut
-npm run build        # dist/Framecut.html, the whole app in one 61 MB file
+npm run build        # dist/Framecut.html, the whole app in one 65 MB file
 npm run build:lite   # dist/lite.html, 16 MB, without the cutout. Quick to reload while you work on it
 npm run build:site   # dist/site/, the same app as a website that also works offline
 ```

@@ -41,6 +41,16 @@ export default async t => {
       return !!me && !!X.pic(me).mask;
     }),
   );
+  // The first model alone cuts this person's dark hair off, because the street behind it is dark too.
+  const hair = await page.evaluate(() => {
+    const { X } = window.F,
+      m = X.pic(X.pic(X.s.P.me).mask),
+      d = m.canvas.getContext('2d').getImageData(m.w * 0.6, m.h * 0.145, m.w * 0.08, m.h * 0.04).data;
+    let sum = 0;
+    for (let i = 3; i < d.length; i += 4) sum += d[i];
+    return sum / (d.length / 4) / 255;
+  });
+  ok('dark hair at night is kept', hair > 0.95, hair.toFixed(2));
   await t.template('arrive').click();
   await page.waitForTimeout(600);
   const f = await t.download(() => page.click('#export'));

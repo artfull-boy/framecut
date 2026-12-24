@@ -91,6 +91,7 @@ const parts = {
   wasm: () => gzip('vendor/ort-wasm-simd.wasm'),
   face: () => read('models/face.onnx'),
   model: () => gzip('models/isnet.onnx'),
+  people: () => gzip('models/people.onnx'),
 };
 const engine =
   lite || site

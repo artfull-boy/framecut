@@ -204,6 +204,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 APACHE LICENSE 2.0
 ==============================================================================
 Permanent Marker (font): Copyright (c) 2010 by Font Diner, Inc. All rights reserved.
+MediaPipe Selfie Multiclass Segmentation (finds hair, arms and clothes): Copyright Google LLC. Changed here: turned into ONNX, weights stored in 8 bit.
 IS-Net general use, from the DIS project (cutout model): Copyright by its authors, github.com/xuebinqin/DIS. Changed here: weights stored in 8 bit.
 
 Apache License

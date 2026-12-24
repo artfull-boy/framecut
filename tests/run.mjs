@@ -42,7 +42,7 @@ for (const name of suites) {
       if (!value) {
         failed.push(`${name}: ${label} ${note}`);
         console.log(`  FAIL ${label}`, note);
-      } else if (opt.verbose !== undefined) console.log(`  ok   ${label}`);
+      } else if ('verbose' in opt) console.log(`  ok   ${label}`);
     },
     forgive() {
       problems.length = 0;
