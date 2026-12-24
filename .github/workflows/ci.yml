@@ -1,0 +1,64 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Framecut
+          path: dist/Framecut.html
+          retention-days: 7
+
+  browsers:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { browser: chromium, suites: 'privacy,start,editor,projects,phone' }
+          - { browser: firefox, suites: 'privacy,start,editor,projects,phone' }
+          - { browser: webkit, suites: 'privacy,start,editor,projects,phone' }
+          - { browser: chromium, suites: elements, more: '--only=vlog,map,versus' }
+    name: ${{ matrix.browser }} ${{ matrix.suites == 'elements' && 'templates' || '' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: Framecut
+          path: dist
+      - run: node tests/run.mjs --browser=${{ matrix.browser }} --suite=${{ matrix.suites }} ${{ matrix.more }}
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: screenshots-${{ strategy.job-index }}
+          path: test-results
+          if-no-files-found: ignore
+          retention-days: 7

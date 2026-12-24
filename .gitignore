@@ -1,0 +1,9 @@
+node_modules/
+dist/
+test-results/
+
+# Your own emoji artwork, portrait and backdrops. Never publish these.
+private/
+
+.DS_Store
+*.log

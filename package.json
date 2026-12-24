@@ -1,0 +1,27 @@
+{
+  "name": "framecut",
+  "version": "6.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "description": "YouTube thumbnails from your own photos. One HTML file that runs offline in the browser.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:lite": "node build.mjs --lite",
+    "build:site": "node build.mjs --site",
+    "build:mine": "node build.mjs --mine",
+    "format": "prettier --write src build.mjs tests",
+    "lint": "prettier --check src build.mjs tests && eslint . && node tests/names.mjs",
+    "test": "node tests/run.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3"
+  }
+}

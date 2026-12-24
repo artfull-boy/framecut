@@ -1,0 +1,5 @@
+src/index.html
+dist
+private
+vendor
+node_modules

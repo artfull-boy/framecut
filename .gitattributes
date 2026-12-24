@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.onnx binary
+*.wasm binary
+*.woff2 binary
+*.webp binary
+*.jpg binary
+*.png binary
+vendor/* linguist-vendored
+assets/world.json linguist-generated
+LICENSE text

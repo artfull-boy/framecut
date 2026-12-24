@@ -1,0 +1,66 @@
+{
+  "vlogger": {
+    "file": "vlogger.jpg",
+    "name": "Sample vlogger",
+    "faces": [
+      {
+        "x": 0.548893392086029,
+        "y": 0.20779842045158148,
+        "w": 0.18083810806274414,
+        "h": 0.43955716770142317
+      }
+    ],
+    "credit": "AI-generated person, does not exist. Made with Canva."
+  },
+  "vloggercut": {
+    "file": "vloggercut.jpg",
+    "name": "Sample vlogger, cut out",
+    "faces": [
+      {
+        "x": 0.45249119400978083,
+        "y": 0.13634929060935974,
+        "w": 0.26318450768788654,
+        "h": 0.26663410663604736
+      }
+    ],
+    "mask": "vloggermask",
+    "credit": "AI-generated person, does not exist. Made with Canva."
+  },
+  "vloggermask": {
+    "file": "vloggermask.png",
+    "name": "Mask",
+    "isMask": true
+  },
+  "galata": {
+    "file": "galata.jpg",
+    "name": "Galata Tower",
+    "faces": [],
+    "credit": "“Istanbul: Galata Tower” by Alberto D'Ottavi, CC BY 2.0",
+    "link": "https://www.flickr.com/photos/hexholden/3055907384",
+    "spot": [
+      0.595,
+      0.27
+    ]
+  },
+  "coffee": {
+    "file": "coffee.jpg",
+    "name": "Turkish coffee",
+    "faces": [],
+    "credit": "“Istanbul, Turkey” by Robbie Shade, CC BY 2.0",
+    "link": "https://www.flickr.com/photos/rjshade/7979631350"
+  },
+  "lamps": {
+    "file": "lamps.jpg",
+    "name": "Grand Bazaar",
+    "faces": [],
+    "credit": "“Grand Bazaar” by Tracy Hunter, CC BY 2.0",
+    "link": "https://www.flickr.com/photos/tracyhunter/5355408127"
+  },
+  "ferry": {
+    "file": "ferry.jpg",
+    "name": "Bosphorus ferry",
+    "faces": [],
+    "credit": "“crossing Bosphorus” by halbag, CC BY 2.0",
+    "link": "https://www.flickr.com/photos/albalb/4868565862"
+  }
+}

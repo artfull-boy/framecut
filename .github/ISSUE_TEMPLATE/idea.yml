@@ -1,0 +1,15 @@
+name: Idea
+description: Something that would make thumbnails better or quicker
+labels: [idea]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to make
+      description: Describe the thumbnail or the step that is hard today. A link to a video with the look you want is great.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea

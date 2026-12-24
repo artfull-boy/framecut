@@ -1,0 +1,40 @@
+{
+ "framecut": 4,
+ "P": {
+  "id": "v4",
+  "name": "Brussels, part 1",
+  "title": "يومي الأول في بروكسل",
+  "words": "أول مرة في بلجيكا",
+  "hi": [
+   3
+  ],
+  "number": "",
+  "ep": "ج ١",
+  "country": "be",
+  "mapNames": null,
+  "me": "sme",
+  "place": null,
+  "thing": null,
+  "side": null,
+  "fmt": "wide",
+  "look": {
+   "voice": "solid",
+   "style": "clean",
+   "color": "#ffffff",
+   "accent": "#ffd21f",
+   "edge": "#0b0b0c",
+   "outline": false
+  }
+ },
+ "V": [],
+ "cur": 0,
+ "assets": [
+  {
+   "id": "sme",
+   "name": "Portrait",
+   "face": null,
+   "src": "",
+   "mask": null
+  }
+ ]
+}

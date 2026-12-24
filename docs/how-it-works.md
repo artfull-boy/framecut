@@ -1,0 +1,73 @@
+# How it works
+
+`build.mjs` puts everything into one HTML file: the styles, the code, the fonts, the pictures and the cutout model. There is no bundler. The files in `src/` share one scope and run in the order of their numbers, so a name defined in `03-text.js` can be used in `07-templates.js`. `npm run lint` checks that every name exists and is used.
+
+## The data
+
+| Name | What it is |
+|---|---|
+| `P` | The project: your photos (`shot`, `me`, `place`, `thing`), your words (`a` the small line, `b` the big word, `ep`, `number`, `title`), country, emoji, format and look. |
+| `V` | One to three versions. Each has a template, a list of layers and, if you like, its own title. |
+| A layer | A plain object: `kind` (`text`, `image`, `emoji`, `flag`, `map`, `shape`, `shade` and so on), position `x` and `y` of its middle, size `w` and `h`, and its settings. |
+| `PICS` | The photos. Layers only hold the id of a photo, so undo steps cost almost nothing. |
+
+Positions use a grid of 1280 × 720, or 720 × 1280 for tall covers, whatever size is exported.
+
+Projects are saved in IndexedDB in the browser (`06-store.js`). Your own fonts and templates have their own database (`08-mine.js`).
+
+## The files
+
+| File | Job |
+|---|---|
+| `00-base.js` | Helpers, and reading the parts packed into the page |
+| `01-pixels.js` | Light, colour and edges |
+| `02-cutout.js` | The person cutout, in a worker. A model finds the person, a second small one finds faces |
+| `03-text.js` | Title looks, line breaks, stretching Arabic letters |
+| `04-render.js` | Draws a layer |
+| `05-geometry.js` | Where things are |
+| `06-store.js` | Saving, loading, project files, V3 and V4 projects |
+| `07-templates.js` | The templates |
+| `08-app.js` | The state, undo, versions |
+| `08-mine.js` | Your fonts and templates, ideas for more versions |
+| `09-editor.js` | Mouse, touch and brush on the canvas |
+| `10-panels.js` | Layers, settings, the strip |
+| `11-dialogs.js` | Pickers, export, project files |
+| `12-checks.js`, `14-check.js` | The checks and the Check page |
+| `13-start.js` | The Templates page |
+| `99-boot.js` | Keyboard, paste, start |
+
+## Add a template
+
+Add an object to `TEMPLATES` in `07-templates.js`:
+
+```js
+{
+  id: 'corner',
+  name: 'Corner title',
+  needs: ['me', 'cut', 'place'],
+  why: 'You on the right, the title in the top corner.',
+  build: k => {
+    k.bg(k.P.place, {}, { color: 8 }); // the place fills the picture
+    k.shade('top', 0.5); // a dark fade so the words can be read
+    k.person({ faceH: 0.45, cx: 0.78, cy: 0.45 }, { on: k.P.place }); // face height and middle, as parts of the picture
+    k.title([0.04, 0.06, 0.55, 0.5]); // left, top, right, bottom
+    k.badge(); // the episode tag, if there is one
+  },
+},
+```
+
+`k` holds the helpers and what you may need to decide: `k.tall`, `k.rtl`, `k.W`, `k.H`, `k.mask` (the cutout) and `k.S` (1 when the person stands on the right, -1 on the left). `k.px(x)` and `k.area(...)` turn a position around when the person changes sides.
+
+Then look at it with a long word and a short word, in Arabic and in English, wide and tall, with the person on both sides, and run
+
+```sh
+npm run build
+npm test -- --suite=elements --only=corner
+npm test -- --suite=elements --only=corner --format=tall
+```
+
+That test selects every part, moves it, changes it, hides it, locks it and deletes it.
+
+## Test hooks
+
+Open the file with `?dev` to get `window.F.X`, which holds the inner functions the tests use. `?fresh` starts without the saved project. `?deviceemoji` shows the emoji of your device, as Mac, iPhone and iPad do.
