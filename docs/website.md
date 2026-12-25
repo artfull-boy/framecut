@@ -25,9 +25,9 @@ Only write what is true. No invented reviews, ratings or numbers of users: Googl
 
 Do this once. It is free.
 
-1. Open [Google Search Console](https://search.google.com/search-console), "Add property", choose "Domain", and enter `framecut.art`.
-2. Google shows a text that begins with `google-site-verification=`. Add it as a TXT record with the name `@` where the DNS of the domain is managed. If the domain uses Vercel's name servers, that is [Vercel, Domains](https://vercel.com/dashboard/domains), framecut.art, Add record. If not, it is the shop where the domain was bought. Then press Verify. It can take some minutes.
-3. Open "Sitemaps", enter `https://www.framecut.art/sitemap.xml` and submit.
+1. Open [Google Search Console](https://search.google.com/search-console), choose "URL prefix" and enter `https://www.framecut.art/`.
+2. Open "HTML tag". Google shows a line with `google-site-verification`. Put the text after `content=` into `GOOGLE` in `site/pages.mjs`, push, wait two minutes, and press Verify. The tag has to stay on the site.
+3. Open "Sitemaps", enter `sitemap.xml` and submit.
 4. Paste `https://www.framecut.art/` into the field at the top, and press "Request indexing". Do the same with `https://www.framecut.art/ar/` and the guides.
 5. [Bing Webmaster Tools](https://www.bing.com/webmasters) can import all of this from Search Console.
 

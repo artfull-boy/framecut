@@ -7,6 +7,7 @@ import { PAGES, PATHS, WORDS } from './words.mjs';
 // Vercel sends framecut.art to www.framecut.art, so that is the address search engines should show
 const HOST = 'https://www.framecut.art',
   REPO = 'https://github.com/artfull-boy/framecut',
+  GOOGLE = '', // the content of the HTML tag from Google Search Console, it proves whose website this is
   FIRST = '2026-12-25', // the day the pages went online
   CHANGED = '2026-12-25', // set this when the text changes, Google reads it in sitemap.xml
   here = fileURLToPath(new URL('.', import.meta.url)),
@@ -278,7 +279,7 @@ function shell(lang, page) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(p.title)}</title>
 <meta name="description" content="${esc(desc)}">
-<meta name="robots" content="max-image-preview:large">
+<meta name="robots" content="max-image-preview:large">${GOOGLE && `\n<meta name="google-site-verification" content="${GOOGLE}">`}
 <link rel="canonical" href="${HOST}${url}">
 ${Object.keys(WORDS)
   .map(l => `<link rel="alternate" hreflang="${l}" href="${HOST}${pathOf(l, page)}">`)
