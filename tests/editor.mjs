@@ -107,4 +107,25 @@ export default async t => {
     flat.every(([r, g, b]) => r > 180 && g < 60 && b < 60),
     JSON.stringify(flat),
   );
+
+  // the logo leads home in the middle of an edit, and nothing is lost
+  await page.click('#new');
+  await page.waitForTimeout(500);
+  await t.template('vlog').click();
+  await page.waitForTimeout(500);
+  const before = (await t.layers()).length,
+    at = await t.app(`
+      const l = X.s.V[0].doc.layers.find(l => l.role === 'title'), r = document.getElementById('art').getBoundingClientRect();
+      return [r.x + (l.x / 1280) * r.width, r.y + (l.y / 720) * r.height];`);
+  await page.mouse.dblclick(...at);
+  await page.waitForSelector('#inline:not([hidden])');
+  await page.locator('#mainText').fill('مراكش');
+  await page.click('#home');
+  await page.waitForTimeout(300);
+  ok('the logo leads to the Templates page', (await t.state()).view === 'start' && (await page.locator('#start').isVisible()));
+  await page.waitForTimeout(1200);
+  await t.open('?dev');
+  const words = JSON.stringify(await t.layers());
+  ok('words you were typing are kept', words.includes('مراكش'));
+  ok('and so is every layer', (await t.layers()).length === before, String((await t.layers()).length));
 };

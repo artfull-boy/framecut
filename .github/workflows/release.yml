@@ -1,8 +1,15 @@
-# Push a tag like v6.0.0 and the finished file is attached to a new release.
+# Publish a release on GitHub, and the tested app is attached to it as Framecut.html.
+# The version is the number in the tag, so 6.1, v6.1 and Framecut-V6.1 all work.
+# Start it by hand from the Actions tab to attach the app to a release that has none.
 name: Release
 on:
   push:
-    tags: ['v*']
+    tags: ['**']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The tag of the release, for example v6.1
+        required: true
 permissions:
   contents: write
 
@@ -10,19 +17,28 @@ jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: The tag must match the version in package.json
-        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - name: Take the version from the tag
+        run: |
+          VERSION=$(grep -oE '[0-9]+(\.[0-9]+)*' <<< "$TAG" | head -n 1 || true)
+          if [ -n "$VERSION" ]; then npm pkg set "version=$VERSION"; fi
+          echo "Building version $(npm pkg get version)"
       - run: npm run lint
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm test privacy start editor projects history phone
-      - run: gh release create "$GITHUB_REF_NAME" dist/Framecut.html --title "Framecut ${GITHUB_REF_NAME#v}" --generate-notes
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Attach the app to the release
+        run: |
+          gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --verify-tag --title "Framecut $TAG" --generate-notes
+          gh release upload "$TAG" dist/Framecut.html --clobber

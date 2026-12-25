@@ -446,6 +446,15 @@ for (const b of $('views').children)
     view = b.dataset.view;
     show();
   };
+// The logo leads home: the top of the Templates page. The open thumbnail is kept and saved.
+on('home', () => {
+  closeInline();
+  view = 'start';
+  show();
+  for (const e of $('start').querySelectorAll('aside,.board')) e.scrollTop = 0;
+  scrollTo(0, 0);
+  saveNow();
+});
 $('name').oninput = e => {
   P.name = e.target.value;
   rememberSoon();

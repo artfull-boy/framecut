@@ -22,7 +22,7 @@ The repository is built so that it can be made public. These points are still op
 ## Making it public
 
 1. GitHub, Settings, General, "Change repository visibility".
-2. Push a tag such as `v6.1.0`. The Release workflow tests the app and attaches `Framecut.html`.
+2. Open Releases, "Draft a new release", write a new tag with a number in it such as `v6.2`, and publish. After about five minutes the tested app is attached as `Framecut.html`. Do not attach a file yourself, and never the one from `npm run build:mine`, because it holds private pictures.
 
 ## The website on Vercel
 

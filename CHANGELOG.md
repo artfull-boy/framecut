@@ -1,5 +1,10 @@
 # Changelog
 
+## Next
+
+- Click the logo to go back to the Templates page. Your thumbnail is kept and saved.
+- A release takes its version from the tag you write on GitHub.
+
 ## 6.1.0
 
 New
