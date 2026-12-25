@@ -8,7 +8,7 @@ import * as playwright from 'playwright';
 
 const root = fileURLToPath(new URL('..', import.meta.url)),
   dir = root + 'dist/site/',
-  HOST = 'https://framecut.art',
+  HOST = 'https://www.framecut.art',
   words = process.argv.slice(2),
   browserName = words.find(w => ['chromium', 'firefox', 'webkit'].includes(w)) || 'chromium',
   TYPES = {
@@ -151,7 +151,8 @@ for (const [width, name] of [
     await page.goto(base + path, { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
     ok(`${path} fits a ${name}`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    ok(`${path} opens fast on a ${name}`, sent < 700000, `${Math.round(sent / 1024)} KB`);
+    // Browsers decide how early they load pictures further down. On a slow computer that is about 1 MB, else 0.6 MB.
+    ok(`${path} opens fast on a ${name}`, sent < 1300000, `${Math.round(sent / 1024)} KB`);
   }
 }
 await page.setViewportSize({ width: 1440, height: 900 });

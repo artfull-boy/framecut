@@ -1,6 +1,6 @@
 # Before you share or sell it
 
-The repository and [framecut.art](https://framecut.art/) are public since 25 December 2026. These points are still open. None of this is legal advice. How the website works is in [website.md](website.md).
+The repository and [framecut.art](https://www.framecut.art/) are public since 25 December 2026. These points are still open. None of this is legal advice. How the website works is in [website.md](website.md).
 
 ## Still open now that it is public
 

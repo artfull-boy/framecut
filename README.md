@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/icon.svg" width="72" alt=""></p>
 <h1 align="center">Framecut</h1>
 <p align="center">YouTube thumbnails from your own photos. In your browser, also without internet.</p>
-<p align="center"><a href="https://framecut.art/"><strong>framecut.art</strong></a></p>
+<p align="center"><a href="https://www.framecut.art/"><strong>framecut.art</strong></a></p>
 
 ![Templates page: one photo and two lines of text in fifteen designs](docs/images/templates.jpg)
 
@@ -11,7 +11,7 @@ AI is used for one thing only, deciding which pixels are you. **Your face is nev
 
 ## Try it
 
-1. Open the [editor on framecut.art](https://framecut.art/app/) in Chrome, Edge, Firefox or Safari. There is nothing to install and no account.
+1. Open the [editor on framecut.art](https://www.framecut.art/app/) in Chrome, Edge, Firefox or Safari. There is nothing to install and no account.
 2. Or keep it as a file: download `Framecut.html` from the [releases](../../releases), or [build it yourself](#build-it), and open it in the browser.
 3. Click "Add yours" under "Your photo", write your two lines, and click the design you like.
 
@@ -83,7 +83,7 @@ Most of the size is the cutout model and the emoji.
 
 ## Put it online
 
-[framecut.art](https://framecut.art/) is built by [Vercel](https://vercel.com) from this repository, with the settings in `vercel.json`. Every push to `main` updates it. The pages are in `site/`, in English and Arabic: `words.mjs` holds the text, `pages.mjs` builds the pages, the site map and what search engines read. [The website](docs/website.md) explains how to change them and how to help Google find them.
+[framecut.art](https://www.framecut.art/) is built by [Vercel](https://vercel.com) from this repository, with the settings in `vercel.json`. Every push to `main` updates it. The pages are in `site/`, in English and Arabic: `words.mjs` holds the text, `pages.mjs` builds the pages, the site map and what search engines read. [The website](docs/website.md) explains how to change them and how to help Google find them.
 
 ## Test it
 

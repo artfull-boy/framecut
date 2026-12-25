@@ -1,6 +1,6 @@
 # The website
 
-[framecut.art](https://framecut.art/) has a few pages that people and search engines can read, and the editor.
+[framecut.art](https://www.framecut.art/) has a few pages that people and search engines can read, and the editor.
 
 | Address | What it is for |
 |:-|:-|
@@ -27,8 +27,8 @@ Do this once. It is free.
 
 1. Open [Google Search Console](https://search.google.com/search-console), "Add property", choose "Domain", and enter `framecut.art`.
 2. Google shows a text that begins with `google-site-verification=`. Add it as a TXT record with the name `@` where the DNS of the domain is managed. If the domain uses Vercel's name servers, that is [Vercel, Domains](https://vercel.com/dashboard/domains), framecut.art, Add record. If not, it is the shop where the domain was bought. Then press Verify. It can take some minutes.
-3. Open "Sitemaps", enter `https://framecut.art/sitemap.xml` and submit.
-4. Paste `https://framecut.art/` into the field at the top, and press "Request indexing". Do the same with `https://framecut.art/ar/` and the guides.
+3. Open "Sitemaps", enter `https://www.framecut.art/sitemap.xml` and submit.
+4. Paste `https://www.framecut.art/` into the field at the top, and press "Request indexing". Do the same with `https://www.framecut.art/ar/` and the guides.
 5. [Bing Webmaster Tools](https://www.bing.com/webmasters) can import all of this from Search Console.
 
 After that, look at "Performance" once a month. It shows the words people searched and the place of the site. Nobody can promise a place, and a new domain usually needs weeks or months. What helps most are links from real pages, first of all from your own YouTube channel and video descriptions.
@@ -38,4 +38,5 @@ After that, look at "Performance" once a month. It shows the words people search
 - The home page is about 0.6 MB with the pictures near the top. The editor loads about 3 MB on the first visit, and the cutout another 37 MB when somebody adds the first photo. Everything stays in the browser after that.
 - The editor also works without internet after the first export.
 - Vercel's free plan includes [100 GB a month](https://vercel.com/docs/limits/fair-use-guidelines) and is for [personal use that is not commercial](https://vercel.com/terms). If you earn money with the website, take the Pro plan.
+- Vercel sends `framecut.art` to `www.framecut.art`, so the pages name the second one as their address. If you turn that around in Vercel, change `HOST` in `site/pages.mjs` too, and save a backup file first.
 - A browser keeps saved work per address. The work people saved when the editor was at `/` is still there at `/app/`. On another domain the list would start empty.

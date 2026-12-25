@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { PAGES, PATHS, WORDS } from './words.mjs';
 
-const HOST = 'https://framecut.art',
+// Vercel sends framecut.art to www.framecut.art, so that is the address search engines should show
+const HOST = 'https://www.framecut.art',
   REPO = 'https://github.com/artfull-boy/framecut',
   FIRST = '2026-12-25', // the day the pages went online
   CHANGED = '2026-12-25', // set this when the text changes, Google reads it in sitemap.xml
