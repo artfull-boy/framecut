@@ -110,7 +110,7 @@ export default async t => {
 
   // the logo leads home in the middle of an edit, and nothing is lost
   await page.click('#new');
-  await page.waitForTimeout(500);
+  await t.idle();
   await t.template('vlog').click();
   await page.waitForTimeout(500);
   const before = (await t.layers()).length,
@@ -123,7 +123,7 @@ export default async t => {
   await page.click('#home');
   await page.waitForTimeout(300);
   ok('the logo leads to the Templates page', (await t.state()).view === 'start' && (await page.locator('#start').isVisible()));
-  await page.waitForTimeout(1200);
+  await t.saved();
   await t.open('?dev');
   const words = JSON.stringify(await t.layers());
   ok('words you were typing are kept', words.includes('مراكش'));

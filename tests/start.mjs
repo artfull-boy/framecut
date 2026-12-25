@@ -83,6 +83,7 @@ export default async t => {
   await page.waitForTimeout(1500);
   ok('a design is saved as a template', await t.app('return X.OWN_TPL.length === 1'));
   await page.click('#new');
+  await t.idle();
   await page.fill('#w-a', 'نهار ف');
   await page.fill('#w-b', 'طنجة');
   await page.waitForTimeout(1200);
@@ -115,7 +116,7 @@ export default async t => {
   await page.locator('dialog .names label', { hasText: /^Belgium$/ }).click();
   await t.button('Use it', 'dialog').click();
   await page.click('#new');
-  await page.waitForTimeout(600);
+  await t.idle();
   await page.locator('#start select').first().selectOption('fr');
   await t.template('map').click();
   await page.waitForTimeout(500);

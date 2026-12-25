@@ -11,16 +11,17 @@ export default async t => {
       await page.waitForTimeout(400);
     },
     title = () => t.app(`return X.s.V[X.s.cur].doc.layers.find(l => l.role === 'title').b`),
-    write = async (word, wait = 1700) => {
+    write = async word => {
       await t.app(`X.change(() => (X.s.V[X.s.cur].doc.layers.find(l => l.role === 'title').b = '${word}'))`);
-      await page.waitForTimeout(wait);
+      await t.saved();
     },
     make = async (template, name) => {
       await page.click('#new');
+      await t.idle();
       await page.fill('#name', name);
       await t.template(template).click();
       await page.waitForSelector('#edit:not([hidden])');
-      await page.waitForTimeout(1700);
+      await t.saved();
     };
 
   await open();
@@ -54,7 +55,8 @@ export default async t => {
   ok('thumbnails can be moved into it, also by dragging', (await page.locator('.work').count()) === 2);
   await work('Rabat 1').locator('.pick').click();
   await t.button('Next episode', '#detail').click();
-  await page.waitForTimeout(2500);
+  await page.waitForTimeout(800);
+  await t.saved();
   await open();
   ok(
     'the next episode goes into the same project',
@@ -82,7 +84,7 @@ export default async t => {
   ok('an earlier version comes back', (await title()) === 'طنجة', await title());
   await page.click('#undo');
   ok('and Undo brings the newer one back', (await title()) === 'فاس', await title());
-  await page.waitForTimeout(1700);
+  await t.saved();
   await open();
   ok('nothing was thrown away', (await page.locator('.moment').count()) === 2, String(await page.locator('.moment').count()));
 
@@ -140,12 +142,12 @@ export default async t => {
   await work('From V6').locator('.card').click();
   await page.waitForSelector('#edit:not([hidden])');
   await t.app(`X.change(() => (X.s.V[0].doc.layers[0].opacity = 50))`);
-  await page.waitForTimeout(1700);
+  await t.saved();
   await t.open('?dev');
   ok(
     'work from Framecut 6 opens, saves and opens again',
     await t.app(`return X.s.P.name === 'From V6' && X.pic('pold')?.w === 800 && X.s.V[0].doc.layers[0].opacity === 50`),
   );
   await open();
-  ok('with its last state as an earlier version', (await page.locator('.moment').count()) === 1);
+  ok('with its last state as an earlier version', await t.count(page.locator('.moment'), 1));
 };

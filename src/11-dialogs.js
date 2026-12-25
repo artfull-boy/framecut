@@ -1100,6 +1100,11 @@ on('save', () => saveFile());
 on('formats', exportDialog);
 on('export', () => (V.length > 1 ? exportDialog() : exportNow()));
 on('new', async () => {
+  // Nothing can be typed until the old thumbnail is saved, or it would end up in the wrong one
+  for (const e of document.querySelectorAll('header,main')) e.inert = true;
+  const slow = setTimeout(() => setBusy('Saving your thumbnail'), 400);
   await saveNow();
+  clearTimeout(slow);
+  setBusy('');
   startNew(view === 'work' ? W.folder : '');
 });

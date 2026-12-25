@@ -29,13 +29,13 @@ export default async t => {
   await page.waitForTimeout(700);
   let s = await t.state();
   ok('next episode counts on', s.P.name === 'Trip 2' && s.P.ep === 'الجزء الثاني', `${s.P.name} ${s.P.ep}`);
-  await page.waitForTimeout(1300);
+  await t.saved();
   await page.click('#new');
-  await page.waitForTimeout(600);
+  await t.idle();
   ok('a new thumbnail starts empty', (await t.state()).V.length === 0);
   await page.click('#open');
   await page.waitForTimeout(500);
-  ok('both are in the list', (await page.locator('.work').count()) === 2);
+  ok('both are in the list', await t.count(page.locator('.work'), 2));
   await openFile(text('Trip 1.framecut', saved.data));
   ok('the file opens exactly as it was', JSON.stringify((await t.state()).V) === before);
 

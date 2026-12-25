@@ -68,8 +68,25 @@ for (const name of suites) {
     // Waits for the cutout or another long step to end
     async idle() {
       await page.waitForTimeout(250);
-      await page.waitForFunction(() => document.getElementById('progress').hidden, null, { timeout: 240000 });
+      await page.waitForFunction(
+        () => document.getElementById('progress').hidden && !document.querySelector('header[inert]'),
+        null,
+        { timeout: 240000 },
+      );
       await page.waitForTimeout(250);
+    },
+    // Waits until the app has saved the open thumbnail by itself
+    async saved() {
+      const same = `const d = await X.DB.get('projects', X.s.P.id); return !!d && JSON.stringify([d.P, d.V]) === JSON.stringify([X.s.P, X.s.V])`;
+      for (let i = 0; i < 60; i++) {
+        await page.waitForTimeout(300);
+        if (await t.app(same)) return;
+      }
+    },
+    // True as soon as there are n of them, slow computers get some time
+    async count(locator, n) {
+      for (let i = 0; i < 50 && (await locator.count()) !== n; i++) await page.waitForTimeout(200);
+      return (await locator.count()) === n;
     },
     async choose(click, files) {
       const [chooser] = await Promise.all([page.waitForEvent('filechooser'), click()]);
