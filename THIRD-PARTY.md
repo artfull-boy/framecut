@@ -42,6 +42,7 @@ These are only in the pictures in `docs/images`, not in the app.
 | Picture | Where it comes from | Licence |
 |:-|:-|:-|
 | The man with the straw hat | Made with ChatGPT | Given by the owner of the project |
-| Blue street in Chefchaouen | "Chefchouen, Morocco" by [neiljs](https://www.flickr.com/photos/neiljs/3616984882) | CC BY 2.0. Resized, titles added. |
+| Canal in Burano, Italy | "Burano" by [jayneandd](https://www.flickr.com/photos/jayneandd/4849192961) | CC BY 2.0. Resized, titles added. |
+| Vernazza, Italy | "Vernazza" by [Kate Williams](https://www.flickr.com/photos/kate_williams/3036989813) | CC BY 2.0. Resized, titles added. |
 | The square in Marrakesh | "Jemaa el-Fnaa" by [Evan Bench](https://www.flickr.com/photos/austinevan/6815396104) | CC BY 2.0. Resized, titles added. |
 | School in Fes | "Bou Inania Medrasa / Fez / Morocco" by [Esin Üstün](https://www.flickr.com/photos/pamas/16835627122) | CC BY 2.0. Resized, titles added. |
