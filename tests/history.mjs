@@ -88,7 +88,8 @@ export default async t => {
 
   // a backup, opened in a browser that knows nothing
   const backup = await t.download(() => t.button('Save a backup').click());
-  ok('a backup file', /^Framecut backup \d{4}-\d\d-\d\d\.framecut$/.test(backup.name), backup.name);
+  // WebKit on Linux writes spaces in a file name as underscores
+  ok('a backup file', /^Framecut[ _]backup[ _]\d{4}-\d\d-\d\d\.framecut$/.test(backup.name), backup.name);
   const other = await page.context().browser().newContext({ bypassCSP: true }),
     page2 = await other.newPage();
   await page2.goto(page.url());
