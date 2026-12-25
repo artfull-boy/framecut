@@ -27,8 +27,9 @@ function full(P, id) {
       me: P.me || SAMPLE.me,
       place: P.place || SAMPLE.place,
       thing: P.thing || SAMPLE.thing,
-      shot: P.shot || P.place || P.me || SAMPLE.shot,
-      mix: !P.shot && !!P.place && !!P.me,
+      // a photo that already has a title on it only lends the person, so two titles never sit on top of each other
+      shot: P.written ? P.place || SAMPLE.place : P.shot || P.place || P.me || SAMPLE.shot,
+      mix: P.written ? !!P.me : !P.shot && !!P.place && !!P.me,
       own: P, // what the creator really added, without the sample
     };
   if (!own) {
@@ -410,7 +411,7 @@ const TEMPLATES = [
       const { tall, W, H, P, px, S } = k;
       const back = k.bg(
         P.place,
-        { zoom: pic(P.place)?.spot && !tall ? 1.45 : 1.04, fx: tall && pic(P.place)?.spot ? pic(P.place).spot[0] : px(0.4) },
+        { zoom: pic(P.place)?.spot ? (tall ? 1.6 : 1.45) : 1.04, fx: px(0.4) },
         { color: 12, contrast: 12, pop: 18 },
       );
       const sh = k.shade('bottom', 0.5, { power: 90 }),
@@ -425,9 +426,10 @@ const TEMPLATES = [
           if (!best || z > best.z) best = { z, x, v };
         }
       const sp = pic(P.place)?.spot;
-      if (sp && !tall) {
-        back.x = clamp(px(0.3) * W - (sp[0] - 0.5) * back.w, W - back.w / 2, back.w / 2);
-        back.y = clamp(0.33 * H - (sp[1] - 0.5) * back.h, H - back.h / 2, back.h / 2);
+      if (sp) {
+        // Move the photo so the detail sits in the free part: beside you, or above your head in a Short
+        back.x = clamp((tall ? 0.42 : px(0.3)) * W - (sp[0] - 0.5) * back.w, W - back.w / 2, back.w / 2);
+        back.y = clamp((tall ? 0.18 : 0.33) * H - (sp[1] - 0.5) * back.h, H - back.h / 2, back.h / 2);
       }
       const rx = sp ? back.x + (sp[0] - 0.5) * back.w : best.x * W,
         ry = sp ? back.y + (sp[1] - 0.5) * back.h : tall ? best.v * 0.62 * H : Math.max(best.v * H, r + 30);
@@ -682,7 +684,7 @@ const TEMPLATES = [
     why: 'Shows where the story happens at a glance. Drag the map, pull a corner to zoom, click it to change the country.',
     build: k => {
       const { tall, W, H, P, px } = k,
-        names = P.names?.length ? P.names : [MAPNAMES[P.country]],
+        names = P.names?.length ? P.names : areasOf(P.country),
         c = countryGeo(names);
       if (!c) {
         k.add(

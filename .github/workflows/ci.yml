@@ -37,9 +37,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { browser: chromium, suites: 'privacy,start,editor,projects,phone' }
-          - { browser: firefox, suites: 'privacy,start,editor,projects,phone' }
-          - { browser: webkit, suites: 'privacy,start,editor,projects,phone' }
+          - { browser: chromium, suites: 'privacy,start,editor,projects,history,phone' }
+          - { browser: firefox, suites: 'privacy,start,editor,projects,history,phone' }
+          - { browser: webkit, suites: 'privacy,start,editor,projects,history,phone' }
           - { browser: chromium, suites: elements, more: 'only=vlog,map,versus' }
     name: ${{ matrix.browser }} ${{ matrix.suites == 'elements' && 'templates' || '' }}
     steps:

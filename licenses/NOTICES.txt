@@ -1,9 +1,10 @@
 Framecut contains the parts below. Their authors keep the copyright, and these licences apply to them.
+The Apple emoji pictures belong to Apple Inc. None of these licences covers them.
 ==============================================================================
 MIT LICENSE
 ==============================================================================
 ONNX Runtime Web 1.17.3 (runs the cutout): Copyright (c) Microsoft Corporation
-Fluent Emoji (the emoji pictures): Copyright (c) Microsoft Corporation
+Fluent Emoji (the emoji pictures of the free build): Copyright (c) Microsoft Corporation
 flag-icons (the flags): Copyright (c) 2013 Panayiotis Lipiridis
 Ultra-Light-Fast-Generic-Face-Detector (finds faces): Copyright (c) 2019 linzai
 rembg (published the cutout model as an ONNX file): Copyright (c) 2020 Daniel Gatis

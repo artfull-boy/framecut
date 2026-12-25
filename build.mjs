@@ -1,8 +1,9 @@
 // Packs everything into one offline HTML file in dist/.
-//   node build.mjs        Framecut.html, the free edition
+//   node build.mjs        Framecut.html, the whole app
 //   node build.mjs lite   without the cutout engine, quick to open while you work on the design
 //   node build.mjs site   dist/site/, the same app as a website: a smaller page that fetches the cutout engine when it is needed
-//   node build.mjs mine   also uses what is in private/ (your own emoji artwork and V3 pictures). Never publish that file.
+//   node build.mjs mine   also uses the pictures in private/, like your portrait from V3. Never publish that file.
+// Add the word free to any of them to use the free Fluent emoji in place of Apple's.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
@@ -11,6 +12,7 @@ const R = fileURLToPath(new URL('.', import.meta.url));
 const args = process.argv.slice(2),
   lite = args.includes('lite'),
   mine = args.includes('mine'),
+  free = args.includes('free'),
   site = args.includes('site');
 const read = f => fs.readFileSync(R + f),
   has = f => fs.existsSync(R + f),
@@ -57,12 +59,11 @@ const icons = Object.fromEntries(
 );
 
 // Emoji: one WebP per emoji, named by its code points. An optional hd folder holds larger ones.
-const pack = mine && has('private/emoji/std') ? 'private/emoji' : 'assets/emoji',
-  std = pack === 'assets/emoji' ? pack : pack + '/std',
-  about = mine && has('private/emoji/about.json') ? json('private/emoji/about.json') : json('assets/emoji.json');
+const pack = 'assets/emoji/' + (free ? 'fluent' : 'apple'),
+  about = json(pack + '/about.json');
 const webp = f => 'data:image/webp;base64,' + b64(f);
-const list = json('assets/emolist.json').filter(([, file]) => has(`${std}/${file}.webp`));
-const emoji = list.map(([char, file, group, words]) => [char, webp(`${std}/${file}.webp`), group, words]),
+const list = json('assets/emolist.json').filter(([, file]) => has(`${pack}/${file}.webp`));
+const emoji = list.map(([char, file, group, words]) => [char, webp(`${pack}/${file}.webp`), group, words]),
   hd = Object.fromEntries(
     list
       .filter(([, f]) => has(`${pack}/hd/${f}.webp`))
@@ -138,7 +139,7 @@ const write = (f, data) => {
   console.log('dist/' + f, (Buffer.byteLength(data) / 1048576).toFixed(1) + ' MB');
 };
 if (site) {
-  if (mine) throw Error('The website is always the free edition.');
+  if (mine) throw Error('The website never uses the pictures in private/.');
   write('site/index.html', html);
   for (const [id, get] of Object.entries(parts)) write(`site/engine/${id}.bin`, get());
   write('site/icon.svg', read('assets/icon.svg'));
@@ -156,4 +157,4 @@ if (site) {
     }),
   );
   write('site/sw.js', text('assets/sw.js').replace('VERSION', `${version}-${Date.now().toString(36)}`));
-} else write(`${lite ? 'lite' : 'Framecut'}${mine ? '-mine' : ''}.html`, html);
+} else write(`${lite ? 'lite' : 'Framecut'}${mine ? '-mine' : ''}${free ? '-free-emoji' : ''}.html`, html);

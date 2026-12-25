@@ -224,33 +224,28 @@ function checkView() {
   );
   drawFeed();
 }
-const FAKE = [
-  ['24 ساعة ف قطار الليل', '#31506b', '#d9b36a'],
-  ['Street food nobody talks about', '#7d3b2a', '#f0d9a8'],
-  ['عشت بـ 5€ فالنهار', '#3e5b3a', '#e7e2d0'],
-  ['Why this city is empty', '#54575f', '#c9ccd3'],
-  ['Packing for 30 days in one bag', '#7a5a86', '#efe3ee'],
-  ['شنو كيفطرو الناس هنا', '#8a6b2d', '#f4ead0'],
-  ['My biggest travel mistake', '#2c6570', '#d6ecec'],
+// The videos next to yours. They are made here from sample photos: title of the video, photo, small line, big word, look.
+const NEAR = [
+  ['24 ساعة ف بروكسيل', 'nplace', '24 ساعة ف', 'بروكسيل', 'vlog'],
+  ['Street food nobody talks about', 'nspice', 'STREET FOOD', 'UNDER 1€', 'outlined'],
+  ['نعسنا ليلة ف وسط الصحراء', 'ndunes', 'ليلة ف', 'الصحراء', 'stacked'],
+  ['Rome at five in the morning', 'nrome', '', '', 'vlog'],
+  ['Is Santorini worth it?', 'noia', 'IS IT', 'WORTH IT?', 'yellow'],
+  ['نهار كامل ف كازا', 'ncasa', 'نهار ف', 'كازا', 'block'],
+  ['My biggest travel mistake', 'ncamel', 'MY BIGGEST', 'MISTAKE', 'sticker'],
 ];
-function fakeThumb(c, i) {
-  const g = c.getContext('2d'),
-    [, a, b] = FAKE[i % FAKE.length],
-    w = c.width,
-    hh = c.height,
-    gr = g.createLinearGradient(0, 0, w, hh);
-  gr.addColorStop(0, a);
-  gr.addColorStop(1, mixHex(a, b, 0.55));
-  g.fillStyle = gr;
-  g.fillRect(0, 0, w, hh);
-  g.fillStyle = mixHex(a, b, 0.8);
-  g.beginPath();
-  const x = w * (i % 2 ? 0.3 : 0.68);
-  g.arc(x, hh * 0.42, hh * 0.2, 0, 7);
-  g.fill();
-  g.beginPath();
-  g.ellipse(x, hh * 1.08, hh * 0.42, hh * 0.46, 0, 0, 7);
-  g.fill();
+const nearDone = new Map();
+function nearThumb(i, tall) {
+  const [, shot, a, b, look] = NEAR[i % NEAR.length],
+    key = shot + tall;
+  if (!nearDone.has(key)) {
+    const d = buildTemplate('vlog', {
+      ...newProject({ fmt: tall ? 'tall' : 'wide' }),
+      ...{ shot, me: null, place: shot, thing: shot, a, b, ep: '', emoji: '', look: { look } },
+    });
+    nearDone.set(key, picture(d, tall ? 400 : 800));
+  }
+  return nearDone.get(key);
 }
 function drawFeed() {
   const f = $('feed');
@@ -258,7 +253,7 @@ function drawFeed() {
   const d = doc(),
     tall = d.h > d.w,
     r = Math.min(2, devicePixelRatio || 1),
-    W = tall ? 200 : { phone: 360, desktop: 330, side: 168, tv: 400 }[feed.where],
+    W = tall ? 200 : { phone: 360, desktop: 310, side: 168, tv: 400 }[feed.where],
     n = tall ? 4 : { phone: 3, desktop: 6, side: 8, tv: 6 }[feed.where],
     at = tall ? 1 : { phone: 1, desktop: 1, side: 2, tv: 1 }[feed.where],
     F = full(P),
@@ -277,18 +272,17 @@ function drawFeed() {
       q.drawImage(big, 0, 0, mid.width, mid.height);
       g.drawImage(c.width > mid.width ? big : mid, 0, 0, c.width, c.height);
     } else {
-      const rv = rivals[k++];
-      if (rv) {
-        const s = Math.max(c.width / rv.width, c.height / rv.height);
-        g.drawImage(rv, (c.width - rv.width * s) / 2, (c.height - rv.height * s) / 2, rv.width * s, rv.height * s);
-      } else fakeThumb(c, i);
+      const rv = rivals[k++] || nearThumb(i, tall),
+        s = Math.max(c.width / rv.width, c.height / rv.height);
+      g.drawImage(rv, (c.width - rv.width * s) / 2, (c.height - rv.height * s) / 2, rv.width * s, rv.height * s);
     }
     if (!tall) stamp(c, r, mine ? '12:47' : ['8:03', '21:15', '14:30', '6:48', '10:22', '17:09', '33:41', '9:55'][i]);
     const av = h('canvas', { width: 72, height: 72, class: 'av' }),
       q = av.getContext('2d'),
       a = pic(F.me);
-    q.fillStyle = mine ? '#c1fa65' : FAKE[i % FAKE.length][1];
+    q.fillStyle = '#c1fa65';
     q.fillRect(0, 0, 72, 72);
+    if (!mine) drawThumb(q, NEAR[(i + 3) % NEAR.length][1], '', 72, 72);
     if (mine && a) {
       const z = faceOf(F.me, a.mask),
         s = 72 / (z.h * a.h * 1.7);
@@ -309,7 +303,7 @@ function drawFeed() {
             h(
               'div',
               { class: 'vt', dir: 'auto' },
-              mine ? ver().title?.trim() || F.title || 'Your video title goes here' : FAKE[i % FAKE.length][0],
+              mine ? ver().title?.trim() || F.title || 'Your video title goes here' : NEAR[i % NEAR.length][0],
             ),
             h('div', { class: 'vs' }, mine ? 'Your channel, 2 hours ago' : 'Another channel, 1 day ago'),
           ),

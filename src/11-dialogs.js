@@ -285,7 +285,7 @@ function shapePicker() {
 // Pick one country, or join several areas so they are drawn as one without a line between them.
 function mapDialog(l, make) {
   const all = [...new Set(world().map(c => c.name))].sort(),
-    on_ = new Set(l ? namesOf(l) : P.names?.length ? P.names : [MAPNAMES[full(P, 'map').country]].filter(Boolean)),
+    on_ = new Set(l ? namesOf(l) : P.names?.length ? P.names : areasOf(full(P, 'map').country)),
     codeOf = n => Object.keys(MAPNAMES).find(c => MAPNAMES[c] === n) || '';
   const apply = () => {
     const names = [...on_];
@@ -293,6 +293,7 @@ function mapDialog(l, make) {
     d.close();
     const c = countryGeo(names),
       code = codeOf(names[0]);
+    keepAreas(code, names);
     if (make) {
       const W = doc().w,
         H = doc().h,
@@ -795,96 +796,8 @@ function refineDialog(src, start, lid) {
 }
 
 // === projects
-async function projectsDialog() {
-  const list = (await DB.all('recent').catch(() => [])).sort((a, b) => b.updated - a.updated),
-    grid = h(
-      'div',
-      { class: 'projects' },
-      list.map(m =>
-        h(
-          'div',
-          { class: 'project' },
-          h(
-            'button',
-            {
-              onclick: async () => {
-                d.close();
-                setBusy('Opening ' + m.name);
-                try {
-                  await saveNow();
-                  await loadProject(await DB.get('projects', m.id));
-                } catch (e) {
-                  console.error(e);
-                  tell('That project could not be opened.');
-                }
-                setBusy('');
-                show();
-              },
-            },
-            h('img', { src: URL.createObjectURL(m.thumb), alt: '' }),
-            h('strong', { dir: 'auto' }, m.name),
-            h('small', {}, new Date(m.updated).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })),
-          ),
-          h(
-            'button',
-            {
-              class: 'flat',
-              onclick: async e => {
-                const b = e.currentTarget;
-                if (b.dataset.sure) {
-                  await DB.del('projects', m.id);
-                  await DB.del('recent', m.id);
-                  b.closest('.project').remove();
-                } else {
-                  b.dataset.sure = 1;
-                  b.textContent = 'Click again to delete';
-                }
-              },
-            },
-            'Delete',
-          ),
-        ),
-      ),
-    );
-  const d = dialog(
-    'Your thumbnails',
-    h(
-      'div',
-      { class: 'stacked' },
-      h(
-        'div',
-        { class: 'row wrap' },
-        cmd('Open a file', 'folder-open', openFile),
-        cmd(
-          'Next episode',
-          'copy',
-          async () => {
-            await saveNow();
-            d.close();
-            nextEpisode();
-          },
-          '',
-          'A copy of this one with the next number',
-        ),
-        h('div', { class: 'grow' }),
-        cmd(
-          'New thumbnail',
-          'file-plus',
-          async () => {
-            await saveNow();
-            d.close();
-            startNew();
-          },
-          'primary',
-        ),
-      ),
-      list.length ? grid : h('small', {}, 'Thumbnails you work on appear here. They stay on this computer.'),
-      h('small', {}, 'Project files made with V3 and V4 can be opened too.'),
-    ),
-    { cls: 'wide' },
-  );
-}
-function startNew() {
+function startNew(folder = '') {
+  newIn = folder;
   P = newProject();
   useMine();
   V = [];
@@ -894,6 +807,7 @@ function startNew() {
   hist = [];
   redoS = [];
   last = snap();
+  dropUnused();
   view = 'start';
   show();
 }
@@ -909,6 +823,7 @@ function bump(s) {
 }
 function nextEpisode() {
   const F = full(P),
+    from = P.id,
     old = F.ep || V.flatMap(v => v.doc.layers).find(l => l.role === 'ep')?.a || '';
   P = {
     ...structuredClone(P),
@@ -924,32 +839,35 @@ function nextEpisode() {
   redoS = [];
   last = snap();
   show();
-  saveSoon();
+  DB.get('recent', from)
+    .then(r => (newIn = r?.folder || '')) // the same project as the episode before
+    .catch(() => {})
+    .then(saveSoon);
   tell('Next episode ready. Replace the photo and the words.', 4500);
 }
-async function saveFile() {
-  setBusy('Packing your project', 'The file holds your photos, so you can open it on another computer.');
+// A file with one thumbnail and its photos, to open anywhere. Without a record it takes the thumbnail that is open.
+async function saveFile(d) {
+  setBusy('Packing your thumbnail', 'The file holds your photos, so you can open it on another computer.');
   try {
-    const pics = [];
-    for (const p of await packAll()) {
-      if (p.shipped) {
-        pics.push(p);
-        continue;
+    if (!d) {
+      const list = [];
+      for (const id of projectPics()) {
+        const p = await packPic(id);
+        if (p) list.push({ ...p, mask: pic(id).mask });
       }
-      const { blob, ...r } = p;
-      pics.push({ ...r, data: await blobUrl(blob) });
+      d = { P, V, cur, pics: list, fonts: fontsIn(V).map(id => MY_FONTS.get(id)) };
     }
-    const fonts = [];
-    for (const id of fontsIn(V)) {
-      const f = MY_FONTS.get(id);
-      fonts.push({ id, name: f.name, data: await blobUrl(new Blob([f.data], { type: 'font/ttf' })) });
-    }
+    const pics = [],
+      fonts = [];
+    for (const { blob, ...p } of d.pics) pics.push(p.shipped ? p : { ...p, data: await blobUrl(blob) });
+    for (const f of d.fonts)
+      fonts.push({ id: f.id, name: f.name, data: await blobUrl(new Blob([f.data], { type: 'font/ttf' })) });
     download(
-      new Blob([JSON.stringify({ framecut: 5, P, V, cur, pics, fonts })], { type: 'application/json' }),
-      safeName(P.name) + '.framecut',
+      new Blob([JSON.stringify({ framecut: 5, P: d.P, V: d.V, cur: d.cur, pics, fonts })], { type: 'application/json' }),
+      safeName(d.P.name) + '.framecut',
     );
   } catch (e) {
-    tell('The project could not be saved: ' + e.message, 5000);
+    tell('The file could not be saved: ' + e.message, 5000);
   }
   setBusy('');
 }
@@ -964,6 +882,10 @@ async function openProject(f) {
   setBusy('Opening ' + f.name);
   let ok = true;
   try {
+    if (await isBackup(f)) {
+      setBusy('');
+      return openBackup(f);
+    }
     const d = JSON.parse(await f.text());
     if (d.framecut === 5) {
       if (!d.pics.every(p => p.shipped || okData(p.data))) throw Error('data');
@@ -1050,7 +972,7 @@ async function openProject(f) {
   } catch (e) {
     if (!['kind', 'data'].includes(e.message) && !(e instanceof SyntaxError)) console.error(e);
     ok = false;
-    tell('That is not a Framecut project file.', 5000);
+    tell('That is not a Framecut file.', 5000);
   }
   setBusy('');
   if (ok) show();
@@ -1092,6 +1014,11 @@ async function exportNow({ which = 'one', type = 'png', width = 3840 } = {}) {
       4500,
     );
     out = files;
+    const d = doc();
+    keepNow(
+      'export',
+      `${type === 'png' ? 'PNG' : 'JPG'}, ${d.w > d.h ? width : (width * 9) / 16} × ${d.w > d.h ? (width * 9) / 16 : width}`,
+    ).catch(e => console.warn('history', e));
   } catch (e) {
     console.error(e);
     tell('Export failed: ' + e.message, 6000);
@@ -1164,11 +1091,15 @@ function exportDialog() {
     );
   show_();
 }
-on('open', projectsDialog);
-on('save', saveFile);
+on('open', () => {
+  closeInline();
+  view = 'work';
+  show();
+});
+on('save', () => saveFile());
 on('formats', exportDialog);
 on('export', () => (V.length > 1 ? exportDialog() : exportNow()));
 on('new', async () => {
   await saveNow();
-  startNew();
+  startNew(view === 'work' ? W.folder : '');
 });

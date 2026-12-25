@@ -721,6 +721,22 @@ function world() {
 }
 const geoCache = new Map(),
   mercator = y => (-Math.log(Math.tan(Math.PI / 4 + (clamp(y, -84, 84) * Math.PI) / 360)) * 180) / Math.PI;
+// Areas you joined for a country once are joined for that country in the next videos too.
+const savedAreas = () => {
+  try {
+    return JSON.parse(localStorage.getItem('fc6-areas')) || {};
+  } catch {
+    return {};
+  }
+};
+const areasOf = code => savedAreas()[code] || [MAPNAMES[code]].filter(Boolean);
+const keepAreas = (code, names) => {
+  if (!code) return;
+  const all = savedAreas();
+  if (names.length > 1) all[code] = names;
+  else delete all[code];
+  localStorage.setItem('fc6-areas', JSON.stringify(all));
+};
 const namesOf = l => (l.names?.length ? l.names : [MAPNAMES[l.code]].filter(Boolean));
 const boxOfRing = r => {
   let a = 1e9,

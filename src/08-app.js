@@ -67,7 +67,7 @@ const rememberSoon = () => {
 };
 function travel(a, b) {
   clearTimeout(soonT);
-  if (busy) return;
+  if (busy || view === 'work') return;
   const now = snap();
   if (now !== last) {
     hist.push(last);
@@ -86,8 +86,8 @@ function travel(a, b) {
   saveSoon();
 }
 const buttons = () => {
-  $('undo').disabled = !hist.length;
-  $('redo').disabled = !redoS.length;
+  $('undo').disabled = view === 'work' || !hist.length;
+  $('redo').disabled = view === 'work' || !redoS.length;
 };
 // Every edit goes through here: change it, mark the version as yours, keep a step to undo, redraw.
 function change(f) {
@@ -100,12 +100,13 @@ function change(f) {
 }
 
 let saveT = 0,
-  saving = false;
+  saveJob = Promise.resolve(),
+  savedAs = '';
 const saveSoon = () => {
   clearTimeout(saveT);
   saveT = setTimeout(saveNow, 1000);
 };
-const projectPics = () => [
+const picsOf = ({ P, V }) => [
   ...new Set(
     [P.shot, P.me, P.place, P.thing, ...V.flatMap(v => usedPics(v.doc.layers))]
       .filter(Boolean)
@@ -113,47 +114,30 @@ const projectPics = () => [
       .filter(Boolean),
   ),
 ];
-async function packAll() {
-  const pics = [];
-  for (const id of projectPics()) {
-    const p = await packPic(id);
-    if (p) pics.push({ ...p, mask: pic(id).mask });
-  }
-  return pics;
-}
-async function saveNow() {
-  if (saving) return saveSoon();
-  if (!V.length && !isOwn()) return;
-  saving = true;
-  try {
-    const id = P.id,
-      pics = await packAll(),
-      d = V[cur]?.doc || V[0]?.doc,
-      t = mk(320, 180),
-      g = t.getContext('2d');
-    g.fillStyle = '#24252a';
-    g.fillRect(0, 0, 320, 180);
-    if (d) {
-      const c = picture(d, d.w > d.h ? 320 : 101);
-      g.drawImage(c, (320 - c.width) / 2, 0);
-    }
-    await DB.put('projects', {
-      id,
-      P: structuredClone(P),
-      V: JSON.parse(JSON.stringify(V)),
-      cur,
-      pics,
-      fonts: fontsIn(V).map(f => MY_FONTS.get(f)),
-    });
-    navigator.storage?.persist?.().catch(() => {}); // asks the browser not to clean this up by itself
-    await DB.put('recent', { id, name: P.name, updated: Date.now(), thumb: await toBlob(t, 'image/jpeg', 0.85) });
-    localStorage.setItem('fc5-last', id);
-    $('saved').textContent = 'Saved on this computer';
-  } catch (e) {
-    console.warn('save', e);
-    $('saved').textContent = 'Not saved. Use Save project';
-  }
-  saving = false;
+const projectPics = () => picsOf({ P, V });
+// Saves by itself after every change. Saves wait for each other, so opening another thumbnail never loses the last edit.
+function saveNow() {
+  clearTimeout(saveT);
+  saveT = 0;
+  if (!V.length && !isOwn()) return saveJob;
+  if (projectPics().some(id => pic(id)?.live)) return (saveSoon(), saveJob); // in the middle of a brush stroke
+  const now = snap();
+  if (now === savedAs) return saveJob;
+  savedAs = now;
+  const state = JSON.parse(now),
+    folder = newIn;
+  return (saveJob = saveJob
+    .then(() => alone(() => keepWork(state, folder)))
+    .then(() => {
+      if (P.id === state.P.id) localStorage.setItem('fc5-last', P.id);
+      $('saved').textContent = 'Saved on this computer';
+    })
+    .catch(e => {
+      console.warn('save', e);
+      savedAs = '';
+      $('saved').textContent =
+        e.name === 'QuotaExceededError' ? 'Not saved. This browser is out of space' : 'Not saved. Use Save file';
+    }));
 }
 const isOwn = () => [P.shot, P.me, P.place, P.thing].some(Boolean);
 async function loadProject(d) {
@@ -163,6 +147,7 @@ async function loadProject(d) {
     if (p.mask && pic(p.id)) pic(p.id).mask = p.mask;
   }
   P = { ...newProject(), ...d.P };
+  useMine();
   V = (d.V || []).map(v => ({ ...v, doc: { ...v.doc, layers: v.doc.layers.map(cleanLayer).filter(Boolean) } }));
   cur = Math.min(d.cur || 0, Math.max(0, V.length - 1));
   sel = role('title')?.id || null;
@@ -171,8 +156,15 @@ async function loadProject(d) {
   hist = [];
   redoS = [];
   last = snap();
+  savedAs = d.saved ? last : ''; // straight from the storage, so there is nothing to save yet
+  dropUnused();
   view = V.length ? 'edit' : 'start';
   show();
+}
+// Big photos of the thumbnail that was open before do not stay in memory.
+function dropUnused() {
+  const keep = new Set(projectPics());
+  for (const id of [...A.keys()]) if (!keep.has(id) && !pic(id).shipped) dropPic(id);
 }
 
 // === photos
@@ -352,6 +344,9 @@ function swapEverywhere(from, to) {
   for (const v of V)
     if (v.touched || v.layout === 'blank') for (const l of v.doc.layers) if (from && l.src === from) swapPhoto(l, to, v.doc);
 }
+// Is the photo that fills the picture a finished thumbnail, with a title on it?
+const hasTitle = id => id && !isShipped(id) && (pic(id).words ??= wordsOn(pic(id).canvas)) >= 2;
+const seeTitle = () => (P.written = !!P.me && !!hasTitle(P.shot || (P.place ? null : P.me)));
 async function fillSlot(slot, src) {
   // used by the Templates page and by Cut out portrait
   if (!src) return false;
@@ -365,6 +360,9 @@ async function fillSlot(slot, src) {
     const f = facesOf(src)[0];
     if (f && f.h > 0.09 && (await cutOut(src))) P.me = src;
   }
+  const told = P.written;
+  if (slot !== 'thing' && seeTitle() && !told)
+    tell('This picture already has a title on it, so only you were cut out of it. You can change that under your photo.', 8000);
   const now = full(P);
   for (const k of ['shot', 'me', 'place', 'thing']) if (was[k] !== now[k]) swapEverywhere(was[k], now[k]);
   keepPhoto(src);
@@ -422,7 +420,8 @@ function startWith(id, asNew) {
 
 // === views
 function show() {
-  for (const id of ['start', 'edit', 'check']) $(id).hidden = id !== view;
+  for (const id of ['start', 'edit', 'check', 'work']) $(id).hidden = id !== view;
+  $('open').classList.toggle('active', view === 'work');
   for (const b of $('views').children) {
     b.classList.toggle('active', b.dataset.view === view);
     b.disabled = b.dataset.view !== 'start' && !V.length;
@@ -437,7 +436,8 @@ function show() {
     ui();
     drawStrip();
     fit();
-  } else checkView();
+  } else if (view === 'work') workView();
+  else checkView();
   if (moved) scrollTo(0, 0); // on a phone the whole page scrolls
 }
 for (const b of $('views').children)

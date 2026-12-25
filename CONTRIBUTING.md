@@ -30,4 +30,4 @@ Add a test when you fix a bug. `tests/editor.mjs` is a good place to see how the
 
 ## Pictures and fonts
 
-Only add files whose licence allows sharing, and add them to [THIRD-PARTY.md](THIRD-PARTY.md) and [licenses/NOTICES.txt](licenses/NOTICES.txt). Apple's emoji pictures may not be added. Keep your own emoji set and photos in `private/`, which Git ignores.
+Only add files whose licence allows sharing, and add them to [THIRD-PARTY.md](THIRD-PARTY.md) and [licenses/NOTICES.txt](licenses/NOTICES.txt). Apple's emoji pictures are the one exception, by decision of the owner of the project. They stay in `assets/emoji/apple` and are not covered by the licence of Framecut. Keep your own photos in `private/`, which Git ignores.

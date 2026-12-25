@@ -7,7 +7,7 @@ document.addEventListener('keydown', e => {
   if (document.querySelector('dialog[open]') || busy) return;
   if (mod && k === 's') {
     e.preventDefault();
-    saveNow().then(() => tell('Saved on this computer'));
+    saveNow().then(() => tell($('saved').textContent || 'Nothing to save yet'));
     return;
   }
   if (typing) return;
@@ -112,8 +112,7 @@ addEventListener('pagehide', () => {
   ]);
   for (const id of Object.keys(PICS)) if (PICS[id].mask && pic(id)) pic(id).mask = PICS[id].mask;
   try {
-    for (const f of await KIT.all('fonts')) await useFont(f).catch(() => {});
-    OWN_TPL = (await KIT.all('templates')).sort((a, b) => b.at - a.at);
+    await loadKit();
   } catch (e) {
     console.warn('kit', e);
   }
@@ -122,10 +121,9 @@ addEventListener('pagehide', () => {
   if (!location.search.includes('fresh'))
     try {
       const id = localStorage.getItem('fc5-last'),
-        d = id && (await DB.get('projects', id));
+        d = id && (await savedWork(id));
       if (d) {
         await loadProject(d);
-        useMine();
         ok = true;
       }
     } catch (e) {
@@ -138,6 +136,7 @@ addEventListener('pagehide', () => {
   if (location.search.includes('dev'))
     window.F = { run: async s => new (Object.getPrototypeOf(async function () {}).constructor)('X', s)(X), X };
   document.body.dataset.ready = '1';
+  setTimeout(() => emptyBin().catch(e => console.warn('tidy', e)), 4000);
   if (document.querySelector('link[rel=manifest]')) navigator.serviceWorker?.register('sw.js').catch(() => {});
 })();
 const X = {
@@ -186,9 +185,12 @@ const X = {
   travel,
   saveNow,
   fillSlot,
+  usePhoto,
+  WORK,
   readPhoto,
   maskInfo,
   toBlob,
+  wordsOn,
   DB,
   frameOf,
   arrowGeo,

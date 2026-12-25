@@ -1,0 +1,8 @@
+# Not needed for the website, or not meant for it
+/private
+/dist
+/node_modules
+/test-results
+/tests
+/tools
+/docs

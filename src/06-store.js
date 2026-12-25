@@ -11,13 +11,13 @@ async function deep(v, f) {
   return v;
 }
 const filed = async x => (x?.bytes instanceof ArrayBuffer && 'mime' in x ? new Blob([x.bytes], { type: x.mime }) : undefined);
-// Everything stays on this computer. Projects and your photos are kept in the browser's own storage; a project file holds a full copy.
-const DB = {
+// Everything stays on this computer, in the browser's own storage. Each database is a few lists of records with an id.
+const database = (name, stores) => ({
   open() {
     return (this.p ||= new Promise((ok, no) => {
-      const r = indexedDB.open('framecut5', 1);
+      const r = indexedDB.open(name, 1);
       r.onupgradeneeded = () => {
-        for (const s of ['projects', 'recent', 'photos']) r.result.createObjectStore(s, { keyPath: 'id' });
+        for (const s of stores) r.result.createObjectStore(s, { keyPath: 'id' });
       };
       r.onsuccess = () => ok(r.result);
       r.onerror = () => no(r.error);
@@ -36,6 +36,7 @@ const DB = {
     try {
       return await this.run(s, 'readwrite', o => o.put(v));
     } catch (e) {
+      if (e.name === 'QuotaExceededError') throw e;
       // Safari refuses to keep files in a private window. Plain bytes are fine there.
       const plain = await deep(v, async x => (x instanceof Blob ? { bytes: await x.arrayBuffer(), mime: x.type } : undefined));
       return this.run(s, 'readwrite', o => o.put(plain));
@@ -44,13 +45,17 @@ const DB = {
   async get(s, id) {
     return deep(await this.run(s, 'readonly', o => o.get(id)), filed);
   },
-  async all(s) {
-    return deep(await this.run(s, 'readonly', o => o.getAll()), filed);
+  async all(s, range) {
+    return deep(await this.run(s, 'readonly', o => o.getAll(range)), filed);
+  },
+  keys(s, range) {
+    return this.run(s, 'readonly', o => o.getAllKeys(range));
   },
   del(s, id) {
     return this.run(s, 'readwrite', o => o.delete(id));
   },
-};
+});
+const DB = database('framecut5', ['projects', 'recent', 'photos']);
 const toBlob = (c, type = 'image/png', q) =>
   new Promise((ok, no) => c.toBlob(b => (b ? ok(b) : no(Error('The picture could not be saved'))), type, q));
 const blobUrl = b =>
@@ -117,7 +122,7 @@ async function zip(files) {
     h.setUint32(18, u.length, true);
     h.setUint32(22, u.length, true);
     h.setUint16(26, n.length, true);
-    parts.push(h.buffer, n, u);
+    parts.push(h.buffer, n, f.blob);
     const d = new DataView(new ArrayBuffer(46));
     d.setUint32(0, 0x02014b50, true);
     d.setUint16(4, 20, true);
@@ -140,6 +145,24 @@ async function zip(files) {
   e.setUint32(12, size, true);
   e.setUint32(16, off, true);
   return new Blob([...parts, ...dir, e.buffer], { type: 'application/zip' });
+}
+// Reads a zip made by the writer above. The files stay on the disk until someone asks for them.
+async function unzip(blob) {
+  const tail = new DataView(await blob.slice(-22).arrayBuffer());
+  if (tail.byteLength < 22 || tail.getUint32(0, true) !== 0x06054b50) throw Error('data');
+  const size = tail.getUint32(12, true),
+    start = tail.getUint32(16, true),
+    d = new DataView(await blob.slice(start, start + size).arrayBuffer()),
+    out = new Map();
+  for (let p = 0, n = tail.getUint16(10, true); n--;) {
+    if (d.getUint32(p, true) !== 0x02014b50 || d.getUint16(p + 10, true)) throw Error('data');
+    const bytes = d.getUint32(p + 24, true),
+      long = d.getUint16(p + 28, true),
+      at = d.getUint32(p + 42, true) + 30 + long;
+    out.set(new TextDecoder().decode(new Uint8Array(d.buffer, p + 46, long)), blob.slice(at, at + bytes));
+    p += 46 + long;
+  }
+  return out;
 }
 const safeName = s =>
   (s || 'Thumbnail')

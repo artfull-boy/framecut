@@ -21,4 +21,13 @@ export default async t => {
   await t.tab('check');
   await page.waitForTimeout(500);
   ok('check page fits the width', (await width()) <= 0, String(await width()));
+
+  await page.waitForTimeout(1200);
+  await page.click('#open');
+  await page.waitForSelector('.work');
+  ok('my thumbnails fits the width', (await width()) <= 0, String(await width()));
+  await page.locator('.work .pick').first().click();
+  await page.waitForTimeout(300);
+  const d = await top('#detail section');
+  ok('the details come into view', d > -5 && d < 500, String(d));
 };

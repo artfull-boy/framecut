@@ -10,7 +10,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as playwright from 'playwright';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const ALL = ['privacy', 'start', 'editor', 'projects', 'phone', 'elements'],
+const ALL = ['privacy', 'start', 'editor', 'projects', 'history', 'phone', 'elements'],
   words = process.argv.slice(2).flatMap(a => (a.includes('=') ? [a] : a.split(','))),
   opt = Object.fromEntries(words.filter(a => a.includes('=')).map(a => a.split('='))),
   browserName = words.find(a => ['chromium', 'firefox', 'webkit'].includes(a)) || 'chromium',

@@ -51,7 +51,7 @@ const plain = e => e.replaceAll('\ufe0f', '');
 const EMO = new Map(EMOJI_LIST.map(([e, d]) => [plain(e), d])),
   EMO_IMG = new Map();
 const isEmoji = e => EMO.has(plain(e));
-// On a Mac, iPhone or iPad the device already has Apple's emoji, so the free edition draws those instead of its own set.
+// On a Mac, iPhone or iPad the device already has Apple's emoji, so the build with the free set draws those instead.
 const DEVICE_EMOJI =
   ABOUT.emoji !== 'Apple' && (/Mac|iPhone|iPad/.test(navigator.platform) || location.search.includes('deviceemoji'));
 const drawnEmoji = new Map();

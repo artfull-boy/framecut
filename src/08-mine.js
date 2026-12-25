@@ -1,21 +1,10 @@
 // What a creator brings along from video to video: their own fonts and their own templates.
 // They live in a small database of their own, so older Framecut files on the same computer keep working.
-const KIT = {
-  open: () =>
-    (KIT.p ||= new Promise((ok, no) => {
-      const r = indexedDB.open('framecut-kit', 1);
-      r.onupgradeneeded = () => {
-        for (const s of ['fonts', 'templates']) r.result.createObjectStore(s, { keyPath: 'id' });
-      };
-      r.onsuccess = () => ok(r.result);
-      r.onerror = () => no(r.error);
-    })),
-  run: DB.run,
-  put: DB.put,
-  get: DB.get,
-  all: DB.all,
-  del: DB.del,
-};
+const KIT = database('framecut-kit', ['fonts', 'templates']);
+async function loadKit() {
+  for (const f of await KIT.all('fonts')) await useFont(f).catch(() => {});
+  OWN_TPL = (await KIT.all('templates')).sort((a, b) => b.at - a.at);
+}
 
 // === fonts
 const MY_FONTS = new Map(); // family name in the page → { id, name, data }

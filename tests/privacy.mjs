@@ -55,4 +55,30 @@ export default async t => {
   await page.waitForTimeout(600);
   const f = await t.download(() => page.click('#export'));
   ok('so does the export', f.data.length > 500000, String(f.data.length));
+  await t.idle();
+
+  // A finished thumbnail as the photo: its title must not end up behind the new title.
+  await page.click('#new');
+  await t.choose(() => page.locator('#start .slot').first().locator('button', { hasText: 'Add yours' }).click(), {
+    name: 'finished.png',
+    mimeType: 'image/png',
+    buffer: f.data,
+  });
+  const used = await page.evaluate(() => {
+    const { X } = window.F,
+      clean = X.wordsOn(X.pic('vlogger').canvas),
+      { P } = X.s,
+      d = X.buildTemplate('vlog', X.full(P, 'vlog'));
+    return {
+      written: P.written,
+      clean,
+      back: d.layers.find(l => l.role === 'bg').src !== P.shot,
+      me: d.layers.some(l => l.src === P.me && l.mask),
+    };
+  });
+  ok(
+    'a photo with a title on it only lends the person',
+    used.written && used.back && used.me && used.clean < 1,
+    JSON.stringify(used),
+  );
 };

@@ -42,6 +42,7 @@ function slotBox(k, title, hint) {
             onclick: () => {
               const was = full(P);
               P[k] = null;
+              seeTitle();
               const now = full(P);
               for (const q of ['shot', 'me', 'place', 'thing']) if (was[q] !== now[q]) swapEverywhere(was[q], now[q]);
               rebuild();
@@ -56,6 +57,25 @@ function slotBox(k, title, hint) {
       {},
       own ? `${a.w} × ${a.h}${a.w < 1200 && k !== 'thing' ? '. Small, use the original file if you can' : ''}` : hint,
     ),
+    own && P.me && (k === 'shot' || (k === 'me' && !P.shot && !P.place))
+      ? h(
+          'label',
+          { class: 'tick', title: 'Only you are cut out of the picture, and another place goes behind you' },
+          'It has a title on it',
+          h('input', {
+            type: 'checkbox',
+            checked: !!P.written,
+            onchange: e => {
+              const was = full(P);
+              P.written = e.target.checked;
+              swapEverywhere(was.shot, full(P).shot);
+              rebuild();
+              remember();
+              show();
+            },
+          }),
+        )
+      : null,
     h(
       'div',
       { class: 'row links' },
@@ -90,6 +110,7 @@ const thumbPlain = id => {
   }
   return a.plain;
 };
+let drawLooks = () => {};
 function startView() {
   const old = $('start').querySelector('aside'),
     top = [...$('start').querySelectorAll('aside,.board')].map(e => e.scrollTop),
@@ -134,6 +155,29 @@ function startView() {
       h('option', { value: '' }, own ? 'None' : 'Turkey (sample)'),
       COUNTRIES.map(([c, n]) => h('option', { value: c, selected: c === P.country }, n)),
     );
+  // The small samples of each look follow the words while you type.
+  const styles_ = h('div', { class: 'styles' });
+  drawLooks = () => {
+    const { a, b } = full(P);
+    styles_.replaceChildren(
+      ...lookList()
+        .filter(([k]) => k !== 'glow' && k !== 'soft')
+        .map(([k, q]) =>
+          h(
+            'button',
+            {
+              class: 'style' + (L.look === k ? ' active' : ''),
+              title: q.name,
+              'aria-label': q.name,
+              'aria-pressed': String(L.look === k),
+              onclick: () => set('look', k),
+            },
+            styleTile(k, { a, b }),
+          ),
+        ),
+    );
+  };
+  drawLooks();
   $('start').replaceChildren(
     h(
       'aside',
@@ -256,25 +300,7 @@ function startView() {
         {},
         h('h3', { icon: 'palette' }, 'Your look'),
         h('small', {}, 'Used by every template and kept for your next videos.'),
-        h(
-          'div',
-          { class: 'styles' },
-          lookList()
-            .filter(([k]) => k !== 'glow' && k !== 'soft')
-            .map(([k, q]) =>
-              h(
-                'button',
-                {
-                  class: 'style' + (L.look === k ? ' active' : ''),
-                  title: q.name,
-                  'aria-label': q.name,
-                  'aria-pressed': String(L.look === k),
-                  onclick: () => set('look', k),
-                },
-                styleTile(k, { a: F.a, b: F.b }),
-              ),
-            ),
-        ),
+        styles_,
         h(
           'div',
           { class: 'row' },
@@ -360,7 +386,10 @@ function emojiFor() {
 let cardT = 0;
 const cardsSoon = () => {
   clearTimeout(cardT);
-  cardT = setTimeout(cards, 220);
+  cardT = setTimeout(() => {
+    cards();
+    drawLooks();
+  }, 220);
 };
 function cards() {
   const box = $('cards');

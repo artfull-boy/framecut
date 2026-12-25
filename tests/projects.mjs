@@ -11,7 +11,7 @@ const jpgSize = b => {
 };
 export default async t => {
   const { page, ok } = t,
-    openFile = f => t.choose(() => t.button('Open a file', 'dialog').click(), f),
+    openFile = f => t.choose(() => t.button('Open a file', '#work').click(), f),
     text = (name, data) => ({ name, mimeType: 'application/json', buffer: Buffer.from(data) });
 
   await t.template('vlog').click();
@@ -24,7 +24,8 @@ export default async t => {
 
   await t.idle();
   await page.click('#open');
-  await t.button('Next episode', 'dialog').click();
+  await page.waitForSelector('.work');
+  await t.button('Next episode', '#detail').click();
   await page.waitForTimeout(700);
   let s = await t.state();
   ok('next episode counts on', s.P.name === 'Trip 2' && s.P.ep === 'الجزء الثاني', `${s.P.name} ${s.P.ep}`);
@@ -34,7 +35,7 @@ export default async t => {
   ok('a new thumbnail starts empty', (await t.state()).V.length === 0);
   await page.click('#open');
   await page.waitForTimeout(500);
-  ok('both are in the list', (await page.locator('.project').count()) === 2);
+  ok('both are in the list', (await page.locator('.work').count()) === 2);
   await openFile(text('Trip 1.framecut', saved.data));
   ok('the file opens exactly as it was', JSON.stringify((await t.state()).V) === before);
 
@@ -53,7 +54,7 @@ export default async t => {
   ok('a Framecut V4 project brings its photo and words', !!s.P.me && s.P.b === 'بلجيكا', s.P.a + ' ' + s.P.b);
   await page.click('#open');
   await openFile(text('notes.json', '{"hello":1}'));
-  ok('another file is refused politely', /not a Framecut project/.test(await page.textContent('#toast')));
+  ok('another file is refused politely', /not a Framecut file/.test(await page.textContent('#toast')));
 
   // export
   await t.tab('start');

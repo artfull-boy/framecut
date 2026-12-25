@@ -1,4 +1,6 @@
 // The Templates page: sample designs, your own photos and words, three versions, your own templates.
+import fs from 'node:fs';
+
 export default async t => {
   const { page, ok } = t,
     slot = n => page.locator('#start .slot').nth(n),
@@ -15,7 +17,8 @@ export default async t => {
   ok('a blank canvas and 15 filled templates', (await page.locator('#cards figure').count()) === 16);
   ok('the four sample photos are marked as samples', (await page.locator('#start .slot em').count()) === 4);
   await t.button('Photo credits').click();
-  ok('every borrowed photo is credited with a link', (await page.locator('dialog .credits a').count()) === 4);
+  const borrowed = Object.values(JSON.parse(fs.readFileSync(t.root + 'sample/pics.json', 'utf8'))).filter(q => q.link).length;
+  ok('every borrowed photo is credited with a link', (await page.locator('dialog .credits a').count()) === borrowed);
   await page.keyboard.press('Escape');
 
   // one photo is enough: the person is cut out without asking
@@ -84,7 +87,8 @@ export default async t => {
   await page.fill('#w-b', 'طنجة');
   await page.waitForTimeout(1200);
   await page.locator('#cards figure[data-id^=my-] .card').click();
-  await page.waitForTimeout(700);
+  await page.waitForSelector('#edit:not([hidden])');
+  await page.waitForTimeout(300);
   const title = (await t.layers()).find(l => l.role === 'title');
   ok(
     'it keeps the design and takes the new words',
@@ -104,6 +108,20 @@ export default async t => {
   await page.locator('#cards figure[data-id^=my-] .link').click();
   await page.waitForTimeout(500);
   ok('it can be deleted', await t.app('return X.OWN_TPL.length === 0'));
+
+  // areas joined for a country stay joined in the next video
+  await page.locator('#start select').first().selectOption('fr');
+  await t.button('Choose the map area').click();
+  await page.locator('dialog .names label', { hasText: /^Belgium$/ }).click();
+  await t.button('Use it', 'dialog').click();
+  await page.click('#new');
+  await page.waitForTimeout(600);
+  await page.locator('#start select').first().selectOption('fr');
+  await t.template('map').click();
+  await page.waitForTimeout(500);
+  const areas = await t.app(`return X.s.V[0].doc.layers.find(l => l.kind === 'map').names.join()`);
+  ok('areas joined for a country stay joined in the next video', areas === 'France,Belgium', areas);
+  await t.tab('start');
 
   // the Check page and different ideas
   await t.template('vlog').click();

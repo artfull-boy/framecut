@@ -35,4 +35,4 @@ The title is the most important part of a thumbnail with words. The looks were m
 
 ## Emoji
 
-The free edition ships Microsoft's Fluent emoji, because their licence allows it. Apple's emoji pictures are not licensed for other apps. On a Mac, iPhone or iPad the device draws its own emoji, so people there see Apple's. For your own copy you can use any set you have, see `tools/emoji.py`.
+Viewers know Apple's emoji from their phones and from most thumbnails, so Framecut uses them on every device. The pictures belong to Apple, see [before you share](before-you-share.md). `npm run build:free` uses Microsoft's Fluent emoji, which may be shared freely. `tools/emoji.py` makes the files for both sets.

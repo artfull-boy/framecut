@@ -13,19 +13,29 @@
 
 Positions use a grid of 1280 × 720, or 720 × 1280 for tall covers, whatever size is exported.
 
-Projects are saved in IndexedDB in the browser (`06-store.js`). Your own fonts and templates have their own database (`08-mine.js`).
+## What is saved
+
+Everything is in the browser, in three IndexedDB databases:
+
+| Database | What is in it |
+|:-|:-|
+| `framecut5` | `projects` holds every thumbnail with all its layers, `recent` its name, date and small picture for the lists, `photos` the ones under "My photos" (`06-store.js`) |
+| `framecut-work` | `folders` holds the projects a person made, `moments` the earlier versions, `files` the photos they need (`06-work.js`) |
+| `framecut-kit` | Own fonts and templates (`08-mine.js`) |
+
+A photo is stored once, however many versions use it. Saving waits in a queue, so opening another thumbnail never loses the last change. Deleted thumbnails stay in the bin for 30 days, and photos that nothing uses any more are removed after a day. A backup is a zip file with all of this (`packBackup` and `unpackBackup`).
 
 ## The files
 
 | File | Job |
 |:-|:-|
 | `00-base.js` | Helpers, and reading the parts packed into the page |
-| `01-pixels.js` | Light, colour and edges |
+| `01-pixels.js`, `01-words.js` | Light, colour and edges, and finding a title that is already on a photo |
 | `02-cutout.js` | The person cutout, in a worker. One model finds the outline, a second adds hair, arms and clothes that the first one missed, a third finds faces |
 | `03-text.js` | Title looks, line breaks, stretching Arabic letters |
 | `04-render.js` | Draws a layer |
 | `05-geometry.js` | Where things are |
-| `06-store.js` | Saving, loading, project files, V3 and V4 projects |
+| `06-store.js`, `06-work.js` | Saving, loading, project files, V3 and V4 projects, history, projects, backups |
 | `07-templates.js` | The templates |
 | `08-app.js` | The state, undo, versions |
 | `08-mine.js` | Your fonts and templates, ideas for more versions |
@@ -34,6 +44,7 @@ Projects are saved in IndexedDB in the browser (`06-store.js`). Your own fonts a
 | `11-dialogs.js` | Pickers, export, project files |
 | `12-checks.js`, `14-check.js` | The checks and the Check page |
 | `13-start.js` | The Templates page |
+| `14-work.js` | The page "My thumbnails" |
 | `99-boot.js` | Keyboard, paste, start |
 
 ## The cutout
@@ -77,4 +88,4 @@ That test selects every part, moves it, changes it, hides it, locks it and delet
 
 ## Test hooks
 
-Open the file with `?dev` to get `window.F.X`, which holds the inner functions the tests use. `?fresh` starts without the saved project. `?deviceemoji` shows the emoji of your device, as Mac, iPhone and iPad do.
+Open the file with `?dev` to get `window.F.X`, which holds the inner functions the tests use. `?fresh` starts without the saved project. `?deviceemoji` shows the emoji of your device in the free edition, as Mac, iPhone and iPad do.
