@@ -109,7 +109,7 @@ function ui() {
     );
 }
 
-// ---------- layers
+// === layers
 const KIND_ICON = {
   text: 'type',
   shade: 'blend',
@@ -322,7 +322,7 @@ on('multi', () => {
   ui();
 });
 
-// ---------- align
+// === align
 const envelope = g => {
   const b = g.map(bounds),
     L = Math.min(...b.map(a => a[0])),
@@ -404,7 +404,7 @@ function alignUI() {
   );
 }
 
-// ---------- title styles: the tiles are drawn by the same engine as the canvas
+// === title styles: the tiles are drawn by the same engine as the canvas
 let allStyles = false;
 const styleTile = (id, words, w = 238, q = 134) => {
   const c = h('canvas', { width: w, height: q }),
@@ -509,7 +509,7 @@ function saveMine(l) {
   tell('Saved. Every template now uses this title style.');
 }
 
-// ---------- settings of the selected layer
+// === settings of the selected layer
 function props() {
   const box = $('props'),
     l = selected(),
@@ -1447,7 +1447,7 @@ function lightPart(l) {
   ];
 }
 
-// ---------- adding things
+// === adding things
 const addText = () =>
   addLayer(textIn(doc(), [0.25, 0.38, 0.75, 0.62], { label: 'Text', a: 'عنوان جديد', b: '', max: 110, ...lookOf('vlog') }));
 const lookOf = id => {
@@ -1612,7 +1612,7 @@ on('portrait', async () => {
   }
 });
 
-// ---------- versions for the A/B test
+// === versions for the A/B test
 function versionTabs() {
   $('versions').replaceChildren(
     ...V.map((v, i) =>
@@ -1663,7 +1663,7 @@ function removeVersion(i) {
   show();
 }
 
-// ---------- the strip
+// === the strip
 let strip = 'templates';
 const STRIPS = [
   ['templates', 'Templates'],
@@ -1873,7 +1873,7 @@ function drawCards(list, w, put) {
   step();
 }
 
-// ---------- how it looks at the size people see it
+// === how it looks at the size people see it
 function mini() {
   const d = doc();
   if (!d || view !== 'edit') return;

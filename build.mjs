@@ -1,17 +1,17 @@
 // Packs everything into one offline HTML file in dist/.
-//   node build.mjs          Framecut.html, the free edition
-//   node build.mjs --lite   without the cutout engine, quick to open while you work on the design
-//   node build.mjs --site   dist/site/, the same app as a website: a smaller page that fetches the cutout engine when it is needed
-//   node build.mjs --mine   also uses what is in private/ (your own emoji artwork and V3 pictures). Never publish that file.
+//   node build.mjs        Framecut.html, the free edition
+//   node build.mjs lite   without the cutout engine, quick to open while you work on the design
+//   node build.mjs site   dist/site/, the same app as a website: a smaller page that fetches the cutout engine when it is needed
+//   node build.mjs mine   also uses what is in private/ (your own emoji artwork and V3 pictures). Never publish that file.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 const R = fileURLToPath(new URL('.', import.meta.url));
 const args = process.argv.slice(2),
-  lite = args.includes('--lite'),
-  mine = args.includes('--mine'),
-  site = args.includes('--site');
+  lite = args.includes('lite'),
+  mine = args.includes('mine'),
+  site = args.includes('site');
 const read = f => fs.readFileSync(R + f),
   has = f => fs.existsSync(R + f),
   text = f => read(f).toString(),
@@ -20,7 +20,7 @@ const read = f => fs.readFileSync(R + f),
   gzip = f => zlib.gzipSync(read(f), { level: 9 });
 const version = json('package.json').version;
 
-// ---------- parts of the page
+// === parts of the page
 const data = (id, o) => `<script type="application/json" id="bin-${id}">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 const blob = (id, s) => `<script type="text/plain" id="bin-${id}">${s}</script>`;
 

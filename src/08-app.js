@@ -175,7 +175,7 @@ async function loadProject(d) {
   show();
 }
 
-// ---------- photos
+// === photos
 const pickFile = (accept, multiple) =>
   new Promise(ok => {
     const f = h('input', { type: 'file', accept, multiple });
@@ -374,7 +374,7 @@ async function fillSlot(slot, src) {
   return true;
 }
 
-// ---------- versions
+// === versions
 function rebuild() {
   for (const v of V)
     if (!v.touched && v.layout !== 'blank' && tplOf(v.layout)) v.doc = buildTemplate(v.layout, full(P, v.layout));
@@ -420,7 +420,7 @@ function startWith(id, asNew) {
   return true;
 }
 
-// ---------- views
+// === views
 function show() {
   for (const id of ['start', 'edit', 'check']) $(id).hidden = id !== view;
   for (const b of $('views').children) {

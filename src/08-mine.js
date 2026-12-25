@@ -17,7 +17,7 @@ const KIT = {
   del: DB.del,
 };
 
-// ---------- fonts
+// === fonts
 const MY_FONTS = new Map(); // family name in the page → { id, name, data }
 async function useFont(f) {
   if (MY_FONTS.has(f.id)) return;
@@ -67,7 +67,7 @@ async function dropFont(id) {
   tell('Font removed. Titles that used it are in Changa now.');
 }
 
-// ---------- templates
+// === templates
 // A saved design is a template like the others: it remembers which photo was you, which was the place, and where the words go.
 let OWN_TPL = [];
 const tplOf = id => TEMPLATES.find(t => t.id === id) || OWN_TPL.find(t => t.id === id);
@@ -186,7 +186,7 @@ function templateDialog() {
   name.focus();
 }
 
-// ---------- three different ideas
+// === three different ideas
 // YouTube asks for clearly different concepts, so each idea comes from another family.
 const FAMILY = {
   vlog: 'title',

@@ -1,17 +1,26 @@
 // Runs the tests in real browsers against the built file.
-//   node tests/run.mjs                          every suite in Chromium
-//   node tests/run.mjs --browser=firefox        chromium, firefox or webkit (Safari's engine)
-//   node tests/run.mjs --suite=elements --format=tall --only=vlog,map
+//   npm test                                   every suite in Chromium
+//   npm test firefox                           chromium, firefox or webkit (Safari's engine)
+//   npm test webkit start editor               only these suites
+//   npm test elements tall only=vlog,map       some templates, in the tall format
+//   npm test verbose                           also prints what passed
 // Set CHROME=/path/to/chrome to use a browser that is already installed.
 import fs from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as playwright from 'playwright';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const opt = Object.fromEntries(process.argv.slice(2).map(a => a.replace(/^--/, '').split('=')));
-const browserName = opt.browser || 'chromium',
-  suites = (opt.suite || 'privacy,start,editor,projects,phone,elements').split(','),
+const ALL = ['privacy', 'start', 'editor', 'projects', 'phone', 'elements'],
+  words = process.argv.slice(2).flatMap(a => (a.includes('=') ? [a] : a.split(','))),
+  opt = Object.fromEntries(words.filter(a => a.includes('=')).map(a => a.split('='))),
+  browserName = words.find(a => ['chromium', 'firefox', 'webkit'].includes(a)) || 'chromium',
+  picked = words.filter(a => ALL.includes(a)),
+  suites = picked.length ? picked : ALL,
   file = root + 'dist/Framecut.html';
+for (const w of words)
+  if (![...ALL, browserName, 'tall', 'wide', 'verbose'].includes(w) && !/^only=./.test(w)) throw Error(`Unknown word "${w}"`);
+if (words.includes('tall')) opt.format = 'tall';
+if (words.includes('verbose')) opt.verbose = true;
 if (!fs.existsSync(file)) throw Error('Build first: npm run build');
 
 const browser = await playwright[browserName].launch({
@@ -42,7 +51,7 @@ for (const name of suites) {
       if (!value) {
         failed.push(`${name}: ${label} ${note}`);
         console.log(`  FAIL ${label}`, note);
-      } else if ('verbose' in opt) console.log(`  ok   ${label}`);
+      } else if (opt.verbose) console.log(`  ok   ${label}`);
     },
     forgive() {
       problems.length = 0;

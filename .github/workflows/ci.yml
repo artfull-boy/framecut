@@ -40,7 +40,7 @@ jobs:
           - { browser: chromium, suites: 'privacy,start,editor,projects,phone' }
           - { browser: firefox, suites: 'privacy,start,editor,projects,phone' }
           - { browser: webkit, suites: 'privacy,start,editor,projects,phone' }
-          - { browser: chromium, suites: elements, more: '--only=vlog,map,versus' }
+          - { browser: chromium, suites: elements, more: 'only=vlog,map,versus' }
     name: ${{ matrix.browser }} ${{ matrix.suites == 'elements' && 'templates' || '' }}
     steps:
       - uses: actions/checkout@v7
@@ -54,7 +54,7 @@ jobs:
         with:
           name: Framecut
           path: dist
-      - run: node tests/run.mjs --browser=${{ matrix.browser }} --suite=${{ matrix.suites }} ${{ matrix.more }}
+      - run: npm test ${{ matrix.browser }} ${{ matrix.suites }} ${{ matrix.more }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

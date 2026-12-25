@@ -5,7 +5,7 @@
 ## The data
 
 | Name | What it is |
-|---|---|
+|:-|:-|
 | `P` | The project: your photos (`shot`, `me`, `place`, `thing`), your words (`a` the small line, `b` the big word, `ep`, `number`, `title`), country, emoji, format and look. |
 | `V` | One to three versions. Each has a template, a list of layers and, if you like, its own title. |
 | A layer | A plain object: `kind` (`text`, `image`, `emoji`, `flag`, `map`, `shape`, `shade` and so on), position `x` and `y` of its middle, size `w` and `h`, and its settings. |
@@ -18,7 +18,7 @@ Projects are saved in IndexedDB in the browser (`06-store.js`). Your own fonts a
 ## The files
 
 | File | Job |
-|---|---|
+|:-|:-|
 | `00-base.js` | Helpers, and reading the parts packed into the page |
 | `01-pixels.js` | Light, colour and edges |
 | `02-cutout.js` | The person cutout, in a worker. One model finds the outline, a second adds hair, arms and clothes that the first one missed, a third finds faces |
@@ -69,8 +69,8 @@ Then look at it with a long word and a short word, in Arabic and in English, wid
 
 ```sh
 npm run build
-npm test -- --suite=elements --only=corner
-npm test -- --suite=elements --only=corner --format=tall
+npm test elements only=corner
+npm test elements tall only=corner
 ```
 
 That test selects every part, moves it, changes it, hides it, locks it and deletes it.

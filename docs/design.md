@@ -23,7 +23,7 @@ Reviews of AI thumbnail makers repeat the same three points: the face becomes so
 ## What YouTube allows
 
 | Rule | In Framecut |
-|---|---|
+|:-|:-|
 | Thumbnails up to 3840 × 2160, JPG or PNG, up to 50 MB. Shorts covers up to 2160 × 3840. ([YouTube Help](https://support.google.com/youtube/answer/72431)) | Export offers these sizes and shows the file size. |
 | A test compares up to three thumbnails. If one is smaller than 1280 × 720, all are shown at 480p. ([YouTube Help](https://support.google.com/youtube/answer/13861714)) | All versions are exported at the same size, never below 1280 × 720. |
 | Dynamic thumbnails show each viewer the one of your two or three thumbnails that suits them, with a title for each if you like. Thumbnail 1 is shown where YouTube cannot choose. ([YouTube Help](https://support.google.com/youtube/answer/18997321)) | "Add two different ideas", one title per version, "Make this the main one", and a check that warns when two versions look alike. |

@@ -567,7 +567,7 @@ overlay.ondblclick = e => {
   }
 };
 
-// ---------- edit text in place
+// === edit text in place
 let editing = null,
   closeInline = () => {};
 function inlineEdit(l) {

@@ -7,9 +7,9 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "build:lite": "node build.mjs --lite",
-    "build:site": "node build.mjs --site",
-    "build:mine": "node build.mjs --mine",
+    "build:lite": "node build.mjs lite",
+    "build:site": "node build.mjs site",
+    "build:mine": "node build.mjs mine",
     "format": "prettier --write src build.mjs tests",
     "lint": "prettier --check src build.mjs tests && eslint . && node tests/names.mjs",
     "test": "node tests/run.mjs"

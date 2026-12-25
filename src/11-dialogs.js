@@ -794,7 +794,7 @@ function refineDialog(src, start, lid) {
   show_();
 }
 
-// ---------- projects
+// === projects
 async function projectsDialog() {
   const list = (await DB.all('recent').catch(() => [])).sort((a, b) => b.updated - a.updated),
     grid = h(
@@ -1057,7 +1057,7 @@ async function openProject(f) {
   return ok;
 }
 
-// ---------- export
+// === export
 async function exportNow({ which = 'one', type = 'png', width = 3840 } = {}) {
   closeInline();
   setBusy('Drawing at full size', 'Text, emoji and flags are drawn again at the size you export.');

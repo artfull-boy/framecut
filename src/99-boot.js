@@ -1,4 +1,4 @@
-// ---------- keyboard, paste and drop
+// === keyboard, paste and drop
 document.addEventListener('keydown', e => {
   const t = e.target,
     typing = /INPUT|TEXTAREA|SELECT/.test(t.tagName) && !['range', 'checkbox', 'color'].includes(t.type),
@@ -103,7 +103,7 @@ addEventListener('pagehide', () => {
   if (saveT) saveNow();
 });
 
-// ---------- start
+// === start
 (async () => {
   await Promise.all([
     ...FONTS.map(([f]) => document.fonts.load('100px ' + f, 'بA5')),

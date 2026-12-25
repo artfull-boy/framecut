@@ -53,8 +53,8 @@ Most of the size is the cutout model and the emoji.
 npm install
 npx playwright install chromium firefox webkit
 npm run build
-npm test                                   # everything, in Chromium
-npm test -- --browser=webkit --suite=start # one part, in Safari's engine
+npm test                # everything, in Chromium
+npm test webkit start   # one part, in Safari's engine
 npm run lint
 ```
 
@@ -63,7 +63,7 @@ The tests use the real file in a real browser: they click, type, drag, cut out a
 ## Find your way around
 
 | Folder | What is in it |
-|---|---|
+|:-|:-|
 | `src/` | The app. Plain JavaScript, no framework. The files run in the order of their numbers. |
 | `assets/`, `sample/`, `models/`, `vendor/` | Fonts, icons, flags, emoji, sample photos, the cutout model and the engine that runs it. |
 | `tests/` | The tests and the small runner they use. |
