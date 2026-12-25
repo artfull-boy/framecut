@@ -65,13 +65,14 @@ const pathOf = (lang, page) => (lang === 'en' ? '/' : `/${lang}/`) + PATHS[page]
 
 const RULES = [
   "default-src 'none'",
-  "script-src 'unsafe-inline'",
+  "script-src 'unsafe-inline' https://va.vercel-scripts.com",
   "style-src 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
   "manifest-src 'self'",
   "form-action 'self'",
   "base-uri 'none'",
+  'connect-src https://vitals.vercel-insights.com',
 ].join('; ');
 const ICONS = `<link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -298,13 +299,21 @@ ${share(t, url, p.title.replace(' | Framecut', ''), desc, card(lang, page), p.h1
 <footer><div class="wrap"><nav aria-label="Framecut">${[`<a href="${pathOf(lang, 'home')}">Framecut</a>`, ...menu, `<a href="${REPO}">${t.source}</a>`].join('')}</nav>
 <p>${t.about}</p>
 <p>${t.credits}<bdi><a href="${flickr}jayneandd/4849192961">Burano</a> (jayneandd)</bdi>, <bdi><a href="${flickr}kate_williams/3036989813">Vernazza</a> (Kate Williams)</bdi>, <a href="${REPO}/blob/main/THIRD-PARTY.md">${t.credits_more}</a>${t.credits_end}</p></div></footer>
-<script type="module">${script}</script></body></html>`;
+<script type="module">${script}</script>
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script></body></html>`;
 }
 
 const missing = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found | Framecut</title><meta name="robots" content="noindex">
 ${ICONS}
-<style>${FACES.join('')}${squeeze(css)}</style></head><body><main class="wrap last" style="padding-block:18vh"><h1>This page does not exist</h1><p class="lead">Your thumbnails are safe. They are saved in your browser, not at this address.</p><a class="go" href="/app/">Open the editor</a><p><a href="/">Framecut</a> &nbsp; <a href="/ar/" lang="ar" hreflang="ar">العربية</a></p></main></body></html>`;
+<style>${FACES.join('')}${squeeze(css)}</style></head><body><main class="wrap last" style="padding-block:18vh"><h1>This page does not exist</h1><p class="lead">Your thumbnails are safe. They are saved in your browser, not at this address.</p><a class="go" href="/app/">Open the editor</a><p><a href="/">Framecut</a> &nbsp; <a href="/ar/" lang="ar" hreflang="ar">العربية</a></p></main>
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script></body></html>`;
 
 function sitemap() {
   const urls = [];
