@@ -126,7 +126,7 @@ function tileOf(l) {
     return c;
   }
   if (l.kind === 'emoji') return h('img', { class: 'tile pad', src: emojiSrc(l.a) || '', alt: '' });
-  if (l.kind === 'flag') return h('img', { class: 'tile', src: svgUrl(FLAG_SVG[l.code] || ''), alt: '' });
+  if (l.kind === 'flag') return h('img', { class: 'tile', src: flagUrl(l.code), alt: '' });
   if (l.kind === 'fill')
     return h('div', { class: 'tile', style: { background: `linear-gradient(${l.color},${l.color2 || l.color})` } });
   return h('div', {

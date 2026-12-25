@@ -1,0 +1,376 @@
+// Builds the pages of framecut.art. build.mjs calls app() for the head of the editor and files() for everything else.
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { PAGES, PATHS, WORDS } from './words.mjs';
+
+const HOST = 'https://framecut.art',
+  REPO = 'https://github.com/artfull-boy/framecut',
+  FIRST = '2026-12-25', // the day the pages went online
+  CHANGED = '2026-12-25', // set this when the text changes, Google reads it in sitemap.xml
+  here = fileURLToPath(new URL('.', import.meta.url)),
+  read = f => fs.readFileSync(here + f),
+  esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'),
+  hash = b => crypto.createHash('sha256').update(b).digest('hex').slice(0, 8);
+
+// === files with a fingerprint in the name
+const fonts = Object.fromEntries(
+    [
+      ...['Lalezar', 'Changa', 'Inter400', 'Inter600'],
+      ...['Alexandria', 'Cairo', 'Readex', 'Tajawal', 'Baloo', 'Rubik', 'Marhey', 'Kufi', 'Almarai'],
+    ].map(n => [n, read(`../assets/fonts/${n}.woff2`)]),
+  ),
+  root = {};
+for (const n of ['ReadexArabic400', 'ReadexArabic600']) fonts[n] = read(`fonts/${n}.woff2`);
+const fontUrl = n => {
+  const f = `fonts/${n}-${hash(fonts[n])}.woff2`;
+  root[f] = fonts[n];
+  return '/' + f;
+};
+const face = (name, file, more = '') =>
+  `@font-face{font-family:${name};${more}font-display:swap;src:url(${fontUrl(file)}) format('woff2')}`;
+const FACES = [
+  face('Lalezar', 'Lalezar'),
+  face('Changa', 'Changa'),
+  face('Inter', 'Inter400', 'font-weight:400;'),
+  face('Inter', 'Inter600', 'font-weight:600 700;'),
+];
+const ARABIC = 'unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC;';
+const TEXT_AR = [
+  face('ReadexText', 'ReadexArabic400', 'font-weight:400;' + ARABIC),
+  face('ReadexText', 'ReadexArabic600', 'font-weight:600 700;' + ARABIC),
+];
+const TITLES = { Changa: 'Changa', RubikAr: 'Rubik' },
+  titleFaces = list => list.filter(n => !['Changa', 'Lalezar'].includes(n)).map(n => face(n, TITLES[n] || n));
+
+const css = read('style.css').toString(),
+  script = read('demo.js').toString(),
+  squeeze = s =>
+    s
+      .replace(/\/\*[^]*?\*\//g, '')
+      .replace(/\s*\n\s*/g, '')
+      .replace(/([:,;{}]) +/g, '$1');
+
+// "2160 × 3840" would turn around inside an Arabic sentence, so sizes are kept from left to right
+const SIZE = /\d+ × \d+/g,
+  sizes = html => html.replace(/(<[^>]*>)|(\d+ × \d+)/g, (_, tag, size) => tag || `<bdi class="n" dir="ltr">${size}</bdi>`),
+  plain = (lang, s) => (lang === 'ar' ? s.replace(SIZE, '\u2066$&\u2069') : s);
+
+// === addresses
+const pathOf = (lang, page) => (lang === 'en' ? '/' : `/${lang}/`) + PATHS[page],
+  img = (lang, name) => `/img/${lang}/youtube-thumbnail-${name}.webp`,
+  card = (lang, page) => `/img/${lang}/framecut-${page}.jpg`;
+
+const RULES = [
+  "default-src 'none'",
+  "script-src 'unsafe-inline'",
+  "style-src 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "manifest-src 'self'",
+  "form-action 'self'",
+  "base-uri 'none'",
+].join('; ');
+const ICONS = `<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#101113">`;
+const share = (t, url, title, desc, picture, alt) => `<meta property="og:type" content="website">
+<meta property="og:site_name" content="Framecut">
+<meta property="og:locale" content="${t.locale}">
+<meta property="og:url" content="${HOST}${url}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:image" content="${HOST}${picture}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(alt)}">
+<meta name="twitter:card" content="summary_large_image">`;
+
+// === the head of the editor, for build.mjs
+export function app({ fonts }) {
+  const t = WORDS.en,
+    title = 'Framecut editor: make your thumbnail',
+    desc =
+      'The Framecut editor. Add your photo, write two lines and pick a design. It runs in your browser and nothing is uploaded.';
+  return `<title>${title}</title>
+<meta name="description" content="${desc}">
+<link rel="canonical" href="${HOST}/app/">
+${ICONS}
+${fonts.map(f => `<link rel="preload" href="${f}" as="font" type="font/woff2" crossorigin>`).join('\n')}
+${share(t, '/app/', title, desc, card('en', 'home'), t.home.alt)}`;
+}
+
+// === what Google reads about a page
+function facts(lang, page) {
+  const t = WORDS[lang],
+    p = t[page],
+    url = HOST + pathOf(lang, page),
+    maker = {
+      '@type': 'Organization',
+      '@id': `${HOST}/#maker`,
+      name: 'Framecut',
+      url: `${HOST}/`,
+      logo: `${HOST}/icon-512.png`,
+      sameAs: [REPO],
+    };
+  const list =
+    page === 'home'
+      ? [
+          maker,
+          {
+            '@type': 'WebSite',
+            '@id': `${HOST}/#site`,
+            name: 'Framecut',
+            url: `${HOST}/`,
+            inLanguage: ['en', 'ar'],
+            publisher: { '@id': maker['@id'] },
+          },
+          {
+            '@type': 'WebApplication',
+            name: 'Framecut',
+            url: `${HOST}/app/`,
+            description: p.desc,
+            applicationCategory: 'DesignApplication',
+            operatingSystem: 'Any',
+            browserRequirements: 'Chrome, Edge, Firefox or Safari',
+            isAccessibleForFree: true,
+            offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+            image: HOST + card(lang, page),
+            screenshot: `${HOST}/img/framecut-check.webp`,
+            publisher: { '@id': maker['@id'] },
+          },
+        ]
+      : [
+          {
+            '@type': 'Article',
+            headline: p.h1,
+            description: p.desc,
+            image: [HOST + card(lang, page)],
+            datePublished: FIRST,
+            dateModified: CHANGED,
+            inLanguage: lang,
+            mainEntityOfPage: url,
+            author: maker,
+            publisher: maker,
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Framecut', item: HOST + pathOf(lang, 'home') },
+              { '@type': 'ListItem', position: 2, name: t.menu[page], item: url },
+            ],
+          },
+        ];
+  return JSON.stringify({ '@context': 'https://schema.org', '@graph': list }).replace(/</g, '\\u003c');
+}
+
+// === parts that several pages use
+const picture = (src, alt, w, h, more = 'loading="lazy"') =>
+  `<img src="${src}" alt="${esc(alt)}" width="${w}" height="${h}" decoding="async" ${more}>`;
+const design = (t, id) => `${t.home.designs[id][0]}: ${t.home.designs[id][1]}`;
+const goOn = (t, words = t.open) => `<a class="go" href="/app/" data-on="${esc(t.go_on)}">${words}</a>`;
+const shot = (a, b, more = '', badge = '', eager = false) =>
+  `<div class="shot"${more}>${eager ? `<img src="/img/hero.webp" srcset="/img/hero-800.webp 800w, /img/hero.webp 1280w" sizes="(max-width: 900px) 94vw, 700px" alt="${esc(eager)}" width="1280" height="720" fetchpriority="high">` : '<img src="/img/hero-800.webp" alt="" width="800" height="450" loading="lazy" decoding="async">'}<div class="words" dir="auto"><span class="a" dir="auto">${esc(a)}</span><span class="b" dir="auto">${esc(b)}</span></div>${badge && `<span class="badge">${esc(badge)}</span>`}</div>`;
+
+const bodies = {
+  home(t, lang) {
+    const p = t.home,
+      ids = Object.keys(p.designs),
+      wall = ids
+        .map((id, i) => {
+          const [name, why] = p.designs[id];
+          return `<li${i ? '' : ' class="first"'}>${picture(img(lang, id), design(t, id), 640, 360)}<h3>${name}</h3><p>${why}</p></li>`;
+        })
+        .join('');
+    return `<div class="wrap hero">
+<div><h1>${p.h1}</h1><p class="lead">${p.lead}</p>${goOn(t)}</div>
+<form action="/app/">${shot(p.a, p.b, '', p.ep, p.alt)}
+<div class="try"><label>${p.small}<input type="text" name="a" value="${esc(p.a)}" maxlength="40" autocomplete="off" dir="auto"></label><label>${p.big}<input type="text" name="b" value="${esc(p.b)}" maxlength="24" autocomplete="off" dir="auto"></label><button class="go">${p.make}</button></div></form>
+</div>
+<section class="wrap"><h2>${p.wall}</h2><p class="lead">${p.wall_text}</p><ul class="wall">${wall}</ul></section>
+<section class="wrap shorts"><div><h2>${p.shorts}</h2><p class="lead">${p.shorts_text}</p></div><ul>${[
+      'arrive',
+      'point',
+      'behind',
+      'number',
+    ]
+      .map(id => `<li>${picture(img(lang, 'short-' + id), `Shorts, ${design(t, id)}`, 360, 640)}</li>`)
+      .join('')}</ul></section>
+<section class="stretch"><div class="wrap"><h2>${p.arabic}</h2><p class="lead">${p.arabic_text}</p>
+<div class="pull" lang="ar" dir="rtl" data-at="المغ|رب">المغرب</div>
+<label>${p.stretch}<input type="range" min="0" max="9" value="3"></label>
+<p><a href="${pathOf(lang, 'fonts')}">${p.arabic_link}</a></p></div></section>
+<section class="wrap look"><div><h2>${p.check}</h2><p>${p.check_text}</p></div>${picture('/img/framecut-check.webp', p.check_alt, 1200, 675)}</section>
+<section class="wrap look"><div><h2>${p.save}</h2><p>${p.save_text}</p></div>${picture('/img/framecut-my-thumbnails.webp', p.save_alt, 1200, 675)}</section>
+<section class="wrap"><h2>${p.how}</h2><ol class="steps">${p.steps.map(([a, b]) => `<li><strong>${a}</strong> ${b}</li>`).join('')}</ol></section>
+<section class="wrap"><h2>${p.faq}</h2><div class="answers">${p.questions.map(([q, a]) => `<div><h3>${q}</h3><p>${a}</p></div>`).join('')}</div></section>
+<section class="wrap last"><h2>${p.last}</h2>${goOn(t)}</section>`;
+  },
+  size(t, lang) {
+    const p = t.size,
+      vlog = img(lang, 'line');
+    return guide(
+      t,
+      p,
+      p.body
+        .replace('<table>', '<div class="scroll"><table>')
+        .replace('</table>', '</table></div>')
+        .replace(
+          '{corner}',
+          `<figure><div class="keep" dir="ltr">${picture(vlog, p.corner_alt, 640, 360)}<i></i><b>14:36</b></div><figcaption>${p.corner}</figcaption></figure>`,
+        )
+        .replace(
+          '{small}',
+          `<div class="sizes"><figure>${picture(vlog, p.small_alt, 360, 203)}<figcaption>${p.phone}</figcaption></figure><figure>${picture(vlog, p.tiny_alt, 168, 95)}<figcaption>${p.side}</figcaption></figure></div>`,
+        ),
+    );
+  },
+  travel(t, lang) {
+    const p = t.travel;
+    return guide(
+      t,
+      p,
+      p.body.replace(
+        '{ideas}',
+        `<ol class="ideas">${p.ideas.map(([id, name, why]) => `<li>${picture(img(lang, id), design(t, id), 640, 360)}<div><h3>${name}</h3><p>${why}</p></div></li>`).join('')}</ol>`,
+      ),
+    );
+  },
+  fonts(t) {
+    const p = t.fonts;
+    return `<div class="wrap"><div class="guide" style="padding-bottom:0"><h1>${p.h1}</h1><p class="lead">${p.lead}</p></div>
+<form action="/app/"><div class="type"><label>${t.home.small}<input type="text" name="a" value="${esc(p.line)}" maxlength="40" autocomplete="off" dir="auto"></label><label>${t.home.big}<input type="text" name="b" value="${esc(p.word)}" maxlength="24" autocomplete="off" dir="auto"></label></div>
+<ul class="faces">${Object.entries(p.list)
+      .sort(([a], [b]) => (b === 'Lalezar') - (a === 'Lalezar'))
+      .map(
+        ([id, [name, why]], i) =>
+          `<li${i ? '' : ' class="big"'}>${shot(p.line, p.word, ` style="--word:${id}" lang="ar"`)}<h2>${name}</h2><p>${why}</p></li>`,
+      )
+      .join('')}<li class="use"><button class="go">${p.use}</button></li></ul></form>
+<article class="guide">${p.body.replaceAll('{app}', '/app/')}</article></div>`;
+  },
+};
+const guide = (t, p, body) =>
+  `<article class="wrap guide"><h1>${p.h1}</h1><p class="lead">${p.lead}</p><p class="when"><time datetime="${CHANGED}">${t.checked}</time></p>${body.replaceAll('{app}', '/app/')}<p>${goOn(t)}</p></article>`;
+
+const flickr = 'https://www.flickr.com/photos/';
+function shell(lang, page) {
+  const t = WORDS[lang],
+    p = t[page],
+    desc = plain(lang, p.desc),
+    url = pathOf(lang, page),
+    other = lang === 'en' ? 'ar' : 'en',
+    ahead = [
+      ...(lang === 'ar' ? ['Lalezar', 'ReadexArabic400'] : ['Lalezar', 'Inter400']),
+      ...(page === 'home' || page === 'fonts' ? ['Changa'] : []),
+    ],
+    faces = [...FACES, ...(lang === 'ar' ? TEXT_AR : []), ...(page === 'fonts' ? titleFaces(Object.keys(p.list)) : [])],
+    menu = Object.keys(t.menu).map(
+      k => `<a href="${pathOf(lang, k)}"${k === page ? ' aria-current="page"' : ''}>${t.menu[k]}</a>`,
+    );
+  return `<!doctype html>
+<html lang="${t.lang}" dir="${t.dir}"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="${RULES}">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(p.title)}</title>
+<meta name="description" content="${esc(desc)}">
+<meta name="robots" content="max-image-preview:large">
+<link rel="canonical" href="${HOST}${url}">
+${Object.keys(WORDS)
+  .map(l => `<link rel="alternate" hreflang="${l}" href="${HOST}${pathOf(l, page)}">`)
+  .join('\n')}
+<link rel="alternate" hreflang="x-default" href="${HOST}${pathOf('en', page)}">
+${ICONS}
+${ahead.map(n => `<link rel="preload" href="${fontUrl(n)}" as="font" type="font/woff2" crossorigin>`).join('\n')}
+${share(t, url, p.title.replace(' | Framecut', ''), desc, card(lang, page), p.h1)}
+<script type="application/ld+json">${facts(lang, page)}</script>
+<style>${faces.join('')}${squeeze(css)}</style></head>
+<body><a class="skip" href="#main">${t.skip}</a>
+<header class="wrap top"><a class="brand" href="${pathOf(lang, 'home')}"><img src="/icon.svg" alt="" width="30" height="30">Framecut</a>
+<nav aria-label="${t.guides}">${menu.join('')}</nav>
+<div class="end"><a href="${pathOf(other, page)}" hreflang="${other}" lang="${other}">${t.other}</a><a class="go" href="/app/" data-on="${esc(t.go_on)}">${t.open}</a></div></header>
+<main id="main">${sizes(bodies[page](t, lang))}</main>
+<footer><div class="wrap"><nav aria-label="Framecut">${[`<a href="${pathOf(lang, 'home')}">Framecut</a>`, ...menu, `<a href="${REPO}">${t.source}</a>`].join('')}</nav>
+<p>${t.about}</p>
+<p>${t.credits}<bdi><a href="${flickr}jayneandd/4849192961">Burano</a> (jayneandd)</bdi>, <bdi><a href="${flickr}kate_williams/3036989813">Vernazza</a> (Kate Williams)</bdi>, <a href="${REPO}/blob/main/THIRD-PARTY.md">${t.credits_more}</a>${t.credits_end}</p></div></footer>
+<script type="module">${script}</script></body></html>`;
+}
+
+const missing = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found | Framecut</title><meta name="robots" content="noindex">
+${ICONS}
+<style>${FACES.join('')}${squeeze(css)}</style></head><body><main class="wrap last" style="padding-block:18vh"><h1>This page does not exist</h1><p class="lead">Your thumbnails are safe. They are saved in your browser, not at this address.</p><a class="go" href="/app/">Open the editor</a><p><a href="/">Framecut</a> &nbsp; <a href="/ar/" lang="ar" hreflang="ar">العربية</a></p></main></body></html>`;
+
+function sitemap() {
+  const urls = [];
+  for (const page of PAGES)
+    for (const [lang, t] of Object.entries(WORDS)) {
+      const pictures =
+        page === 'home'
+          ? [
+              card(lang, page),
+              ...Object.keys(t.home.designs).map(id => img(lang, id)),
+              '/img/framecut-check.webp',
+              '/img/framecut-my-thumbnails.webp',
+            ]
+          : [card(lang, page)];
+      urls.push(
+        `<url><loc>${HOST}${pathOf(lang, page)}</loc><lastmod>${CHANGED}</lastmod>${[
+          ...Object.keys(WORDS).map(l => [l, l]),
+          ['x-default', 'en'],
+        ]
+          .map(([code, l]) => `<xhtml:link rel="alternate" hreflang="${code}" href="${HOST}${pathOf(l, page)}"/>`)
+          .join('')}${pictures.map(f => `<image:image><image:loc>${HOST}${f}</image:loc></image:image>`).join('')}</url>`,
+      );
+    }
+  urls.push(`<url><loc>${HOST}/app/</loc></url>`);
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${urls.join('\n')}
+</urlset>
+`;
+}
+
+const manifest = {
+  id: '/app/',
+  name: 'Framecut',
+  short_name: 'Framecut',
+  description: WORDS.en.home.desc,
+  start_url: '/app/',
+  scope: '/',
+  display: 'standalone',
+  background_color: '#101113',
+  theme_color: '#101113',
+  icons: [
+    { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+    { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+    { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+  ],
+};
+
+// Every file of the website apart from the editor, as [path, content]
+export function files() {
+  const out = [];
+  for (const page of PAGES)
+    for (const lang of Object.keys(WORDS)) out.push([`${pathOf(lang, page).slice(1)}index.html`, shell(lang, page)]);
+  for (const [f, b] of Object.entries(root)) out.push([f, b]);
+  for (const f of fs.readdirSync(here + 'img', { recursive: true })) {
+    if (!/\.(webp|jpg)$/.test(f)) continue;
+    const parts = f.replaceAll('\\', '/').split('/'),
+      name = parts.pop();
+    out.push([
+      ['img', ...parts, parts.length && name.endsWith('.webp') ? 'youtube-thumbnail-' + name : name].join('/'),
+      read('img/' + f),
+    ]);
+  }
+  for (const f of fs.readdirSync(here + 'static')) out.push([f, read('static/' + f)]);
+  out.push(['icon.svg', read('../assets/icon.svg')]);
+  out.push(['404.html', missing]);
+  out.push(['manifest.webmanifest', JSON.stringify(manifest)]);
+  out.push(['robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${HOST}/sitemap.xml\n`]);
+  out.push(['sitemap.xml', sitemap()]);
+  return out;
+}

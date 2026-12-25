@@ -10,7 +10,7 @@ const b64bytes = s => {
 const enginePart = async id => {
   const el = document.getElementById('bin-' + id);
   if (el) return b64bytes(el.textContent);
-  const r = await fetch(`engine/${id}.bin`);
+  const r = await fetch(`${ABOUT.engine}/${id}.bin`);
   if (!r.ok) throw Error('Missing part: ' + id);
   return new Uint8Array(await r.arrayBuffer());
 };

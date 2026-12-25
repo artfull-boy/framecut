@@ -103,12 +103,21 @@ addEventListener('pagehide', () => {
   if (saveT) saveNow();
 });
 
+// === the website without internet
+// Who made a thumbnail, or installed the app, gets the cutout engine, all emoji and all flags for later.
+function keepOffline() {
+  if (ABOUT.site) navigator.serviceWorker?.ready.then(r => r.active?.postMessage('keep')).catch(() => {});
+}
+
 // === start
 (async () => {
   await Promise.all([
     ...FONTS.map(([f]) => document.fonts.load('100px ' + f, 'بA5')),
     document.fonts.load('600 14px Inter'),
-    ...Object.keys(PICS).map(shipped),
+    ...Object.keys(PICS)
+      .filter(id => !NEAR.some(n => n[1] === id))
+      .map(shipped),
+    loadWorld(),
   ]);
   for (const id of Object.keys(PICS)) if (PICS[id].mask && pic(id)) pic(id).mask = PICS[id].mask;
   try {
@@ -129,6 +138,16 @@ addEventListener('pagehide', () => {
     } catch (e) {
       console.warn(e);
     }
+  // The home page of the website hands over the words typed there: #a=small line&b=big word
+  const typed = new URLSearchParams(location.hash.slice(1));
+  if (typed.has('a') || typed.has('b')) {
+    history.replaceState(null, '', location.pathname + location.search);
+    startNew();
+    for (const k of ['a', 'b']) P[k] = (typed.get(k) || '').slice(0, 80);
+    ok = true;
+    remember();
+    show();
+  }
   if (!ok) {
     last = snap();
     show();
@@ -137,7 +156,8 @@ addEventListener('pagehide', () => {
     window.F = { run: async s => new (Object.getPrototypeOf(async function () {}).constructor)('X', s)(X), X };
   document.body.dataset.ready = '1';
   setTimeout(() => emptyBin().catch(e => console.warn('tidy', e)), 4000);
-  if (document.querySelector('link[rel=manifest]')) navigator.serviceWorker?.register('sw.js').catch(() => {});
+  if (ABOUT.site) navigator.serviceWorker?.register('../sw.js').catch(() => {});
+  if (matchMedia('(display-mode: standalone)').matches) keepOffline();
 })();
 const X = {
   get s() {

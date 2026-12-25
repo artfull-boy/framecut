@@ -6,4 +6,6 @@ export default [
   { ignores: ['dist/', 'vendor/', 'private/', 'node_modules/', 'test-results/', 'src/'] },
   js.configs.recommended,
   { languageOptions: { globals: { ...globals.node, ...globals.browser, ...globals.serviceworker } } },
+  // build.mjs fills these in
+  { files: ['assets/sw.js'], languageOptions: { globals: { START_LIST: false, LATER_LIST: false, DIR_LIST: false } } },
 ];

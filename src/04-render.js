@@ -693,10 +693,15 @@ function drawShape(g, l, S, none) {
   }
 }
 // Countries. `names` holds one or more areas; a country and the areas joined to it are drawn as one shape.
-let WORLD;
+let WORLD, worldData;
+// The website keeps the map in a file of its own
+async function loadWorld() {
+  const src = $('bin-world').dataset.src;
+  if (src) worldData = await (await fetch(src)).json();
+}
 function world() {
   if (WORLD) return WORLD;
-  const t = bin('world'),
+  const t = worldData || bin('world'),
     {
       scale: [sx, sy],
       translate: [tx, ty],

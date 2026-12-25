@@ -37,6 +37,11 @@ const loadImg = src =>
     i.src = src;
   });
 const svgUrl = s => 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(s)));
+// A flag is a drawing inside this file, or its address when Framecut runs as a website
+const flagUrl = c => {
+  const f = FLAG_SVG[c] || '';
+  return f.startsWith('<') ? svgUrl(f.replace(/<svg /, '<svg width="1280" height="960" preserveAspectRatio="none" ')) : f;
+};
 const regionName = new Intl.DisplayNames(['en'], { type: 'region' });
 const countryName = c => {
   try {
@@ -82,17 +87,20 @@ function emojiImg(e) {
   if (im !== undefined) return im;
   EMO_IMG.set(k, null);
   if (EMO.has(k))
-    loadImg(emojiSrc(k, true)).then(i => {
-      EMO_IMG.set(k, i);
-      layCache.clear();
-      redraw();
-    });
+    loadImg(emojiSrc(k, true)).then(
+      i => {
+        EMO_IMG.set(k, i);
+        layCache.clear();
+        redraw();
+      },
+      () => EMO_IMG.delete(k), // the website without internet: try again next time
+    );
   return null;
 }
 const FLAG_IMG = {};
 // Flags are turned into pixels once. Browsers disagree about how to stretch an SVG that has no size of its own.
 async function loadFlag(code) {
-  const i = await loadImg(svgUrl(FLAG_SVG[code].replace(/<svg /, '<svg width="1280" height="960" preserveAspectRatio="none" '))),
+  const i = await loadImg(flagUrl(code)),
     c = mk(1280, 960);
   c.getContext('2d').drawImage(i, 0, 0, 1280, 960);
   return c;
@@ -101,24 +109,34 @@ function flagImg(code) {
   if (FLAG_IMG[code] !== undefined) return FLAG_IMG[code];
   FLAG_IMG[code] = null;
   if (FLAG_SVG[code])
-    loadFlag(code).then(i => {
-      FLAG_IMG[code] = i;
-      flagCache.clear();
-      redraw();
-    });
+    loadFlag(code).then(
+      i => {
+        FLAG_IMG[code] = i;
+        flagCache.clear();
+        redraw();
+      },
+      () => delete FLAG_IMG[code],
+    );
   return null;
 }
+const emojiJob = e =>
+  loadImg(emojiSrc(e, true))
+    .then(i => EMO_IMG.set(plain(e), i))
+    .catch(() => {});
 // Everything a set of layers needs, ready before it is drawn once and for all (thumbnails and export).
 async function ready(layers) {
   const jobs = [];
   for (const l of layers) {
-    if (l.kind === 'emoji' && isEmoji(l.a) && !EMO_IMG.get(plain(l.a)))
-      jobs.push(loadImg(emojiSrc(l.a, true)).then(i => EMO_IMG.set(plain(l.a), i)));
+    if (l.kind === 'emoji' && isEmoji(l.a) && !EMO_IMG.get(plain(l.a))) jobs.push(emojiJob(l.a));
     const c = l.kind === 'flag' ? l.code : l.kind === 'shape' && l.fill === 'flag' ? l.code : null;
-    if (c && FLAG_SVG[c] && !FLAG_IMG[c]) jobs.push(loadFlag(c).then(i => (FLAG_IMG[c] = i)));
+    if (c && FLAG_SVG[c] && !FLAG_IMG[c])
+      jobs.push(
+        loadFlag(c)
+          .then(i => (FLAG_IMG[c] = i))
+          .catch(() => {}),
+      );
     if (l.kind === 'text') {
-      for (const r of runsOf((l.a || '') + (l.b || '')))
-        if (r.e && !EMO_IMG.get(plain(r.e))) jobs.push(loadImg(emojiSrc(r.e, true)).then(i => EMO_IMG.set(plain(r.e), i)));
+      for (const r of runsOf((l.a || '') + (l.b || ''))) if (r.e && !EMO_IMG.get(plain(r.e))) jobs.push(emojiJob(r.e));
       jobs.push(document.fonts.load('100px ' + l.font, 'بA'), l.font2 && document.fonts.load('100px ' + l.font2, 'بA'));
     }
   }

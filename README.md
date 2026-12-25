@@ -1,6 +1,7 @@
 <p align="center"><img src="assets/icon.svg" width="72" alt=""></p>
 <h1 align="center">Framecut</h1>
 <p align="center">YouTube thumbnails from your own photos. In your browser, also without internet.</p>
+<p align="center"><a href="https://framecut.art/"><strong>framecut.art</strong></a></p>
 
 ![Templates page: one photo and two lines of text in fifteen designs](docs/images/templates.jpg)
 
@@ -10,8 +11,8 @@ AI is used for one thing only, deciding which pixels are you. **Your face is nev
 
 ## Try it
 
-1. Download `Framecut.html` from the [releases](../../releases), or [build it yourself](#build-it).
-2. Open it in Chrome, Edge, Firefox or Safari. There is nothing to install and no account.
+1. Open the [editor on framecut.art](https://framecut.art/app/) in Chrome, Edge, Firefox or Safari. There is nothing to install and no account.
+2. Or keep it as a file: download `Framecut.html` from the [releases](../../releases), or [build it yourself](#build-it), and open it in the browser.
 3. Click "Add yours" under "Your photo", write your two lines, and click the design you like.
 
 ## A tour
@@ -74,7 +75,7 @@ git clone https://github.com/artfull-boy/framecut.git
 cd framecut
 npm run build        # dist/Framecut.html, the whole app in one 74 MB file
 npm run build:lite   # dist/lite.html, 25 MB, without the cutout. Quick to reload while you work on it
-npm run build:site   # dist/site/, the same app as a website that also works offline
+npm run build:site   # dist/site/, the website: its pages, and the same app in app/ as small files
 npm run build:free   # dist/Framecut-free-emoji.html, with Microsoft's free emoji in place of Apple's
 ```
 
@@ -82,7 +83,7 @@ Most of the size is the cutout model and the emoji.
 
 ## Put it online
 
-`vercel.json` holds all settings, so [Vercel](https://vercel.com) can build this repository as it is: import it, press Deploy, and add your own domain later under Domains. [Before you share it](docs/before-you-share.md) explains the steps, how to keep the site closed while you try it, and what has to be settled before other people use it.
+[framecut.art](https://framecut.art/) is built by [Vercel](https://vercel.com) from this repository, with the settings in `vercel.json`. Every push to `main` updates it. The pages are in `site/`, in English and Arabic: `words.mjs` holds the text, `pages.mjs` builds the pages, the site map and what search engines read. [The website](docs/website.md) explains how to change them and how to help Google find them.
 
 ## Test it
 
@@ -92,6 +93,7 @@ npx playwright install chromium firefox webkit
 npm run build
 npm test                # everything, in Chromium
 npm test webkit start   # one part, in Safari's engine
+npm run build:site && npm run test:site   # the website: every page, link and picture, and the editor in it
 npm run lint
 ```
 
@@ -103,9 +105,10 @@ The tests use the real file in a real browser: they click, type, drag, cut out a
 |:-|:-|
 | `src/` | The app. Plain JavaScript, no framework. The files run in the order of their numbers. |
 | `assets/`, `sample/`, `models/`, `vendor/` | Fonts, icons, flags, emoji, sample photos, the cutout model and the engine that runs it. |
+| `site/` | The website around the app: text, styles and pictures. |
 | `tests/` | The tests and the small runner they use. |
 | `tools/` | Scripts that made the font and emoji files and the pictures on this page. |
-| `docs/` | [How it works](docs/how-it-works.md), [why it looks the way it does](docs/design.md), and [what to check before you share or sell it](docs/before-you-share.md). |
+| `docs/` | [How it works](docs/how-it-works.md), [why it looks the way it does](docs/design.md), [the website](docs/website.md), and [what to check before you share or sell it](docs/before-you-share.md). |
 
 Want to help? Read [CONTRIBUTING.md](CONTRIBUTING.md).
 

@@ -138,7 +138,7 @@ function flagPicker(l) {
                 );
             },
           },
-          h('img', { loading: 'lazy', src: svgUrl(FLAG_SVG[c]), alt: '' }),
+          h('img', { loading: 'lazy', src: flagUrl(c), alt: '' }),
           h('small', {}, n),
         ),
       ),
@@ -1006,6 +1006,7 @@ async function exportNow({ which = 'one', type = 'png', width = 3840 } = {}) {
         }),
       });
     files.length === 1 ? download(files[0].blob, files[0].name) : download(await zip(files), safeName(P.name) + ' versions.zip');
+    keepOffline();
     const mb = Math.max(...files.map(f => f.blob.size)) / 1048576;
     tell(
       mb > 50

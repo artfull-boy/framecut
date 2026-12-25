@@ -23,6 +23,9 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+      - run: npm run build:site
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:site
       - uses: actions/upload-artifact@v7
         with:
           name: Framecut

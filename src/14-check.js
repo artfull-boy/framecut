@@ -250,6 +250,8 @@ function nearThumb(i, tall) {
 function drawFeed() {
   const f = $('feed');
   if (!f) return;
+  const late = NEAR.filter(n => !pic(n[1]));
+  if (late.length) return Promise.all(late.map(n => shipped(n[1]))).then(drawFeed, () => {}); // photos only this page needs
   const d = doc(),
     tall = d.h > d.w,
     r = Math.min(2, devicePixelRatio || 1),
