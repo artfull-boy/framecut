@@ -85,7 +85,7 @@ const en = {
       ['Is Framecut free?', 'Yes. There is no account, no watermark and no limit on how many thumbnails you export.'],
       [
         'Are my photos uploaded?',
-        'No. The editor and the cutout run inside your browser, and this website has no place that receives photos. The page also carries a rule that stops your browser from sending anything to another address.',
+        'No. The editor and the cutout run inside your browser, and this website has no place that receives photos. The page also carries a rule that stops your browser from sending anything to another address. We only count visits, without cookies.',
       ],
       [
         'Does AI change my face?',
@@ -321,7 +321,7 @@ const ar = {
       ['هل Framecut مجاني؟', 'نعم. لا حساب ولا علامة مائية ولا حد لعدد الصور التي تصدّرها.'],
       [
         'هل تُرفع صوري إلى الإنترنت؟',
-        'لا. المحرر وقص الخلفية يعملان داخل متصفحك، وليس في هذا الموقع مكان يستقبل الصور. وفي الصفحة أيضًا قاعدة تمنع متصفحك من إرسال أي شيء إلى عنوان آخر.',
+        'لا. المحرر وقص الخلفية يعملان داخل متصفحك، وليس في هذا الموقع مكان يستقبل الصور. وفي الصفحة أيضًا قاعدة تمنع متصفحك من إرسال أي شيء إلى عنوان آخر. نحن نعدّ الزيارات فقط، بدون ملفات تعريف الارتباط.',
       ],
       [
         'هل يغيّر الذكاء الاصطناعي وجهي؟',

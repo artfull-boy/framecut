@@ -64,7 +64,7 @@ Framecut has no server and no accounts. Your photos and thumbnails are saved by 
 - Clearing the data of the browser also deletes the list, so save a backup now and then.
 - Safari deletes the data of websites that were not opened for a week. Add Framecut to your Home Screen or Dock, and Safari keeps it.
 
-The page also carries a rule (a [Content Security Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP)) that makes the browser refuse every connection to other places on the internet, so even a mistake in the code could not send a photo away. A [test](tests/privacy.mjs) checks this on every change.
+The page also carries a rule (a [Content Security Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP)) that makes the browser refuse every connection to other places on the internet, so even a mistake in the code could not send a photo away. The website counts visits with [Vercel Web Analytics](https://vercel.com/docs/analytics), without cookies. The downloaded file counts nothing. A [test](tests/privacy.mjs) checks this on every change.
 
 ## Build it
 

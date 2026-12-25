@@ -33,6 +33,10 @@ Do this once. It is free.
 
 After that, look at "Performance" once a month. It shows the words people searched and the place of the site. Nobody can promise a place, and a new domain usually needs weeks or months. What helps most are links from real pages, first of all from your own YouTube channel and video descriptions.
 
+## Count visitors
+
+Vercel Web Analytics counts visits: which page, from where, on what kind of device. Look at it in Vercel, Analytics. The code is `COUNTER` in `site/pages.mjs`. It is only on the website, never in the downloaded file, and it cuts off the words that travel from the home page into the editor.
+
 ## Speed and cost
 
 - The home page is about 0.6 MB with the pictures near the top. The editor loads about 3 MB on the first visit, and the cutout another 37 MB when somebody adds the first photo. Everything stays in the browser after that.

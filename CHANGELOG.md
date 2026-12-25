@@ -5,6 +5,7 @@
 - The website [framecut.art](https://www.framecut.art/) has real pages now, in English and Arabic: a home page where you try your title, all thumbnail sizes, ideas for travel vlogs, and eleven Arabic fonts to compare. The editor is at framecut.art/app/, with everything you saved.
 - The editor on the website loads in small pieces, about 3 MB in place of 25 MB on the first visit.
 - Links to the website show a picture when they are shared.
+- The website counts visits with Vercel Web Analytics, without cookies. The downloaded file does not.
 - Click the logo to go back to the Templates page. Your thumbnail is kept and saved.
 - A release takes its version from the tag you write on GitHub.
 - Words typed right after "New" on a slow computer could end up in the thumbnail before. Fixed.

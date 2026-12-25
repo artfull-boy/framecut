@@ -43,10 +43,19 @@ const has = path =>
         .replace(/\/$|^$/, '$&index.html'),
   );
 
+// Stands in for Vercel's visitor counter: it reports the address the way the real one does
+const counted = [],
+  COUNT = `{let f=e=>e;for(const [k,v] of window.vaq||[])if(k==='beforeSend')f=v;fetch('/_vercel/insights/view',{method:'POST',body:f({type:'pageview',url:location.href}).url})}`;
+
 let sent = 0; // bytes over the wire, packed the way a real server does it
 const server = http.createServer((req, res) => {
-  const path = req.url.split('?')[0],
-    file = dir + path.slice(1) + (path.endsWith('/') ? 'index.html' : '');
+  const path = req.url.split('?')[0];
+  if (path === '/_vercel/insights/script.js') return res.writeHead(200, { 'content-type': 'text/javascript' }).end(COUNT);
+  if (path === '/_vercel/insights/view') {
+    req.on('data', d => counted.push(String(d)));
+    return res.writeHead(200).end();
+  }
+  const file = dir + path.slice(1) + (path.endsWith('/') ? 'index.html' : '');
   if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) return res.writeHead(404).end();
   const type = TYPES[file.split('.').pop()] || 'application/octet-stream',
     text = /text|json|xml|svg|javascript/.test(type),
@@ -185,6 +194,9 @@ const typed = await page.evaluate(() =>
   [...document.querySelectorAll('#start input, #start textarea')].map(i => i.value).join('|'),
 );
 ok('the words from the home page are in the editor', typed.includes('TWO NIGHTS IN') && typed.includes('VENICE AND ROME'), typed);
+
+ok('visits are counted', counted.some(u => u === base + '/') && counted.some(u => u === base + '/app/'), counted.join(' '));
+ok('the counter never sees the typed words', !counted.some(u => /#|NIGHTS|VENICE/.test(u)), counted.join(' '));
 
 const [chooser] = await Promise.all([
   page.waitForEvent('filechooser'),

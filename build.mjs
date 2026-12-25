@@ -155,13 +155,13 @@ const engine =
 // The browser itself makes sure that no photo can leave the page: there is no address it may talk to.
 const rules = [
   "default-src 'none'",
-  `script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:${site ? ' https://va.vercel-scripts.com' : ''}`,
+  `script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:${site ? " 'self'" : ''}`,
   "style-src 'unsafe-inline'",
   `img-src data: blob:${site ? " 'self'" : ''}`,
   site ? "font-src 'self' data:" : 'font-src data:',
   'media-src blob:',
   `worker-src blob:${site ? " 'self'" : ''}`,
-  `connect-src data: blob:${site ? " 'self' https://vitals.vercel-insights.com" : ''}`,
+  `connect-src data: blob:${site ? " 'self'" : ''}`,
   ...(site ? ["manifest-src 'self'"] : []),
   "form-action 'none'",
   "base-uri 'none'",
@@ -187,11 +187,7 @@ const html = `<!doctype html>
 <style>${fonts}\n${text('src/style.css')}</style></head><body>${text('src/index.html')}
 ${data('about', { version, ...about, ...(site ? { site, engine: engineDir } : {}), notices: text('licenses/NOTICES.txt') })}${data('icons', icons)}${data('emoji', emoji)}${data('emojihd', hd)}${data('flags', flags)}${data('mapnames', json('assets/mapnames.json'))}${data('pics', pics)}${site ? `<script type="application/json" id="bin-world" data-src="${mapDir}/world.json"></script>` : `<script type="application/json" id="bin-world">${text('assets/world.json')}</script>`}
 ${engine}
-<script type="module">\n${code}\n</script>
-<script>
-  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-</script>
-<script defer src="/_vercel/insights/script.js"></script></body></html>`;
+<script type="module">\n${code}\n</script>${site ? sitePages.COUNTER : ''}</body></html>`;
 
 const write = (f, data) => {
   fs.mkdirSync(R + 'dist/' + f.split('/').slice(0, -1).join('/'), { recursive: true });
