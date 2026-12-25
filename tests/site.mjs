@@ -147,12 +147,17 @@ for (const [width, name] of [
 ]) {
   await page.setViewportSize({ width, height: 800 });
   for (const path of pages.filter(p => p !== '/app/')) {
-    sent = 0;
     await page.goto(base + path, { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
     ok(`${path} fits a ${name}`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    // Browsers decide how early they load pictures further down. On a slow computer that is about 1 MB, else 0.6 MB.
-    ok(`${path} opens fast on a ${name}`, sent < 1300000, `${Math.round(sent / 1024)} KB`);
+    // Pictures further down are left out: the browser decides when it loads them
+    const kb = await page.evaluate(() => {
+      const later = new Set([...document.querySelectorAll('img[loading=lazy]')].map(i => i.currentSrc || i.src));
+      return [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]
+        .filter(r => !later.has(r.name))
+        .reduce((n, r) => n + r.encodedBodySize / 1024, 0);
+    });
+    ok(`${path} opens fast on a ${name}`, kb > 20 && kb < (path.includes('fonts') ? 600 : 350), `${Math.round(kb)} KB`);
   }
 }
 await page.setViewportSize({ width: 1440, height: 900 });
