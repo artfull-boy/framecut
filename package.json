@@ -25,5 +25,8 @@
     "globals": "^17.15.1",
     "playwright": "^1.66.1",
     "prettier": "^3.10.3"
+  },
+  "dependencies": {
+    "@vercel/speed-insights": "^2.1.1"
   }
 }

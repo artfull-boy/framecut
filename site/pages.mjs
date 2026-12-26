@@ -76,10 +76,13 @@ const RULES = [
 ].join('; ');
 // Counts visits with Vercel Web Analytics, without cookies. Words typed on the home page travel behind the # of the
 // address into the editor. They are nobody's business, so that part is cut off before the visit is counted.
+// Also includes Vercel Speed Insights to track performance metrics.
 export const COUNTER = `
 <script>window.va = function () { (window.vaq = window.vaq || []).push(arguments); };
 va('beforeSend', e => ({ ...e, url: e.url.split('#')[0] }));</script>
-<script defer src="/_vercel/insights/script.js"></script>`;
+<script defer src="/_vercel/insights/script.js"></script>
+<script>window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };</script>
+<script defer src="/_vercel/speed-insights/script.js"></script>`;
 const ICONS = `<link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
