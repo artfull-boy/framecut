@@ -43,17 +43,25 @@ const has = path =>
         .replace(/\/$|^$/, '$&index.html'),
   );
 
-// Stands in for Vercel's visitor counter: it reports the address the way the real one does
+// Stands in for the two scripts of Vercel, the visitor counter and Speed Insights: they report the address the way the real ones do
 const counted = [],
-  COUNT = `{let f=e=>e;for(const [k,v] of window.vaq||[])if(k==='beforeSend')f=v;fetch('/_vercel/insights/view',{method:'POST',body:f({type:'pageview',url:location.href}).url})}`;
+  timed = [],
+  COUNT = (queue, to) =>
+    `{let f=e=>e;for(const [k,v] of window.${queue}||[])if(k==='beforeSend')f=v;fetch('/_vercel/${to}',{method:'POST',body:f({url:location.href}).url})}`;
 
 let sent = 0; // bytes over the wire, packed the way a real server does it
 const server = http.createServer((req, res) => {
   const path = req.url.split('?')[0];
-  if (path === '/_vercel/insights/script.js') return res.writeHead(200, { 'content-type': 'text/javascript' }).end(COUNT);
-  if (path === '/_vercel/insights/view') {
-    req.on('data', d => counted.push(String(d)));
-    return res.writeHead(200).end();
+  for (const [name, queue, to, list] of [
+    ['insights', 'vaq', 'insights/view', counted],
+    ['speed-insights', 'siq', 'speed-insights/vitals', timed],
+  ]) {
+    if (path === `/_vercel/${name}/script.js`)
+      return res.writeHead(200, { 'content-type': 'text/javascript' }).end(COUNT(queue, to));
+    if (path === '/_vercel/' + to) {
+      req.on('data', d => list.push(String(d)));
+      return res.writeHead(200).end();
+    }
   }
   const file = dir + path.slice(1) + (path.endsWith('/') ? 'index.html' : '');
   if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) return res.writeHead(404).end();
@@ -242,8 +250,13 @@ const typed = await page.evaluate(() =>
 );
 ok('the words from the home page are in the editor', typed.includes('TWO NIGHTS IN') && typed.includes('VENICE AND ROME'), typed);
 
-ok('visits are counted', counted.some(u => u === base + '/') && counted.some(u => u === base + '/app/'), counted.join(' '));
-ok('the counter never sees the typed words', !counted.some(u => /#|NIGHTS|VENICE/.test(u)), counted.join(' '));
+for (const [what, list] of [
+  ['visits are counted', counted],
+  ['loading times are measured', timed],
+]) {
+  ok(what, list.includes(base + '/') && list.includes(base + '/app/'), list.join(' '));
+  ok(`${what}, without the typed words`, !list.some(u => /#|NIGHTS|VENICE/.test(u)), list.join(' '));
+}
 
 for (const [path, word] of [
   ['/youtube-thumbnail-templates/', 'ISTANBUL'],
