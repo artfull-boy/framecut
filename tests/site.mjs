@@ -74,7 +74,7 @@ const attr = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1],
   html = path => fs.readFileSync(dir + path.slice(1) + 'index.html', 'utf8'),
   map = fs.readFileSync(dir + 'sitemap.xml', 'utf8'),
   pages = all(map, /<loc>[^<]*/g).map(l => l.replace('<loc>' + HOST, ''));
-ok('the site map lists eight pages and the editor', pages.length === 9 && pages.includes('/app/'), pages.join(' '));
+ok('the site map lists fourteen pages and the editor', pages.length === 15 && pages.includes('/app/'), pages.join(' '));
 ok('robots.txt names the site map', fs.readFileSync(dir + 'robots.txt', 'utf8').includes(`Sitemap: ${HOST}/sitemap.xml`));
 for (const u of all(map, /<image:loc>[^<]*/g))
   ok(`a picture in the site map exists: ${u}`, has(u.replace('<image:loc>' + HOST, '')));
@@ -102,6 +102,12 @@ for (const path of pages) {
   ok(
     `${path} has a share picture`,
     has(meta('og:image').replace(HOST, '')) && meta('og:image').startsWith(HOST) && meta('og:image:alt'),
+  );
+  const icons = link('icon').map(l => attr(l, 'href'));
+  ok(
+    `${path} has an icon for Google and for the browser`,
+    ['/favicon.ico', '/favicon-96.png'].every(i => icons.includes(i) && has(i)) && link('apple-touch-icon').length === 1,
+    icons.join(' '),
   );
   ok(
     `${path} has no long dashes`,
@@ -136,6 +142,17 @@ for (const path of pages) {
     else ok(`${path} link ${to}`, to.startsWith('https://') || (to.startsWith('#') && h.includes(`id="${to.slice(1)}"`)));
   }
 }
+
+const designs = [...fs.readFileSync(root + 'src/07-templates.js', 'utf8').matchAll(/^ {4}id: '(\w+)',/gm)].map(m => m[1]),
+  offered = path => all(html(path), /href="\/app\/#[^"]*t=\w+/g).map(l => l.split('t=')[1]);
+for (const path of ['/youtube-thumbnail-templates/', '/ar/youtube-thumbnail-templates/'])
+  ok(
+    `${path} opens every template`,
+    designs.length === 15 && designs.every(id => offered(path).includes(id)),
+    offered(path).join(' '),
+  );
+for (const path of ['/shorts-thumbnail-maker/', '/ar/shorts-thumbnail-maker/'])
+  ok(`${path} opens real templates`, offered(path).length === 8 && offered(path).every(id => designs.includes(id)));
 
 // === in a browser
 const browser = await playwright[browserName].launch({
@@ -184,7 +201,37 @@ ok(
   JSON.stringify(word),
 );
 
+await page.goto(base + '/youtube-thumbnail-preview/');
+await page.fill('[name=title]', 'Two nights in Venice');
+await page.setInputFiles('.drop input', root + 'site/img/en/framecut-home.jpg');
+await page.waitForFunction(() => document.querySelector('.own img').src.startsWith('blob:'));
+await page.click('[data-theme=light]:not(.feed)');
+for (const [screen, wide] of [
+  ['phone', 360],
+  ['desktop', 310],
+  ['side', 168],
+  ['tv', 400],
+]) {
+  await page.click(`[data-screen=${screen}]:not(.feed)`);
+  const own = await page.evaluate(() => ({
+    w: Math.round(document.querySelector('.own .frame').getBoundingClientRect().width),
+    all: document.querySelectorAll('.video').length,
+    name: document.querySelector('.own .name').textContent,
+    theme: document.querySelector('.feed').dataset.theme,
+  }));
+  ok(
+    `the preview shows the picture on: ${screen}`,
+    own.w === wide && own.all > 2 && own.name === 'Two nights in Venice' && own.theme === 'light',
+    JSON.stringify(own),
+  );
+}
+const said = await page.textContent('.verdict');
+ok('the preview says what is wrong with a file', said.includes('1200 × 630') && said.includes('not 16:9'), said);
+
 sent = 0;
+await page.goto(base + '/');
+await page.fill('[name=a]', 'TWO NIGHTS IN');
+await page.fill('[name=b]', 'VENICE AND ROME');
 await page.click('.try .go');
 await page.waitForSelector('body[data-ready]', { timeout: 60000 });
 await page.waitForTimeout(1500);
@@ -197,6 +244,29 @@ ok('the words from the home page are in the editor', typed.includes('TWO NIGHTS 
 
 ok('visits are counted', counted.some(u => u === base + '/') && counted.some(u => u === base + '/app/'), counted.join(' '));
 ok('the counter never sees the typed words', !counted.some(u => /#|NIGHTS|VENICE/.test(u)), counted.join(' '));
+
+for (const [path, word] of [
+  ['/youtube-thumbnail-templates/', 'ISTANBUL'],
+  ['/ar/shorts-thumbnail-maker/', 'إسطنبول'],
+]) {
+  await page.goto(base + path);
+  await page.locator('a[href*="t=map"]').first().click();
+  await page.waitForSelector('body[data-ready]', { timeout: 60000 });
+  await page.waitForTimeout(1000);
+  const layers = await page.textContent('body');
+  ok(`the sample speaks the language of ${path}`, layers.includes(word), word);
+}
+ok(
+  'a link from the website opens its template, ready to edit',
+  await page.evaluate(
+    () => document.body.dataset.view === 'edit' && document.body.innerText.includes('720 × 1280') && location.hash === '',
+  ),
+  await page.evaluate(() => document.body.dataset.view + ' ' + location.hash),
+);
+await page.goto(base + '/');
+await page.goto(base + '/app/#a=ONE&b=TWO');
+await page.waitForSelector('body[data-ready]', { timeout: 60000 });
+await page.waitForTimeout(800);
 
 const [chooser] = await Promise.all([
   page.waitForEvent('filechooser'),

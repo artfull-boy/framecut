@@ -1,12 +1,15 @@
 // Everything the website says, in English and Arabic. The keys are the same in both, so no page can miss a translation.
 // A guide body is plain HTML. {app} is the address of the editor and {img} the folder with the pictures in that language.
-export const PAGES = ['home', 'size', 'travel', 'fonts'];
 export const PATHS = {
   home: '',
+  templates: 'youtube-thumbnail-templates/',
+  shorts: 'shorts-thumbnail-maker/',
+  preview: 'youtube-thumbnail-preview/',
   size: 'youtube-thumbnail-size/',
   travel: 'travel-vlog-thumbnails/',
   fonts: 'arabic-thumbnail-fonts/',
 };
+export const PAGES = Object.keys(PATHS);
 
 const en = {
   lang: 'en',
@@ -17,19 +20,28 @@ const en = {
   open: 'Open the editor',
   go_on: 'Continue your thumbnail',
   skip: 'Skip to the text',
-  menu: { size: 'Thumbnail size', travel: 'Travel vlogs', fonts: 'Arabic fonts' },
-  guides: 'Guides',
+  menu: { templates: 'Templates', shorts: 'Shorts', preview: 'Preview', size: 'Sizes' },
+  names: {
+    home: 'YouTube thumbnail maker',
+    templates: 'YouTube thumbnail templates',
+    shorts: 'Shorts thumbnail maker',
+    preview: 'YouTube thumbnail preview',
+    size: 'YouTube thumbnail size',
+    travel: 'Travel vlog thumbnails',
+    fonts: 'Arabic fonts for thumbnails',
+  },
+  guides: 'Tools and guides',
   source: 'Source code',
-  about: 'Framecut is a free thumbnail editor for people who film themselves. It is not connected to YouTube or Google.',
+  about: 'Framecut is a free online thumbnail maker for people who film themselves. It is not connected to YouTube or Google.',
   credits: 'Photos: ',
   credits_more: 'and all others',
   credits_end: ', CC BY 2.0, with titles and cutouts added. The man with the straw hat was made with AI.',
   checked: 'Checked in December 2026',
   home: {
-    title: 'YouTube Thumbnail Maker: Free, No Watermark | Framecut',
-    desc: 'Turn your own photo and two lines of text into a YouTube thumbnail. 15 designs, Arabic and English titles, one click cutout. No account, no upload.',
-    h1: 'The YouTube thumbnail maker that keeps your real face',
-    lead: 'Bring one photo of you, write two short lines, and pick from fifteen designs. Everything on the picture stays editable. Free, without an account and without a watermark.',
+    title: 'Free YouTube Thumbnail Maker and Generator Online | Framecut',
+    desc: 'Free thumbnail maker for YouTube. Add your photo, write two lines and get fifteen thumbnails you can edit. No sign up, no watermark, nothing is uploaded.',
+    h1: 'Free YouTube thumbnail maker that keeps your real face',
+    lead: 'Add one photo of you and write two short lines. This online thumbnail generator fills fifteen designs with them. Pick one and change whatever you want. No sign up, no watermark.',
     demo: 'Try your title',
     small: 'Small line',
     big: 'Big word',
@@ -38,7 +50,7 @@ const en = {
     ep: 'PART 1',
     make: 'Make this thumbnail',
     alt: 'YouTube thumbnail of a travel vlogger with a straw hat in front of the colourful houses of Burano, Italy',
-    wall: 'One photo, fifteen designs',
+    wall: 'One photo, fifteen thumbnails',
     wall_text:
       'These are all the same photo and the same two lines. Every design is made of normal layers, so you can move, change, hide or delete any part of it.',
     designs: {
@@ -58,8 +70,15 @@ const en = {
       studio: ['Bright colour', 'Plain colour, a white line around you, and the title. Reads at any size.'],
       versus: ['You against it', 'A side each and a line between them, for challenges and reviews.'],
     },
+    all: 'See all YouTube thumbnail templates',
     shorts: 'And as covers for Shorts',
     shorts_text: 'The same photo and words in 9:16, up to 2160 × 3840 pixels.',
+    shorts_link: 'Open the Shorts thumbnail maker',
+    real: 'A thumbnail generator that does not invent your face',
+    real_text: [
+      'Most AI thumbnail generators draw a new picture from a sentence. That is fast, but the person on it only looks a bit like you, and the letters often come out wrong.',
+      'Framecut works the other way around. It takes your real photo and cuts you out. Then it builds everything around you: the title, the place, the flag, the map and the emoji. You get fifteen thumbnails at once, and all of them are made of parts you can move and change.',
+    ],
     arabic: 'Arabic titles that look drawn',
     arabic_text:
       'Most editors break Arabic: letters come apart, the line runs the wrong way, or a long word is squeezed. Framecut has eleven Arabic fonts, writes from right to left, and stretches the joining stroke the way a calligrapher would.',
@@ -68,12 +87,13 @@ const en = {
     check: 'See it before YouTube does',
     check_text:
       'Your thumbnail appears between other videos on a phone, a computer and a TV. Framecut measures what can be measured: the size of the words, the contrast, your face, and the corner where YouTube prints the video length. It does not invent a click score.',
+    check_link: 'Preview a thumbnail you already have',
     check_alt: 'Check page of Framecut: the new thumbnail between five other videos on a dark YouTube page',
     save: 'Every thumbnail you made, kept in your browser',
     save_text:
       'A history by day, projects for each trip or series, and earlier versions of every thumbnail. All of it is saved by your own browser on your own computer. One backup file moves it to another one.',
     save_alt: 'My thumbnails page of Framecut with nine travel thumbnails, sorted by day and by project',
-    how: 'How to make a YouTube thumbnail',
+    how: 'How to make a YouTube thumbnail online',
     steps: [
       ['Add your photo.', 'A picture where your face is big and sharp works best. One click cuts you out of the background.'],
       ['Write two short lines.', 'A small line and one big word. Two to four words can still be read on a phone.'],
@@ -82,7 +102,14 @@ const en = {
     ],
     faq: 'Questions',
     questions: [
-      ['Is Framecut free?', 'Yes. There is no account, no watermark and no limit on how many thumbnails you export.'],
+      [
+        'Is this thumbnail maker really free?',
+        'Yes. There is no account, no watermark and no limit on how many thumbnails you export.',
+      ],
+      [
+        'Do I have to install something?',
+        'No. It works online in Chrome, Edge, Firefox and Safari. If you like to work without internet, open it once, export a thumbnail, and from then on it also works offline.',
+      ],
       [
         'Are my photos uploaded?',
         'No. The editor and the cutout run inside your browser, and this website has no place that receives photos. The page also carries a rule that stops your browser from sending anything to another address. We only count visits, without cookies.',
@@ -108,7 +135,162 @@ const en = {
         'No, and nobody outside YouTube can measure that before you publish. YouTube itself can test up to three thumbnails for one video, and Framecut makes those three for you.',
       ],
     ],
+    more: 'More free thumbnail tools and guides',
+    more_text: {
+      templates: 'Fifteen templates, sorted by the kind of video they fit. One click opens them in the editor.',
+      shorts: 'Covers in 9:16 for YouTube Shorts, and how to put them on your Short.',
+      preview: 'Look at any thumbnail on a phone, a computer and a TV before you publish it.',
+      size: 'Pixels, megabytes and shapes for videos, Shorts and podcasts.',
+      travel: 'Eight ideas, and what 252 thumbnails of big channels have in common.',
+      fonts: 'Type your title and compare eleven free Arabic fonts.',
+    },
     last: 'Your next video needs a thumbnail',
+  },
+  templates: {
+    title: 'YouTube Thumbnail Templates: 15 Free and Editable | Framecut',
+    desc: 'Fifteen free YouTube thumbnail templates for vlogs, travel, food, challenges and reviews. Click one, add your photo and words, and export. No sign up.',
+    h1: 'YouTube thumbnail templates, free and fully editable',
+    lead: 'Fifteen templates for vlogs, travel, food, challenges and reviews. Click one and it opens in the editor. It is made of normal layers, so you can move, change or delete every part. No sign up and no watermark.',
+    use: 'Use this template',
+    groups: [
+      [
+        'Templates with a big title',
+        'Two to four words, one of them huge. They work for almost every video, and they are the easiest to read on a phone.',
+        {
+          vlog: 'Daily vlogs, first days, arrivals. Use a photo where you hold the camera and leave one side open for the title.',
+          line: 'Series with many parts. The title sits at the bottom, so your face and the place stay free.',
+          behind:
+            'One short word such as a city or a feeling. Your head covers a bit of it, and that makes the picture look deep.',
+          studio: 'Talks, lists and lessons, when there is no place to show. The plain colour stands out between busy photos.',
+        },
+      ],
+      [
+        'Templates that show the place',
+        'For travel, where the place does half of the work. The best photos have one thing that people recognise.',
+        {
+          arrive: 'The first video in a new country. You are cut out and stand in front, the flag tells the rest.',
+          map: 'Road trips, borders and countries people cannot find. The map is real, and you choose the country.',
+          quiet: 'A photo that is strong enough alone. Most travel channels we counted do it this way, without any words.',
+          huge: 'Mountains, deserts, towers. You are small, so the place looks enormous.',
+        },
+      ],
+      [
+        'Templates that make people curious',
+        'They show that there is something to find out. Use them only when the video really answers it.',
+        {
+          point: 'A detail that people would miss. The circle and the arrow show it, and the video explains it.',
+          hidden: 'A price, a face or a dish that you do not want to give away yet.',
+          object: 'Food, a ticket, a strange thing from a market. The object gets its own picture next to your face.',
+          message: 'A quote, a warning or a message you got. The words stand in a chat bubble.',
+        },
+      ],
+      [
+        'Templates for comparisons and numbers',
+        'Two sides or one number. The question is clear before anybody reads the title.',
+        {
+          split: 'Cheap against expensive, old against new, one city against another. Each side has its own photo.',
+          versus: 'Challenges and reviews. You are on one side, the opponent is on the other.',
+          number: 'Budgets, days and limits. The number is the biggest thing on the picture.',
+        },
+      ],
+    ],
+    body: `
+<h2>How to use a template</h2>
+<ol>
+<li>Click a template. It opens in the editor, filled with a sample person.</li>
+<li>Add your own photo. The template puts you in the place of the sample and cuts out the background when the design needs it.</li>
+<li>Write your words. English, Arabic and other languages work, also from right to left.</li>
+<li>Export as PNG or JPG in 1280 × 720 or 3840 × 2160 pixels.</li>
+</ol>
+<h2>Make your own template</h2>
+<p>Changed a design until it looks like your channel? Press "Save as my template" in the editor. Your next video starts from it, with the same fonts, colors and positions. That is how a channel gets a look that people know.</p>
+<h2>Do the templates also work for Shorts?</h2>
+<p>Yes. All fifteen also exist in the tall 9:16 format. See the <a href="{shorts}">Shorts thumbnail maker</a>. And before you upload, look at your thumbnail in the <a href="{preview}">YouTube thumbnail preview</a>.</p>`,
+  },
+  shorts: {
+    title: 'YouTube Shorts Thumbnail Maker: Free 9:16 Covers | Framecut',
+    desc: 'Make a YouTube Shorts thumbnail from your photo and two lines of text. Tall 9:16 designs, up to 2160 × 3840 pixels, free, no sign up and no watermark.',
+    h1: 'YouTube Shorts thumbnail maker for 9:16 covers',
+    lead: 'Make a cover for your Short from your own photo and two lines of text. The designs are built for the tall format, and you export up to 2160 × 3840 pixels, the size YouTube recommends.',
+    go: 'Make a Shorts cover',
+    alt: 'YouTube Shorts thumbnail',
+    ids: ['arrive', 'behind', 'map', 'number', 'point', 'studio', 'vlog', 'quiet'],
+    pick: 'Eight designs to start from',
+    body: `
+<h2>What size is a Shorts thumbnail?</h2>
+<p>YouTube recommends 2160 × 3840 pixels in the shape 9:16, as a JPG or PNG. The height has to be at least 640 pixels, and on a computer the file can have up to 50 MB. Your account must be verified before you can upload your own. You find the numbers for normal videos on the page about <a href="{size}">YouTube thumbnail size</a>.</p>
+<h2>How to put the thumbnail on your Short</h2>
+<ol>
+<li>Open YouTube Studio on a computer and choose Content, then Shorts.</li>
+<li>Open the Short you want to change.</li>
+<li>Under "Thumbnail", press "Upload file" and choose your cover.</li>
+<li>Press Save. It can take some time until everybody sees the new picture.</li>
+</ol>
+<p>These steps are from <a href="https://support.google.com/youtube/answer/72431">YouTube Help</a>, December 2026.</p>
+<h2>What works on a tall cover</h2>
+<ul>
+<li><strong>Put yourself in the middle.</strong> A tall picture has no free side. The title goes above or below you.</li>
+<li><strong>Use fewer words.</strong> On your channel page the covers stand side by side and are small. Two or three words are enough.</li>
+<li><strong>Keep the edges free.</strong> Phones round the corners, and some places cut a bit off at the top and the bottom.</li>
+<li><strong>Do not reuse the wide thumbnail.</strong> If a vertical video has a 16:9 picture, YouTube puts an automatic 4:5 picture in its place on many pages.</li>
+</ul>
+<h2>The same cover for Reels and TikTok</h2>
+<p>Instagram Reels and TikTok also use 9:16 covers, so you can upload the same file there. Instagram shows only the middle part in your profile, so keep the title away from the very top and bottom.</p>
+<h2>From one photo to both formats</h2>
+<p>In the editor you switch between "Video 16:9" and "Short 9:16". Your photo and your words stay, and every design is built again for the other shape. Start with the <a href="{home}">YouTube thumbnail maker</a> or look at <a href="{templates}">all templates</a>.</p>`,
+  },
+  preview: {
+    title: 'YouTube Thumbnail Preview: Phone, Computer and TV | Framecut',
+    desc: 'Free YouTube thumbnail preview. Choose a picture and see it between other videos on a phone, a computer and a TV, light and dark. Nothing is uploaded.',
+    h1: 'YouTube thumbnail preview: phone, computer and TV',
+    lead: 'Choose your thumbnail and look at it between other videos, light and dark, in the size people really see. The picture stays on your device and is not uploaded.',
+    choose: 'Choose a thumbnail',
+    drop: 'or drop it here',
+    again: 'Choose another one',
+    name: 'Video title',
+    sample: 'My first day in Italy and I already got lost',
+    channel: 'Your channel, 2 hours ago',
+    others: 'Another channel, 1 day ago',
+    screen: 'Screen',
+    screens: { phone: 'Phone', desktop: 'Computer', side: 'Suggested', tv: 'TV' },
+    theme: 'Theme',
+    themes: { dark: 'Dark', light: 'Light' },
+    mine: 'Your thumbnail',
+    fix: 'Make a better one in the editor',
+    say: {
+      ready: 'Ready to upload',
+      look: 'Look at this first',
+      size: '{w} × {h} pixels, {mb} MB, {type}.',
+      shape: 'The shape is not 16:9, so YouTube cuts it or adds bars.',
+      tall: 'This is a tall picture. It fits Shorts, not normal videos.',
+      small: 'It is narrower than 640 pixels, the smallest size YouTube takes.',
+      soft: 'It is smaller than 1280 × 720. It can look soft on a TV.',
+      heavy: 'It is larger than 50 MB, the limit on a computer.',
+      type: 'YouTube takes JPG and PNG here. Export it again in one of them.',
+      bad: 'This file is not a picture that the browser can open.',
+    },
+    near: [
+      ['spice', 'Street food nobody talks about', '21:15'],
+      ['oia', 'Is Santorini worth it?', '10:22'],
+      ['rome', 'Rome at five in the morning', '6:48'],
+      ['camel', 'My biggest travel mistake', '17:09'],
+      ['place', '24 ساعة ف بروكسيل', '8:03'],
+      ['dunes', 'نعسنا ليلة ف وسط الصحراء', '14:30'],
+      ['casa', 'نهار كامل ف كازا', '33:41'],
+    ],
+    body: `
+<h2>What to look for</h2>
+<ul>
+<li><strong>Do your eyes land on it?</strong> Look away, look back, and notice which picture you see first. If it is not yours, make the face or the main word bigger.</li>
+<li><strong>Can you read it under "Suggested"?</strong> That is the smallest place. Words you cannot read there can go.</li>
+<li><strong>Is the corner free?</strong> YouTube prints the length of the video in the bottom right corner. Nothing important should be under it.</li>
+<li><strong>Does it say more than the title?</strong> People see both together. If the thumbnail repeats the title, use the space for something else.</li>
+<li><strong>Does it work in light and dark?</strong> A dark picture without an edge disappears on the dark page.</li>
+</ul>
+<h2>Preview first, test later</h2>
+<p>A preview shows what people will see. It cannot tell you how many of them will click, and no tool can. When the video is online, YouTube can <a href="https://support.google.com/youtube/answer/13861714">compare up to three thumbnails</a> with real viewers and keep the one that makes people watch longer.</p>
+<h2>Something looks wrong?</h2>
+<p>If the title is too small or your face disappears, build it again in a minute: open the <a href="{home}">free YouTube thumbnail maker</a>, add your photo, and pick one of the <a href="{templates}">templates</a>. If only the file is wrong, see <a href="{size}">the right size for a YouTube thumbnail</a>.</p>`,
   },
   size: {
     title: 'YouTube Thumbnail Size 2026: Pixels, MB and Shorts | Framecut',
@@ -253,19 +435,28 @@ const ar = {
   open: 'افتح المحرر',
   go_on: 'أكمل صورتك المصغرة',
   skip: 'انتقل إلى النص',
-  menu: { size: 'مقاس الصورة المصغرة', travel: 'فلوقات السفر', fonts: 'الخطوط العربية' },
-  guides: 'أدلة',
+  menu: { templates: 'قوالب', shorts: 'أغلفة Shorts', preview: 'معاينة', size: 'المقاسات' },
+  names: {
+    home: 'صانع صور مصغرة ليوتيوب',
+    templates: 'قوالب صور مصغرة ليوتيوب',
+    shorts: 'صور مصغرة لفيديوهات Shorts',
+    preview: 'معاينة الصورة المصغرة',
+    size: 'مقاس الصورة المصغرة ليوتيوب',
+    travel: 'صور مصغرة لفلوقات السفر',
+    fonts: 'خطوط عربية للصور المصغرة',
+  },
+  guides: 'أدوات وأدلة',
   source: 'الكود المصدري',
-  about: 'Framecut محرر صور مصغرة مجاني لمن يصوّرون أنفسهم. لا علاقة له بشركة YouTube أو Google.',
+  about: 'Framecut صانع صور مصغرة مجاني على الإنترنت لمن يصوّرون أنفسهم. لا علاقة له بشركة YouTube أو Google.',
   credits: 'الصور: ',
   credits_more: 'وكل الصور الأخرى',
   credits_end: '، برخصة CC BY 2.0 مع إضافة العناوين والقص. الرجل صاحب قبعة القش صُنع بالذكاء الاصطناعي.',
   checked: 'تمت المراجعة في ديسمبر 2026',
   home: {
-    title: 'تصميم صورة مصغرة لليوتيوب مجانًا بدون علامة مائية | Framecut',
-    desc: 'حوّل صورتك وسطرين من الكلام إلى صورة مصغرة ليوتيوب. 15 تصميمًا، وعناوين عربية بخطوط واضحة، وقص الخلفية بنقرة واحدة. بدون حساب وبدون رفع صورك.',
-    h1: 'صمّم صورة مصغرة ليوتيوب بوجهك الحقيقي',
-    lead: 'أضف صورة واحدة لك، واكتب سطرين قصيرين، ثم اختر من بين خمسة عشر تصميمًا. كل شيء في الصورة يبقى قابلًا للتعديل. مجاني، بدون حساب وبدون علامة مائية.',
+    title: 'صانع صور مصغرة يوتيوب مجاني اون لاين بدون علامة مائية | Framecut',
+    desc: 'تصميم صورة مصغرة لليوتيوب مجانًا: أضف صورتك واكتب سطرين واحصل على خمسة عشر تصميمًا قابلًا للتعديل بخطوط عربية واضحة. بدون تسجيل وبدون رفع صورك.',
+    h1: 'صانع صور مصغرة ليوتيوب مجاني بوجهك الحقيقي',
+    lead: 'أضف صورة واحدة لك واكتب سطرين قصيرين، فتمتلئ بهما خمسة عشر تصميمًا. اختر واحدًا وغيّر فيه ما تريد. يعمل اون لاين، بدون تسجيل وبدون علامة مائية.',
     demo: 'جرّب عنوانك',
     small: 'السطر الصغير',
     big: 'الكلمة الكبيرة',
@@ -274,7 +465,7 @@ const ar = {
     ep: 'الجزء الأول',
     make: 'اصنع هذه الصورة',
     alt: 'صورة مصغرة ليوتيوب لصانع فلوقات سفر بقبعة قش أمام بيوت بورانو الملونة في إيطاليا',
-    wall: 'صورة واحدة وخمسة عشر تصميمًا',
+    wall: 'صورة واحدة وخمس عشرة صورة مصغرة',
     wall_text:
       'هذه كلها الصورة نفسها والسطران نفسهما. كل تصميم مكوّن من طبقات عادية، فيمكنك تحريك أي جزء منه أو تغييره أو إخفاؤه أو حذفه.',
     designs: {
@@ -294,8 +485,15 @@ const ar = {
       studio: ['لون قوي', 'لون واحد، وخط أبيض حولك، والعنوان. واضح في كل المقاسات.'],
       versus: ['أنت ضده', 'جهة لكل واحد وخط بينهما، للتحديات والمراجعات.'],
     },
+    all: 'شاهد كل قوالب الصور المصغرة ليوتيوب',
     shorts: 'وأيضًا كأغلفة لفيديوهات Shorts',
     shorts_text: 'الصورة نفسها والكلام نفسه بمقاس 9:16، حتى 2160 × 3840 بكسل.',
+    shorts_link: 'صمّم غلافًا لفيديو Shorts',
+    real: 'أداة صور مصغرة لا تخترع لك وجهًا',
+    real_text: [
+      'معظم أدوات الذكاء الاصطناعي ترسم صورة جديدة من جملة تكتبها. هذا سريع، لكن الشخص في الصورة يشبهك قليلًا فقط، والحروف العربية تخرج غالبًا مكسورة.',
+      'Framecut يعمل بالعكس. يأخذ صورتك الحقيقية ويقصك من الخلفية، ثم يبني كل شيء حولك: العنوان والمكان والعلم والخريطة والإيموجي. تحصل على خمس عشرة صورة مصغرة دفعة واحدة، وكلها من أجزاء يمكنك تحريكها وتغييرها.',
+    ],
     arabic: 'عناوين عربية كأنها مرسومة باليد',
     arabic_text:
       'كثير من برامج التصميم تفسد الكتابة العربية: حروف مقطعة، أو سطر يبدأ من الجهة الخطأ، أو كلمة طويلة مضغوطة. في Framecut أحد عشر خطًا عربيًا، وكتابة من اليمين إلى اليسار، وتطويل للحروف كما يفعل الخطاط.',
@@ -304,12 +502,13 @@ const ar = {
     check: 'شاهدها قبل أن يراها يوتيوب',
     check_text:
       'تظهر صورتك المصغرة بين فيديوهات أخرى على الهاتف والكمبيوتر والتلفاز. ويقيس Framecut ما يمكن قياسه: حجم الكلام، والتباين، ووجهك، والزاوية التي يكتب فيها يوتيوب مدة الفيديو. ولا يخترع نسبة نقر.',
+    check_link: 'عاين صورة مصغرة جاهزة عندك',
     check_alt: 'صفحة الفحص في Framecut: الصورة المصغرة الجديدة بين خمسة فيديوهات أخرى في صفحة يوتيوب داكنة',
     save: 'كل صورك المصغرة محفوظة في متصفحك',
     save_text:
       'سجل مرتب حسب الأيام، ومشاريع لكل رحلة أو سلسلة، ونسخ سابقة من كل صورة مصغرة. كل ذلك يحفظه متصفحك على جهازك. وملف نسخة احتياطية واحد ينقله إلى جهاز آخر.',
     save_alt: 'صفحة صوري المصغرة في Framecut وفيها تسع صور لفلوقات سفر مرتبة حسب اليوم والمشروع',
-    how: 'كيف تصمم صورة مصغرة ليوتيوب',
+    how: 'كيف تصمم صورة مصغرة ليوتيوب اون لاين',
     steps: [
       ['أضف صورتك.', 'الأفضل صورة وجهك فيها كبير وواضح. نقرة واحدة تقصك من الخلفية.'],
       ['اكتب سطرين قصيرين.', 'سطر صغير وكلمة كبيرة. من كلمتين إلى أربع كلمات تبقى مقروءة على الهاتف.'],
@@ -318,7 +517,11 @@ const ar = {
     ],
     faq: 'أسئلة شائعة',
     questions: [
-      ['هل Framecut مجاني؟', 'نعم. لا حساب ولا علامة مائية ولا حد لعدد الصور التي تصدّرها.'],
+      ['هل صانع الصور المصغرة هذا مجاني فعلًا؟', 'نعم. لا حساب ولا علامة مائية ولا حد لعدد الصور التي تصدّرها.'],
+      [
+        'هل أحتاج إلى تثبيت برنامج؟',
+        'لا. يعمل اون لاين في Chrome وEdge وFirefox وSafari. وإذا أردت العمل بدون إنترنت فافتحه مرة واحدة وصدّر صورة، وبعدها يعمل بدون اتصال أيضًا.',
+      ],
       [
         'هل تُرفع صوري إلى الإنترنت؟',
         'لا. المحرر وقص الخلفية يعملان داخل متصفحك، وليس في هذا الموقع مكان يستقبل الصور. وفي الصفحة أيضًا قاعدة تمنع متصفحك من إرسال أي شيء إلى عنوان آخر. نحن نعدّ الزيارات فقط، بدون ملفات تعريف الارتباط.',
@@ -342,7 +545,161 @@ const ar = {
         'لا، ولا أحد خارج يوتيوب يستطيع قياس ذلك قبل النشر. يوتيوب نفسه يختبر حتى ثلاث صور مصغرة للفيديو الواحد، وFramecut يصنع لك هذه الثلاث.',
       ],
     ],
+    more: 'أدوات وأدلة مجانية أخرى',
+    more_text: {
+      templates: 'خمسة عشر قالبًا مرتبة حسب نوع الفيديو. نقرة واحدة تفتحها في المحرر.',
+      shorts: 'أغلفة بمقاس 9:16 لفيديوهات YouTube Shorts، وكيف تضعها على الفيديو.',
+      preview: 'شاهد أي صورة مصغرة على الهاتف والكمبيوتر والتلفاز قبل النشر.',
+      size: 'البكسل والميغابايت والنسب للفيديوهات وShorts والبودكاست.',
+      travel: 'ثماني أفكار، وما تشترك فيه 252 صورة مصغرة من قنوات كبيرة.',
+      fonts: 'اكتب عنوانك وقارن بين أحد عشر خطًا عربيًا مجانيًا.',
+    },
     last: 'الفيديو القادم يحتاج صورة مصغرة',
+  },
+  templates: {
+    title: 'قوالب صور مصغرة يوتيوب: 15 قالبًا مجانيًا للتعديل | Framecut',
+    desc: 'خمسة عشر قالبًا مجانيًا لصور يوتيوب المصغرة: فلوقات وسفر وطعام وتحديات ومراجعات. اختر قالبًا وأضف صورتك وكلامك ثم صدّرها. بدون تسجيل.',
+    h1: 'قوالب صور مصغرة ليوتيوب، مجانية وقابلة للتعديل بالكامل',
+    lead: 'خمسة عشر قالبًا للفلوقات والسفر والطعام والتحديات والمراجعات. انقر على أحدها فيُفتح في المحرر. القالب مكوّن من طبقات عادية، فتستطيع تحريك كل جزء أو تغييره أو حذفه. بدون تسجيل وبدون علامة مائية.',
+    use: 'استخدم هذا القالب',
+    groups: [
+      [
+        'قوالب بعنوان كبير',
+        'من كلمتين إلى أربع كلمات، وواحدة منها ضخمة. تناسب كل الفيديوهات تقريبًا، وهي الأسهل قراءة على الهاتف.',
+        {
+          vlog: 'الفلوقات اليومية وأول يوم والوصول. استخدم صورة تحمل فيها الكاميرا واترك جهة فارغة للعنوان.',
+          line: 'السلاسل ذات الأجزاء الكثيرة. العنوان في الأسفل، فيبقى وجهك والمكان ظاهرين.',
+          behind: 'كلمة واحدة قصيرة مثل مدينة أو إحساس. رأسك يغطي جزءًا منها فتبدو الصورة عميقة.',
+          studio: 'الأحاديث والقوائم والدروس، عندما لا يوجد مكان تعرضه. اللون السادة يبرز بين الصور المزدحمة.',
+        },
+      ],
+      [
+        'قوالب تُظهر المكان',
+        'للسفر، حيث يقوم المكان بنصف العمل. أفضل الصور فيها شيء واحد يعرفه الناس.',
+        {
+          arrive: 'أول فيديو في بلد جديد. أنت مقصوص من الخلفية وتقف في المقدمة، والعلم يكمل القصة.',
+          map: 'رحلات الطريق والحدود والبلدان التي لا يعرف الناس مكانها. الخريطة حقيقية وأنت تختار البلد.',
+          quiet: 'صورة قوية تكفي وحدها. معظم قنوات السفر التي راجعناها تفعل ذلك بدون أي كلام.',
+          huge: 'الجبال والصحارى والأبراج. أنت صغير فيبدو المكان هائلًا.',
+        },
+      ],
+      [
+        'قوالب تثير الفضول',
+        'تقول للمشاهد إن هناك شيئًا سيكتشفه. استخدمها فقط إذا كان الفيديو يجيب فعلًا.',
+        {
+          point: 'تفصيل لا ينتبه له الناس. الدائرة والسهم يشيران إليه والفيديو يشرحه.',
+          hidden: 'سعر أو وجه أو طبق لا تريد كشفه بعد.',
+          object: 'طعام أو تذكرة أو شيء غريب من السوق. الشيء يأخذ صورته الخاصة بجانب وجهك.',
+          message: 'اقتباس أو تحذير أو رسالة وصلتك. الكلام داخل فقاعة محادثة.',
+        },
+      ],
+      [
+        'قوالب للمقارنات والأرقام',
+        'جهتان أو رقم واحد. السؤال واضح قبل أن يقرأ أحد العنوان.',
+        {
+          split: 'الرخيص ضد الغالي، والقديم ضد الجديد، ومدينة ضد مدينة. لكل جهة صورتها.',
+          versus: 'التحديات والمراجعات. أنت في جهة والخصم في الجهة الأخرى.',
+          number: 'الميزانيات والأيام والحدود. الرقم أكبر شيء في الصورة.',
+        },
+      ],
+    ],
+    body: `
+<h2>كيف تستخدم القالب</h2>
+<ol>
+<li>انقر على قالب فيُفتح في المحرر وفيه شخص كمثال.</li>
+<li>أضف صورتك. يضعك القالب مكان المثال، ويقص الخلفية عندما يحتاج التصميم ذلك.</li>
+<li>اكتب كلامك بالعربية أو الإنجليزية أو أي لغة أخرى.</li>
+<li>صدّر الصورة بصيغة PNG أو JPG بمقاس 1280 × 720 أو 3840 × 2160 بكسل.</li>
+</ol>
+<h2>اصنع قالبك الخاص</h2>
+<p>عدّلت تصميمًا حتى صار يشبه قناتك؟ اضغط "Save as my template" في المحرر. الفيديو القادم يبدأ منه، بالخطوط والألوان والأماكن نفسها. هكذا تحصل القناة على شكل يعرفه الناس.</p>
+<h2>هل تعمل القوالب مع Shorts أيضًا؟</h2>
+<p>نعم. كل القوالب الخمسة عشر موجودة أيضًا بالمقاس الطولي 9:16. شاهد صفحة <a href="{shorts}">الصور المصغرة لفيديوهات Shorts</a>. وقبل الرفع انظر إلى صورتك في <a href="{preview}">معاينة الصورة المصغرة</a>.</p>`,
+  },
+  shorts: {
+    title: 'صورة مصغرة لفيديو شورتس: أغلفة 9:16 مجانًا | Framecut',
+    desc: 'صمّم صورة مصغرة لفيديوهات يوتيوب شورتس من صورتك وسطرين من الكلام. تصاميم طولية 9:16 حتى 2160 × 3840 بكسل، مجانًا وبدون تسجيل وبدون علامة مائية.',
+    h1: 'صورة مصغرة لفيديو شورتس بمقاس 9:16',
+    lead: 'اصنع غلافًا لفيديو Shorts من صورتك وسطرين من الكلام. التصاميم مبنية للشكل الطولي، وتصدّرها حتى 2160 × 3840 بكسل، وهو المقاس الذي ينصح به يوتيوب.',
+    go: 'اصنع غلاف Shorts',
+    alt: 'صورة مصغرة لفيديو Shorts',
+    ids: ['arrive', 'behind', 'map', 'number', 'point', 'studio', 'vlog', 'quiet'],
+    pick: 'ثمانية تصاميم تبدأ منها',
+    body: `
+<h2>ما مقاس الصورة المصغرة لفيديو شورتس؟</h2>
+<p>ينصح يوتيوب بمقاس 2160 × 3840 بكسل بنسبة 9:16 وبصيغة JPG أو PNG. الارتفاع لا يقل عن 640 بكسل، والملف حتى 50 ميغابايت على الكمبيوتر. ويجب أن يكون حسابك موثّقًا حتى ترفع صورة من تصميمك. أرقام الفيديوهات العادية في صفحة <a href="{size}">مقاس الصورة المصغرة ليوتيوب</a>.</p>
+<h2>كيف تضع الصورة على فيديو Shorts</h2>
+<ol>
+<li>افتح YouTube Studio على الكمبيوتر واختر المحتوى ثم Shorts.</li>
+<li>افتح الفيديو الذي تريد تغييره.</li>
+<li>في قسم الصورة المصغرة اضغط على رفع ملف واختر الغلاف.</li>
+<li>اضغط حفظ. قد يمر بعض الوقت حتى يرى الجميع الصورة الجديدة.</li>
+</ol>
+<p>هذه الخطوات من <a href="https://support.google.com/youtube/answer/72431?hl=ar">مساعدة YouTube</a>، ديسمبر 2026.</p>
+<h2>ما الذي ينجح في الغلاف الطولي</h2>
+<ul>
+<li><strong>ضع نفسك في الوسط.</strong> الصورة الطولية ليس فيها جهة فارغة. العنوان يكون فوقك أو تحتك.</li>
+<li><strong>قلّل الكلام.</strong> في صفحة قناتك تقف الأغلفة جنبًا إلى جنب وهي صغيرة. كلمتان أو ثلاث تكفي.</li>
+<li><strong>اترك الأطراف فارغة.</strong> الهواتف تدوّر الزوايا، وبعض الأماكن تقص قليلًا من الأعلى والأسفل.</li>
+<li><strong>لا تستخدم الصورة العريضة.</strong> إذا كان لفيديو عمودي صورة بنسبة 16:9، يضع يوتيوب مكانها صورة تلقائية بنسبة 4:5 في صفحات كثيرة.</li>
+</ul>
+<h2>الغلاف نفسه لمنصتي Reels وTikTok</h2>
+<p>يستخدم Instagram Reels وTikTok أيضًا أغلفة بنسبة 9:16، فيمكنك رفع الملف نفسه هناك. يعرض Instagram الجزء الأوسط فقط في ملفك الشخصي، فأبعد العنوان عن أعلى الصورة وأسفلها.</p>
+<h2>من صورة واحدة إلى المقاسين</h2>
+<p>في المحرر تنتقل بين "Video 16:9" و"Short 9:16". صورتك وكلامك يبقيان، وكل تصميم يُبنى من جديد للشكل الآخر. ابدأ من <a href="{home}">صانع الصور المصغرة ليوتيوب</a> أو شاهد <a href="{templates}">كل القوالب</a>.</p>`,
+  },
+  preview: {
+    title: 'معاينة الصورة المصغرة يوتيوب على الهاتف والتلفاز | Framecut',
+    desc: 'معاينة مجانية للصورة المصغرة: اختر صورتك وشاهدها بين فيديوهات أخرى على الهاتف والكمبيوتر والتلفاز، في الوضع الداكن والفاتح. صورتك لا تُرفع.',
+    h1: 'معاينة الصورة المصغرة ليوتيوب قبل النشر',
+    lead: 'اختر صورتك المصغرة وشاهدها بين فيديوهات أخرى، في الوضع الداكن والفاتح، وبالحجم الذي يراه الناس فعلًا. تبقى الصورة على جهازك ولا تُرفع.',
+    choose: 'اختر صورة مصغرة',
+    drop: 'أو أفلتها هنا',
+    again: 'اختر صورة أخرى',
+    name: 'عنوان الفيديو',
+    sample: 'أول نهار ليا ف إيطاليا وتلفت',
+    channel: 'قناتك، قبل ساعتين',
+    others: 'قناة أخرى، قبل يوم واحد',
+    screen: 'الشاشة',
+    screens: { phone: 'الهاتف', desktop: 'الكمبيوتر', side: 'المقترحة', tv: 'التلفاز' },
+    theme: 'المظهر',
+    themes: { dark: 'داكن', light: 'فاتح' },
+    mine: 'صورتك المصغرة',
+    fix: 'اصنع صورة أفضل في المحرر',
+    say: {
+      ready: 'جاهزة للرفع',
+      look: 'انتبه لهذا أولًا',
+      size: '{w} × {h} بكسل، {mb} ميغابايت، {type}.',
+      shape: 'النسبة ليست 16:9، لذلك يقصها يوتيوب أو يضيف حوافًّا.',
+      tall: 'هذه صورة طولية. تناسب Shorts وليس الفيديوهات العادية.',
+      small: 'عرضها أقل من 640 بكسل، وهو أصغر مقاس يقبله يوتيوب.',
+      soft: 'أصغر من 1280 × 720. قد لا تبدو حادة على التلفاز.',
+      heavy: 'أكبر من 50 ميغابايت، وهو الحد على الكمبيوتر.',
+      type: 'يقبل يوتيوب هنا JPG وPNG. صدّرها من جديد بإحدى الصيغتين.',
+      bad: 'هذا الملف ليس صورة يستطيع المتصفح فتحها.',
+    },
+    near: [
+      ['place', '24 ساعة ف بروكسيل', '8:03'],
+      ['dunes', 'نعسنا ليلة ف وسط الصحراء', '14:30'],
+      ['casa', 'نهار كامل ف كازا', '33:41'],
+      ['oia', 'Is Santorini worth it?', '10:22'],
+      ['spice', 'Street food nobody talks about', '21:15'],
+      ['rome', 'Rome at five in the morning', '6:48'],
+      ['camel', 'My biggest travel mistake', '17:09'],
+    ],
+    body: `
+<h2>على ماذا تركز</h2>
+<ul>
+<li><strong>هل تقع عينك عليها؟</strong> انظر بعيدًا ثم عد وانتبه أي صورة رأيت أولًا. إذا لم تكن صورتك فكبّر الوجه أو الكلمة الرئيسية.</li>
+<li><strong>هل تقرؤها في "المقترحة"؟</strong> هذا أصغر مكان. الكلام الذي لا يُقرأ هناك يمكن حذفه.</li>
+<li><strong>هل الزاوية فارغة؟</strong> يكتب يوتيوب مدة الفيديو في الزاوية السفلية اليمنى. لا تترك تحتها شيئًا مهمًا.</li>
+<li><strong>هل تقول أكثر من العنوان؟</strong> الناس يرون الاثنين معًا. إذا كررت الصورة العنوان فاستخدم المساحة لشيء آخر.</li>
+<li><strong>هل تنجح في الوضعين الداكن والفاتح؟</strong> الصورة الداكنة بلا حدود تختفي في الصفحة الداكنة.</li>
+</ul>
+<h2>عاين أولًا ثم اختبر</h2>
+<p>المعاينة تُظهر ما سيراه الناس. لا تستطيع أن تخبرك كم منهم سينقر، ولا توجد أداة تستطيع ذلك. بعد نشر الفيديو يمكن ليوتيوب أن <a href="https://support.google.com/youtube/answer/13861714?hl=ar">يقارن حتى ثلاث صور مصغرة</a> مع مشاهدين حقيقيين ويُبقي الصورة التي تجعل الناس يشاهدون مدة أطول.</p>
+<h2>هناك شيء لا يعجبك؟</h2>
+<p>إذا كان العنوان صغيرًا أو اختفى وجهك، فأعد بناءها في دقيقة: افتح <a href="{home}">صانع الصور المصغرة ليوتيوب</a>، وأضف صورتك، واختر أحد <a href="{templates}">القوالب</a>. وإذا كانت المشكلة في الملف فقط فراجع <a href="{size}">المقاس الصحيح للصورة المصغرة</a>.</p>`,
   },
   size: {
     title: 'مقاس الصورة المصغرة يوتيوب 2026: البكسل والحجم وShorts | Framecut',

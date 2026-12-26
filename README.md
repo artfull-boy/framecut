@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/icon.svg" width="72" alt=""></p>
 <h1 align="center">Framecut</h1>
-<p align="center">YouTube thumbnails from your own photos. In your browser, also without internet.</p>
+<p align="center">Free YouTube thumbnail maker for your own photos. In your browser, also without internet.</p>
 <p align="center"><a href="https://www.framecut.art/"><strong>framecut.art</strong></a></p>
 
 ![Templates page: one photo and two lines of text in fifteen designs](docs/images/templates.jpg)
@@ -14,6 +14,8 @@ AI is used for one thing only, deciding which pixels are you. **Your face is nev
 1. Open the [editor on framecut.art](https://www.framecut.art/app/) in Chrome, Edge, Firefox or Safari. There is nothing to install and no account.
 2. Or keep it as a file: download `Framecut.html` from the [releases](../../releases), or [build it yourself](#build-it), and open it in the browser.
 3. Click "Add yours" under "Your photo", write your two lines, and click the design you like.
+
+Already have an idea? Open one of the [thumbnail templates](https://www.framecut.art/youtube-thumbnail-templates/), make a [cover for a Short](https://www.framecut.art/shorts-thumbnail-maker/), or [preview a thumbnail](https://www.framecut.art/youtube-thumbnail-preview/) you made somewhere else.
 
 ## A tour
 

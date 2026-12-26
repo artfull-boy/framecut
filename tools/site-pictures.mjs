@@ -28,19 +28,29 @@ async function cards() {
         home: ['THUMBNAILS WITH', big('YOUR FACE')],
         size: ['YOUTUBE THUMBNAIL SIZE', big('3840 × 2160')],
         travel: ['TRAVEL VLOG THUMBNAILS', big('8 IDEAS')],
+        templates: ['FREE YOUTUBE THUMBNAILS', big('15 TEMPLATES')],
+        shorts: ['SHORTS THUMBNAIL', big('MAKER')],
+        preview: ['YOUR THUMBNAIL', big('PREVIEW IT')],
         fonts: ['11 ARABIC FONTS', big('إيطاليا') + big('إيطاليا', 'Marhey')],
       },
       ar: {
         home: ['صور مصغرة ليوتيوب', big('بوجهك أنت')],
         size: ['مقاس الصورة المصغرة', big('3840 × 2160')],
         travel: ['صور مصغرة لفلوقات السفر', big('8 أفكار')],
+        templates: ['صور مصغرة ليوتيوب', big('15 قالبًا')],
+        shorts: ['صور مصغرة لفيديوهات', big('Shorts')],
+        preview: ['معاينة الصورة المصغرة', big('قبل النشر')],
         fonts: ['11 خطًا عربيًا', big('إيطاليا') + big('إيطاليا', 'Marhey')],
       },
     },
     view = await browser.newPage({ viewport: { width: 1200, height: 630 } });
   for (const [lang, all] of Object.entries(say))
     for (const [name, [a, b]] of Object.entries(all)) {
-      const wall = ['arrive', 'point', 'map', 'behind', 'line', 'split', 'quiet', 'number', 'object'];
+      const wall = ['arrive', 'point', 'map', 'behind', 'line', 'split', 'quiet', 'number', 'object'],
+        full = ['travel', 'templates'].includes(name),
+        side = { shorts: ['short-arrive', 'short-behind', 'short-number'], preview: ['../near/spice', 'vlog', '../near/oia'] }[
+          name
+        ];
       await view.setContent(`<style>${['Lalezar', 'Changa', 'Marhey', 'Inter700'].map(face).join('')}
         *{margin:0;box-sizing:border-box} body{width:1200px;height:630px;overflow:hidden;position:relative;background:#101113;color:#fff}
         .photo{position:absolute;inset:0;background:url(${photo}) 50% 40%/cover}
@@ -48,10 +58,20 @@ async function cards() {
         .wall+.shade{position:absolute;inset:0;background:radial-gradient(#101113f2 30%,#10111366)}
         .words{position:absolute;left:36px;width:640px;top:0;bottom:96px;display:flex;flex-direction:column;justify-content:center;align-items:center;white-space:nowrap}
         .full .words{left:80px;width:1040px}
+        .side{position:absolute;right:36px;top:0;bottom:0;display:flex;gap:14px;align-items:center} .side img{display:block;border-radius:10px}
+        .shorts img{width:196px} .shorts img:nth-child(2){margin-top:-60px} .shorts img:nth-child(3){margin-top:60px}
+        .preview{flex-direction:column;justify-content:center;right:44px} .preview img{width:440px} .preview img:nth-child(2){width:520px;border:7px solid #c1fa65;margin:0 -40px}
+        .part .words{width:480px} .part{background:#1d3f73}
         .a{font:74px/1.3 Changa;text-shadow:0 6px 14px #000c} .b{font-size:300px;line-height:1.05;padding:.16em .05em .28em;margin:-.14em 0 -.26em;background:linear-gradient(#ffe45c 8%,#ffcf00 60%,#f5a800 96%);background-clip:text;color:transparent;filter:drop-shadow(0 7px 9px #000b)}
         .brand{position:absolute;left:36px;bottom:32px;display:flex;align-items:center;gap:16px;padding:12px 24px 12px 14px;border-radius:16px;background:#101113;font:38px/1 Inter700}
         .brand img{width:52px;display:block} .frame{position:absolute;inset:16px;border:7px solid #c1fa65}</style>
-        <body class="${name === 'travel' ? 'full' : ''}">${name === 'travel' ? `<div class="wall">${wall.map(id => pic(lang, id)).join('')}</div><div class="shade"></div>` : '<div class="photo"></div>'}
+        <body class="${full ? 'full' : side ? 'part' : ''}">${
+          full
+            ? `<div class="wall">${wall.map(id => pic(lang, name === 'templates' ? 'template-' + id : id)).join('')}</div><div class="shade"></div>`
+            : side
+              ? `<div class="side ${name}">${side.map(id => pic(lang, id)).join('')}</div>`
+              : '<div class="photo"></div>'
+        }
         ${name === 'size' ? '<div class="frame"></div>' : ''}<div class="words"><p class="a" dir="auto">${a}</p>${b}</div>
         <div class="brand"><img src="${url('assets/icon.svg', 'image/svg+xml')}">framecut.art</div>`);
       await view.evaluate(async () => {
@@ -90,29 +110,50 @@ await run(`X.s.P.me ||= X.s.P.shot; X.s.P.shot = null; X.s.P.written = false; X.
 await add(2, 'village.jpg');
 await run(`X.s.P.thing = X.s.P.place`);
 await add(2, 'italy.jpg');
-await run(`X.pic(X.s.P.place).spot = [0.52, 0.66]; X.s.P.country = 'it'`);
+await run(`X.pic(X.s.P.place).spot = [0.52, 0.66]; X.pic(X.s.P.thing).spot = [0.37, 0.57]; X.s.P.country = 'it'`);
 
 const words = {
   en: { a: 'FIRST DAY IN', b: 'ITALY', ep: 'PART 1', number: '5€ vs 500€' },
   ar: { a: 'أول نهار ف', b: 'إيطاليا', ep: 'الجزء الأول', number: '5€ vs 500€' },
 };
 // A template as a WebP picture. change is code that may alter the layers in d first.
-const draw = (id, p, width, change = '') =>
+const draw = (id, p, width, change = '', raw = false) =>
   run(`
-    const P = { ...X.s.P, emoji: '😍', ...${JSON.stringify(p)} }, d = X.buildTemplate('${id}', X.full(P));
+    const P = { ...X.s.P, emoji: '😍', ...${JSON.stringify(p)} }, d = X.buildTemplate('${id}', ${raw ? 'P' : 'X.full(P)'});
     ${change}
     await X.ready(d.layers);
     await new Promise(r => setTimeout(r, 60));
     return X.picture(d, ${width}).toDataURL('image/webp', 0.84);`);
-const ids = await run('return X.TEMPLATES.map(t => t.id)');
+const ids = await run('return X.TEMPLATES.map(t => t.id)'),
+  tall = ['arrive', 'behind', 'vlog', 'point', 'map', 'number', 'studio', 'quiet'],
+  trip = { en: { a: '5 VILLAGES IN', b: 'ONE DAY' }, ar: { a: '5 قرى ف', b: 'نهار واحد' } },
+  { place, thing } = await run('return X.s.P');
 for (const [lang, w] of Object.entries(words)) {
   for (const id of ids) save(`${lang}/${id}.webp`, await draw(id, w, 640));
-  for (const id of ['arrive', 'point', 'behind', 'number'])
-    save(`${lang}/short-${id}.webp`, await draw(id, { ...w, fmt: 'tall' }, 360));
+  for (const id of tall) save(`${lang}/short-${id}.webp`, await draw(id, { ...w, fmt: 'tall' }, 360));
+  // the page with the templates shows another place and another story
+  for (const id of ids)
+    save(`${lang}/template-${id}.webp`, await draw(id, { ...w, ...trip[lang], place: thing, thing: place }, 640));
 }
 save(
   'hero.webp',
   await draw('vlog', words.ar, 1280, `d.layers = d.layers.filter(l => l.kind === 'image' || l.kind === 'shade');`),
 );
+// the videos of others on the preview page, the same as on the Check page of the app, which loads their photos
+await page.locator('#cards figure[data-id="vlog"] .card').click();
+await page.click('#views [data-view=check]');
+for (let i = 0; i < 50 && !(await run(`return !!X.pic('ncamel')`)); i++) await page.waitForTimeout(200);
+for (const [name, a, b, look] of [
+  ['nplace', '24 ساعة ف', 'بروكسيل', 'vlog'],
+  ['nspice', 'STREET FOOD', 'UNDER 1€', 'outlined'],
+  ['ndunes', 'ليلة ف', 'الصحراء', 'stacked'],
+  ['nrome', '', '', 'vlog'],
+  ['noia', 'IS IT', 'WORTH IT?', 'yellow'],
+  ['ncasa', 'نهار ف', 'كازا', 'block'],
+  ['ncamel', 'MY BIGGEST', 'MISTAKE', 'sticker'],
+]) {
+  const p = { shot: name, me: null, place: name, thing: name, written: false, a, b, ep: '', emoji: '', look: { look } };
+  save(`near/${name.slice(1)}.webp`, await draw('vlog', p, 640, '', true));
+}
 await cards();
 await browser.close();

@@ -4,7 +4,12 @@
 
 - The website [framecut.art](https://www.framecut.art/) has real pages now, in English and Arabic: a home page where you try your title, all thumbnail sizes, ideas for travel vlogs, and eleven Arabic fonts to compare. The editor is at framecut.art/app/, with everything you saved.
 - The editor on the website loads in small pieces, about 3 MB in place of 25 MB on the first visit.
+- Three more pages on the website: all templates with a link that opens each one in the editor, covers for Shorts, and a tool that shows any thumbnail on a phone, a computer and a TV.
+- On the website the sample title is in the language of the page you came from, English or Arabic.
 - Links to the website show a picture when they are shared.
+- A clearer icon in the browser tab, also for Safari and for Google.
+- "Point at it" puts the circle on the detail in Shorts, also when the detail is low in the photo. Before, it could land on your face.
+- An emoji no longer covers the end of the title when the line has no room beside it.
 - The website counts visits with Vercel Web Analytics, without cookies. The downloaded file does not.
 - Click the logo to go back to the Templates page. Your thumbnail is kept and saved.
 - A release takes its version from the tag you write on GitHub.

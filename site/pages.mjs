@@ -7,9 +7,8 @@ import { PAGES, PATHS, WORDS } from './words.mjs';
 // Vercel sends framecut.art to www.framecut.art, so that is the address search engines should show
 const HOST = 'https://www.framecut.art',
   REPO = 'https://github.com/artfull-boy/framecut',
-  GOOGLE = '', // the content of the HTML tag from Google Search Console, it proves whose website this is
-  FIRST = '2026-12-25', // the day the pages went online
-  CHANGED = '2026-12-25', // set this when the text changes, Google reads it in sitemap.xml
+  FIRST = { size: '2026-12-25', travel: '2026-12-25', fonts: '2026-12-25' }, // the day a guide went online
+  CHANGED = '2026-12-26', // set this when the text changes, Google reads it in sitemap.xml
   here = fileURLToPath(new URL('.', import.meta.url)),
   read = f => fs.readFileSync(here + f),
   esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'),
@@ -47,6 +46,7 @@ const TITLES = { Changa: 'Changa', RubikAr: 'Rubik' },
 
 const css = read('style.css').toString(),
   script = read('demo.js').toString(),
+  preview = read('preview.js').toString(),
   squeeze = s =>
     s
       .replace(/\/\*[^]*?\*\//g, '')
@@ -55,7 +55,11 @@ const css = read('style.css').toString(),
 
 // "2160 × 3840" would turn around inside an Arabic sentence, so sizes are kept from left to right
 const SIZE = /\d+ × \d+/g,
-  sizes = html => html.replace(/(<[^>]*>)|(\d+ × \d+)/g, (_, tag, size) => tag || `<bdi class="n" dir="ltr">${size}</bdi>`),
+  sizes = html =>
+    html.replace(
+      /(<script[^]*?<\/script>|<[^>]*>)|(\d+ × \d+)/g,
+      (_, tag, size) => tag || `<bdi class="n" dir="ltr">${size}</bdi>`,
+    ),
   plain = (lang, s) => (lang === 'ar' ? s.replace(SIZE, '\u2066$&\u2069') : s);
 
 // === addresses
@@ -67,7 +71,7 @@ const RULES = [
   "default-src 'none'",
   "script-src 'self' 'unsafe-inline'",
   "style-src 'unsafe-inline'",
-  "img-src 'self' data:",
+  "img-src 'self' data: blob:",
   "font-src 'self'",
   "manifest-src 'self'",
   "connect-src 'self'",
@@ -80,8 +84,8 @@ export const COUNTER = `
 <script>window.va = function () { (window.vaq = window.vaq || []).push(arguments); };
 va('beforeSend', e => ({ ...e, url: e.url.split('#')[0] }));</script>
 <script defer src="/_vercel/insights/script.js"></script>`;
-const ICONS = `<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
+const ICONS = `<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#101113">`;
@@ -125,6 +129,24 @@ function facts(lang, page) {
       logo: `${HOST}/icon-512.png`,
       sameAs: [REPO],
     };
+  const tool = {
+    '@type': 'WebApplication',
+    description: p.desc,
+    applicationCategory: 'DesignApplication',
+    operatingSystem: 'Any',
+    browserRequirements: 'Chrome, Edge, Firefox or Safari',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    image: HOST + card(lang, page),
+    publisher: { '@id': maker['@id'] },
+  };
+  const path = {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Framecut', item: HOST + pathOf(lang, 'home') },
+      { '@type': 'ListItem', position: 2, name: t.names[page], item: url },
+    ],
+  };
   const list =
     page === 'home'
       ? [
@@ -137,42 +159,53 @@ function facts(lang, page) {
             inLanguage: ['en', 'ar'],
             publisher: { '@id': maker['@id'] },
           },
-          {
-            '@type': 'WebApplication',
-            name: 'Framecut',
-            url: `${HOST}/app/`,
-            description: p.desc,
-            applicationCategory: 'DesignApplication',
-            operatingSystem: 'Any',
-            browserRequirements: 'Chrome, Edge, Firefox or Safari',
-            isAccessibleForFree: true,
-            offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-            image: HOST + card(lang, page),
-            screenshot: `${HOST}/img/framecut-check.webp`,
-            publisher: { '@id': maker['@id'] },
-          },
+          { ...tool, name: 'Framecut', url: `${HOST}/app/`, screenshot: `${HOST}/img/framecut-check.webp` },
         ]
-      : [
-          {
-            '@type': 'Article',
-            headline: p.h1,
-            description: p.desc,
-            image: [HOST + card(lang, page)],
-            datePublished: FIRST,
-            dateModified: CHANGED,
-            inLanguage: lang,
-            mainEntityOfPage: url,
-            author: maker,
-            publisher: maker,
-          },
-          {
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              { '@type': 'ListItem', position: 1, name: 'Framecut', item: HOST + pathOf(lang, 'home') },
-              { '@type': 'ListItem', position: 2, name: t.menu[page], item: url },
-            ],
-          },
-        ];
+      : page === 'preview'
+        ? [maker, { ...tool, name: p.h1, url, inLanguage: lang }, path]
+        : page === 'templates'
+          ? [
+              maker,
+              {
+                '@type': 'CollectionPage',
+                name: p.h1,
+                description: p.desc,
+                url,
+                inLanguage: lang,
+                publisher: { '@id': maker['@id'] },
+              },
+              {
+                '@type': 'ItemList',
+                numberOfItems: Object.keys(t.home.designs).length,
+                itemListElement: p.groups
+                  .flatMap(g => Object.keys(g[2]))
+                  .map((id, i) => ({
+                    '@type': 'ListItem',
+                    position: i + 1,
+                    name: t.home.designs[id][0],
+                    url: `${url}#${id}`,
+                    image: HOST + img(lang, 'template-' + id),
+                  })),
+              },
+              path,
+            ]
+          : page === 'shorts'
+            ? [maker, { ...tool, name: p.h1, url: `${HOST}/app/`, inLanguage: lang }, path]
+            : [
+                {
+                  '@type': 'Article',
+                  headline: p.h1,
+                  description: p.desc,
+                  image: [HOST + card(lang, page)],
+                  datePublished: FIRST[page],
+                  dateModified: CHANGED,
+                  inLanguage: lang,
+                  mainEntityOfPage: url,
+                  author: maker,
+                  publisher: maker,
+                },
+                path,
+              ];
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': list }).replace(/</g, '\\u003c');
 }
 
@@ -199,8 +232,8 @@ const bodies = {
 <form action="/app/">${shot(p.a, p.b, '', p.ep, p.alt)}
 <div class="try"><label>${p.small}<input type="text" name="a" value="${esc(p.a)}" maxlength="40" autocomplete="off" dir="auto"></label><label>${p.big}<input type="text" name="b" value="${esc(p.b)}" maxlength="24" autocomplete="off" dir="auto"></label><button class="go">${p.make}</button></div></form>
 </div>
-<section class="wrap"><h2>${p.wall}</h2><p class="lead">${p.wall_text}</p><ul class="wall">${wall}</ul></section>
-<section class="wrap shorts"><div><h2>${p.shorts}</h2><p class="lead">${p.shorts_text}</p></div><ul>${[
+<section class="wrap"><h2>${p.wall}</h2><p class="lead">${p.wall_text}</p><ul class="wall">${wall}</ul><p class="on"><a href="${pathOf(lang, 'templates')}">${p.all}</a></p></section>
+<section class="wrap shorts"><div><h2>${p.shorts}</h2><p class="lead">${p.shorts_text}</p><p class="on"><a href="${pathOf(lang, 'shorts')}">${p.shorts_link}</a></p></div><ul>${[
       'arrive',
       'point',
       'behind',
@@ -208,15 +241,65 @@ const bodies = {
     ]
       .map(id => `<li>${picture(img(lang, 'short-' + id), `Shorts, ${design(t, id)}`, 360, 640)}</li>`)
       .join('')}</ul></section>
+<section class="wrap real"><h2>${p.real}</h2><div>${p.real_text.map(x => `<p>${x}</p>`).join('')}</div></section>
 <section class="stretch"><div class="wrap"><h2>${p.arabic}</h2><p class="lead">${p.arabic_text}</p>
 <div class="pull" lang="ar" dir="rtl" data-at="المغ|رب">المغرب</div>
 <label>${p.stretch}<input type="range" min="0" max="9" value="3"></label>
 <p><a href="${pathOf(lang, 'fonts')}">${p.arabic_link}</a></p></div></section>
-<section class="wrap look"><div><h2>${p.check}</h2><p>${p.check_text}</p></div>${picture('/img/framecut-check.webp', p.check_alt, 1200, 675)}</section>
+<section class="wrap look"><div><h2>${p.check}</h2><p>${p.check_text}</p><p><a href="${pathOf(lang, 'preview')}">${p.check_link}</a></p></div>${picture('/img/framecut-check.webp', p.check_alt, 1200, 675)}</section>
 <section class="wrap look"><div><h2>${p.save}</h2><p>${p.save_text}</p></div>${picture('/img/framecut-my-thumbnails.webp', p.save_alt, 1200, 675)}</section>
 <section class="wrap"><h2>${p.how}</h2><ol class="steps">${p.steps.map(([a, b]) => `<li><strong>${a}</strong> ${b}</li>`).join('')}</ol></section>
 <section class="wrap"><h2>${p.faq}</h2><div class="answers">${p.questions.map(([q, a]) => `<div><h3>${q}</h3><p>${a}</p></div>`).join('')}</div></section>
+<section class="wrap"><h2>${p.more}</h2><ul class="more">${Object.entries(p.more_text)
+      .map(([k, why]) => `<li><h3><a href="${pathOf(lang, k)}">${t.names[k]}</a></h3><p>${why}</p></li>`)
+      .join('')}</ul></section>
 <section class="wrap last"><h2>${p.last}</h2>${goOn(t)}</section>`;
+  },
+  templates(t, lang) {
+    const p = t.templates;
+    return `<div class="wrap"><div class="guide first"><h1>${p.h1}</h1><p class="lead">${p.lead}</p></div>
+${p.groups
+  .map(
+    ([name, why, list]) =>
+      `<section class="group"><h2>${name}</h2><p class="lead">${why}</p><ul class="wall ${Object.keys(list).length === 3 ? 'three' : 'two'}">${Object.entries(
+        list,
+      )
+        .map(
+          ([id, good]) =>
+            `<li id="${id}"><a class="pick" href="/app/#t=${id}">${picture(img(lang, 'template-' + id), `${t.names.templates}: ${t.home.designs[id][0]}`, 640, 360)}<h3>${t.home.designs[id][0]}</h3><span>${p.use}</span></a><p>${good}</p></li>`,
+        )
+        .join('')}</ul></section>`,
+  )
+  .join('')}
+<article class="guide">${p.body}<p>${goOn(t)}</p></article></div>`;
+  },
+  shorts(t, lang) {
+    const p = t.shorts;
+    return `<div class="wrap"><div class="guide first"><h1>${p.h1}</h1><p class="lead">${p.lead}</p><p><a class="go" href="/app/#f=tall">${p.go}</a></p></div>
+<h2>${p.pick}</h2>
+<ul class="covers">${p.ids
+      .map(
+        id =>
+          `<li><a class="pick" href="/app/#f=tall&amp;t=${id}">${picture(img(lang, 'short-' + id), `${p.alt}: ${t.home.designs[id][0]}`, 360, 640)}<h3>${t.home.designs[id][0]}</h3><span>${t.templates.use}</span></a></li>`,
+      )
+      .join('')}</ul>
+<article class="guide">${p.body}<p><a class="go" href="/app/#f=tall">${p.go}</a></p></article></div>`;
+  },
+  preview(t, lang) {
+    const p = t.preview,
+      radio = (name, all) =>
+        `<div class="switch" role="group" aria-label="${p[name]}">${Object.entries(all)
+          .map(([k, v], i) => `<button type="button" data-${name}="${k}" aria-pressed="${!i}">${v}</button>`)
+          .join('')}</div>`,
+      data = { mine: img(lang, 'vlog'), channel: p.channel, others: p.others, say: p.say, near: p.near, alt: p.mine };
+    return `<div class="wrap"><div class="guide first"><h1>${p.h1}</h1><p class="lead">${p.lead}</p></div>
+<div class="tool"><label class="drop"><input type="file" accept="image/*"><span class="go" data-again="${esc(p.again)}">${p.choose}</span> <span>${p.drop}</span></label>
+<label>${p.name}<input type="text" name="title" value="${esc(p.sample)}" maxlength="100" autocomplete="off" dir="auto"></label>
+${radio('screen', p.screens)}${radio('theme', p.themes)}</div>
+<div class="verdict" role="status" hidden></div>
+<div class="feed" data-screen="phone" data-theme="dark"></div>
+<script type="application/json" id="preview">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
+<article class="guide">${p.body}<p><a class="go" href="/app/">${p.fix}</a></p></article></div>`;
   },
   size(t, lang) {
     const p = t.size,
@@ -250,7 +333,7 @@ const bodies = {
   },
   fonts(t) {
     const p = t.fonts;
-    return `<div class="wrap"><div class="guide" style="padding-bottom:0"><h1>${p.h1}</h1><p class="lead">${p.lead}</p></div>
+    return `<div class="wrap"><div class="guide first"><h1>${p.h1}</h1><p class="lead">${p.lead}</p></div>
 <form action="/app/"><div class="type"><label>${t.home.small}<input type="text" name="a" value="${esc(p.line)}" maxlength="40" autocomplete="off" dir="auto"></label><label>${t.home.big}<input type="text" name="b" value="${esc(p.word)}" maxlength="24" autocomplete="off" dir="auto"></label></div>
 <ul class="faces">${Object.entries(p.list)
       .sort(([a], [b]) => (b === 'Lalezar') - (a === 'Lalezar'))
@@ -277,16 +360,16 @@ function shell(lang, page) {
       ...(page === 'home' || page === 'fonts' ? ['Changa'] : []),
     ],
     faces = [...FACES, ...(lang === 'ar' ? TEXT_AR : []), ...(page === 'fonts' ? titleFaces(Object.keys(p.list)) : [])],
-    menu = Object.keys(t.menu).map(
-      k => `<a href="${pathOf(lang, k)}"${k === page ? ' aria-current="page"' : ''}>${t.menu[k]}</a>`,
-    );
+    link = (k, name) => `<a href="${pathOf(lang, k)}"${k === page ? ' aria-current="page"' : ''}>${name}</a>`,
+    menu = Object.entries(t.menu).map(([k, name]) => link(k, name)),
+    places = html => html.replace(/\{(\w+)\}/g, (all, k) => (k in PATHS ? pathOf(lang, k) : all));
   return `<!doctype html>
 <html lang="${t.lang}" dir="${t.dir}"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${RULES}">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(p.title)}</title>
 <meta name="description" content="${esc(desc)}">
-<meta name="robots" content="max-image-preview:large">${GOOGLE && `\n<meta name="google-site-verification" content="${GOOGLE}">`}
+<meta name="robots" content="max-image-preview:large">
 <link rel="canonical" href="${HOST}${url}">
 ${Object.keys(WORDS)
   .map(l => `<link rel="alternate" hreflang="${l}" href="${HOST}${pathOf(l, page)}">`)
@@ -299,13 +382,13 @@ ${share(t, url, p.title.replace(' | Framecut', ''), desc, card(lang, page), p.h1
 <style>${faces.join('')}${squeeze(css)}</style></head>
 <body><a class="skip" href="#main">${t.skip}</a>
 <header class="wrap top"><a class="brand" href="${pathOf(lang, 'home')}"><img src="/icon.svg" alt="" width="30" height="30">Framecut</a>
-<nav aria-label="${t.guides}">${menu.join('')}</nav>
+<nav aria-label="Framecut">${menu.join('')}</nav>
 <div class="end"><a href="${pathOf(other, page)}" hreflang="${other}" lang="${other}">${t.other}</a><a class="go" href="/app/" data-on="${esc(t.go_on)}">${t.open}</a></div></header>
-<main id="main">${sizes(bodies[page](t, lang))}</main>
-<footer><div class="wrap"><nav aria-label="Framecut">${[`<a href="${pathOf(lang, 'home')}">Framecut</a>`, ...menu, `<a href="${REPO}">${t.source}</a>`].join('')}</nav>
+<main id="main">${sizes(places(bodies[page](t, lang)))}</main>
+<footer><div class="wrap"><nav aria-label="${t.guides}">${PAGES.map(k => link(k, t.names[k])).join('')}<a href="${REPO}">${t.source}</a></nav>
 <p>${t.about}</p>
 <p>${t.credits}<bdi><a href="${flickr}jayneandd/4849192961">Burano</a> (jayneandd)</bdi>, <bdi><a href="${flickr}kate_williams/3036989813">Vernazza</a> (Kate Williams)</bdi>, <a href="${REPO}/blob/main/THIRD-PARTY.md">${t.credits_more}</a>${t.credits_end}</p></div></footer>
-<script type="module">${script}</script>${COUNTER}</body></html>`;
+<script type="module">${page === 'preview' ? preview : script}</script>${COUNTER}</body></html>`;
 }
 
 const missing = `<!doctype html>
@@ -325,7 +408,11 @@ function sitemap() {
               '/img/framecut-check.webp',
               '/img/framecut-my-thumbnails.webp',
             ]
-          : [card(lang, page)];
+          : page === 'templates'
+            ? [card(lang, page), ...Object.keys(t.home.designs).map(id => img(lang, 'template-' + id))]
+            : page === 'shorts'
+              ? [card(lang, page), ...t.shorts.ids.map(id => img(lang, 'short-' + id))]
+              : [card(lang, page)];
       urls.push(
         `<url><loc>${HOST}${pathOf(lang, page)}</loc><lastmod>${CHANGED}</lastmod>${[
           ...Object.keys(WORDS).map(l => [l, l]),
@@ -371,7 +458,7 @@ export function files() {
     const parts = f.replaceAll('\\', '/').split('/'),
       name = parts.pop();
     out.push([
-      ['img', ...parts, parts.length && name.endsWith('.webp') ? 'youtube-thumbnail-' + name : name].join('/'),
+      ['img', ...parts, /^(en|ar)$/.test(parts[0]) && name.endsWith('.webp') ? 'youtube-thumbnail-' + name : name].join('/'),
       read('img/' + f),
     ]);
   }

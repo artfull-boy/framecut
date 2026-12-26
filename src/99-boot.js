@@ -138,12 +138,14 @@ function keepOffline() {
     } catch (e) {
       console.warn(e);
     }
-  // The home page of the website hands over the words typed there: #a=small line&b=big word
-  const typed = new URLSearchParams(location.hash.slice(1));
-  if (typed.has('a') || typed.has('b')) {
+  // The website hands over what was typed or picked there: #a=small line&b=big word&t=template&f=tall
+  const asked = new URLSearchParams(location.hash.slice(1));
+  if (['a', 'b', 't', 'f'].some(k => asked.has(k))) {
     history.replaceState(null, '', location.pathname + location.search);
     startNew();
-    for (const k of ['a', 'b']) P[k] = (typed.get(k) || '').slice(0, 80);
+    for (const k of ['a', 'b']) P[k] = (asked.get(k) || '').slice(0, 80);
+    if (asked.get('f') === 'tall') P.fmt = 'tall';
+    if (TEMPLATES.some(t => t.id === asked.get('t')) && startWith(asked.get('t'))) view = 'edit';
     ok = true;
     remember();
     show();

@@ -5,10 +5,13 @@
 | Address | What it is for |
 |:-|:-|
 | `/` | What Framecut does. You type two lines, see them on a thumbnail, and go on in the editor. |
+| `/youtube-thumbnail-templates/` | All fifteen templates and what they are good for. Each one opens in the editor. |
+| `/shorts-thumbnail-maker/` | Tall covers for Shorts, their size, and how to upload them. |
+| `/youtube-thumbnail-preview/` | A tool: any thumbnail on a phone, a computer and a TV. The code is `site/preview.js`. |
 | `/youtube-thumbnail-size/` | All sizes, from YouTube Help, and the parts YouTube covers. |
 | `/travel-vlog-thumbnails/` | Eight ideas, and what we counted on 252 thumbnails. |
 | `/arabic-thumbnail-fonts/` | Type a title and see it in eleven Arabic fonts. |
-| `/ar/` | The same four pages in Arabic. |
+| `/ar/` | The same seven pages in Arabic. |
 | `/app/` | The editor. |
 
 ## Change it
@@ -16,6 +19,9 @@
 - The text of both languages is in `site/words.mjs`. When you change it, also change the day in `CHANGED` in `site/pages.mjs`. Google reads that day in the site map.
 - `site/pages.mjs` builds the pages, the titles for search results, the links between the languages, the facts for search engines, `sitemap.xml`, `robots.txt` and the page for wrong addresses.
 - The thumbnails on the pages are made with Framecut: `npm run build`, then `node tools/site-pictures.mjs`. The word `cards` only makes the pictures that show when somebody shares a link.
+- A link can open the editor with words, a template and the tall format: `/app/#a=FIRST DAY IN&b=ROME&t=map&f=tall`. All four are optional.
+- The icons in `site/static` are drawn by `node tools/icons.mjs`. Keep their names. Google asks for an address that does not change, and it takes days or weeks to show a new icon.
+- One page answers one question. Do not add pages that only repeat another page with a different keyword: Google calls them doorway pages and hides them.
 - Look at it: `npm run build:site`, then `npx serve dist/site`. Test it: `npm run test:site`.
 - Every push to `main` goes online through Vercel. The settings are in `vercel.json`.
 
@@ -25,11 +31,10 @@ Only write what is true. No invented reviews, ratings or numbers of users: Googl
 
 Do this once. It is free.
 
-1. Open [Google Search Console](https://search.google.com/search-console), choose "URL prefix" and enter `https://www.framecut.art/`.
-2. Open "HTML tag". Google shows a line with `google-site-verification`. Put the text after `content=` into `GOOGLE` in `site/pages.mjs`, push, wait two minutes, and press Verify. The tag has to stay on the site.
-3. Open "Sitemaps", enter `sitemap.xml` and submit.
-4. Paste `https://www.framecut.art/` into the field at the top, and press "Request indexing". Do the same with `https://www.framecut.art/ar/` and the guides.
-5. [Bing Webmaster Tools](https://www.bing.com/webmasters) can import all of this from Search Console.
+1. Open [Google Search Console](https://search.google.com/search-console). The domain is confirmed there with a DNS record, so there is no tag on the pages. The record has to stay.
+2. Open "Sitemaps", enter `https://www.framecut.art/sitemap.xml` and submit. "Couldn't fetch" on a new site often goes away after some days. If it stays, paste the address of the site map into the field at the top and press "Test live URL" to see what Google sees.
+3. Paste `https://www.framecut.art/` into the field at the top, and press "Request indexing". Do the same with `https://www.framecut.art/ar/` and the other pages. Google has a daily limit for this, so continue the next day if it refuses.
+4. [Bing Webmaster Tools](https://www.bing.com/webmasters) can import all of this from Search Console.
 
 After that, look at "Performance" once a month. It shows the words people searched and the place of the site. Nobody can promise a place, and a new domain usually needs weeks or months. What helps most are links from real pages, first of all from your own YouTube channel and video descriptions.
 

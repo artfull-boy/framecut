@@ -19,6 +19,12 @@ const SAMPLE = {
   country: 'tr',
   title: 'أول نهار ف إسطنبول',
 };
+// The website shows the sample in the language of the page you came from, or else of your browser. The file always starts in Arabic.
+if (ABOUT.site) {
+  const from = document.referrer.startsWith(location.origin) ? document.referrer : '',
+    arabic = from ? from.includes('/ar/') : navigator.languages.some(l => l.startsWith('ar'));
+  if (!arabic) Object.assign(SAMPLE, { a: 'FIRST DAY IN', b: 'ISTANBUL', ep: 'PART 1', title: 'My first day in Istanbul' });
+}
 function full(P, id) {
   const needs = tplOf(id)?.needs || [],
     own = (P.a || P.b || '').trim(),
@@ -184,18 +190,21 @@ function buildTemplate(id, P) {
     P.country &&
     FLAG_SVG[P.country] &&
     add(layer('flag', countryName(P.country), { code: P.country, x, y, w, h: w * 0.734, look: 'wave', shadow: 9, ...o }));
-  // An emoji at the free end of the small line, like a sticker added by hand
+  // An emoji at the free end of the small line, like a sticker added by hand. Without room there it sits on top of the last letters.
   const emojiBy = (t, k = 1) => {
     if (!t || !P.emoji) return null;
     const R = layText(t),
       z = scaleOf(t, R),
       r = R.rows[0],
-      s = Math.max(H * 0.1, (r.bot - r.top) * z * 1.02) * k * 1.12,
+      s = Math.max(Math.min(W, H) * 0.1, (r.bot - r.top) * z * 1.02) * k * 1.12,
       l = t.x - t.w / 2 + r.x * z,
       e = l + r.w * z,
-      y = t.y - t.h / 2 + ((r.top + r.bot) / 2) * z - H * 0.005;
-    const x = R.dir === 'rtl' ? l - s * 0.62 : e + s * 0.62;
-    return emoji(clamp(x, s * 0.55, W - s * 0.55), clamp(y, s * 0.55, H), s);
+      top = t.y - t.h / 2 + r.top * z,
+      x = R.dir === 'rtl' ? l - s * 0.62 : e + s * 0.62,
+      free = clamp(x, s * 0.5, W - s * 0.5) === x;
+    return free
+      ? emoji(x, clamp(top + ((r.bot - r.top) / 2) * z - H * 0.005, s * 0.55, H), s)
+      : emoji(clamp(x, s * 0.6, W - s * 0.6), Math.max(top - s * 0.52, s * 0.55), s);
   };
   // The calmest free area for a title: away from faces, away from busy detail
   const spot = (src, areas) => {
@@ -409,9 +418,11 @@ const TEMPLATES = [
     why: 'Circle the odd detail and point at it. Drag the circle and the arrow onto the thing people should notice.',
     build: k => {
       const { tall, W, H, P, px, S } = k;
+      const at = pic(P.place)?.spot;
       const back = k.bg(
         P.place,
-        { zoom: pic(P.place)?.spot ? (tall ? 1.6 : 1.45) : 1.04, fx: px(0.4) },
+        // in a Short a detail low in the photo needs more zoom to get above your head
+        { zoom: at ? (tall ? clamp(0.82 / (1 - at[1]), 1.6, 2.6) : 1.45) : 1.04, fx: px(0.4) },
         { color: 12, contrast: 12, pop: 18 },
       );
       const sh = k.shade('bottom', 0.5, { power: 90 }),
@@ -425,14 +436,13 @@ const TEMPLATES = [
             z = m.at(x - 0.05, v - 0.09, x + 0.05, v + 0.09);
           if (!best || z > best.z) best = { z, x, v };
         }
-      const sp = pic(P.place)?.spot;
-      if (sp) {
+      if (at) {
         // Move the photo so the detail sits in the free part: beside you, or above your head in a Short
-        back.x = clamp((tall ? 0.42 : px(0.3)) * W - (sp[0] - 0.5) * back.w, W - back.w / 2, back.w / 2);
-        back.y = clamp((tall ? 0.18 : 0.33) * H - (sp[1] - 0.5) * back.h, H - back.h / 2, back.h / 2);
+        back.x = clamp((tall ? 0.42 : px(0.3)) * W - (at[0] - 0.5) * back.w, W - back.w / 2, back.w / 2);
+        back.y = clamp((tall ? 0.18 : 0.33) * H - (at[1] - 0.5) * back.h, H - back.h / 2, back.h / 2);
       }
-      const rx = sp ? back.x + (sp[0] - 0.5) * back.w : best.x * W,
-        ry = sp ? back.y + (sp[1] - 0.5) * back.h : tall ? best.v * 0.62 * H : Math.max(best.v * H, r + 30);
+      const rx = at ? back.x + (at[0] - 0.5) * back.w : best.x * W,
+        ry = at ? back.y + (at[1] - 0.5) * back.h : tall ? best.v * 0.62 * H : Math.max(best.v * H, r + 30);
       const t = k.title(
         tall ? [0.06, 0.7, 0.94, 0.9] : S > 0 ? [0.035, 0.6, 0.58, 0.955] : [0.5, 0.56, 0.975, 0.79],
         S > 0 || tall ? {} : { arr: 'beside', hs: 1.25 },

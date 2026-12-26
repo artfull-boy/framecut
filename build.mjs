@@ -182,7 +182,7 @@ const html = `<!doctype html>
     ? appHead
     : `<title>Framecut</title>
 <meta name="description" content="YouTube thumbnails from your own photos, in your browser. Nothing is uploaded.">
-<link rel="icon" href="data:image/svg+xml;base64,${b64('assets/icon.svg')}">`
+<link rel="icon" href="data:image/png;base64,${b64('site/static/favicon-96.png')}" sizes="96x96" type="image/png">`
 }
 <style>${fonts}\n${text('src/style.css')}</style></head><body>${text('src/index.html')}
 ${data('about', { version, ...about, ...(site ? { site, engine: engineDir } : {}), notices: text('licenses/NOTICES.txt') })}${data('icons', icons)}${data('emoji', emoji)}${data('emojihd', hd)}${data('flags', flags)}${data('mapnames', json('assets/mapnames.json'))}${data('pics', pics)}${site ? `<script type="application/json" id="bin-world" data-src="${mapDir}/world.json"></script>` : `<script type="application/json" id="bin-world">${text('assets/world.json')}</script>`}
