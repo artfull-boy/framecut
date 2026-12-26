@@ -38,9 +38,12 @@ Do this once. It is free.
 
 After that, look at "Performance" once a month. It shows the words people searched and the place of the site. Nobody can promise a place, and a new domain usually needs weeks or months. What helps most are links from real pages, first of all from your own YouTube channel and video descriptions.
 
-## Count visitors
+## Count visitors and measure speed
 
-Vercel Web Analytics counts visits: which page, from where, on what kind of device. Look at it in Vercel, Analytics. The code is `COUNTER` in `site/pages.mjs`. It is only on the website, never in the downloaded file, and it cuts off the words that travel from the home page into the editor.
+- Vercel Web Analytics counts visits: which page, from where, on what kind of device. Look at it in Vercel, Analytics.
+- [Speed Insights](https://vercel.com/docs/speed-insights) measures how fast the pages load for real visitors. Look at it in Vercel, Speed Insights. The free tier takes [10,000 events in 30 days](https://vercel.com/docs/speed-insights/limits-and-pricing). Above that it pauses, and the site keeps running.
+
+The code of both is `COUNTER` in `site/pages.mjs`. It is only on the website, never in the downloaded file, and it cuts off the words that travel from the home page into the editor. No package from npm is needed for a site like this one.
 
 ## Speed and cost
 

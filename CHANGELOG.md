@@ -10,7 +10,7 @@
 - A clearer icon in the browser tab, also for Safari and for Google.
 - "Point at it" puts the circle on the detail in Shorts, also when the detail is low in the photo. Before, it could land on your face.
 - An emoji no longer covers the end of the title when the line has no room beside it.
-- The website counts visits with Vercel Web Analytics, without cookies. The downloaded file does not.
+- The website counts visits with Vercel Web Analytics and measures loading times with Vercel Speed Insights. Neither one sees the words you type. The downloaded file has neither.
 - Click the logo to go back to the Templates page. Your thumbnail is kept and saved.
 - A release takes its version from the tag you write on GitHub.
 - Words typed right after "New" on a slow computer could end up in the thumbnail before. Fixed.

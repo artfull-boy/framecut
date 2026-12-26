@@ -112,7 +112,7 @@ const en = {
       ],
       [
         'Are my photos uploaded?',
-        'No. The editor and the cutout run inside your browser, and this website has no place that receives photos. The page also carries a rule that stops your browser from sending anything to another address. We only count visits, without cookies.',
+        'No. The editor and the cutout run inside your browser, and this website has no place that receives photos. The page also carries a rule that stops your browser from sending anything to another address. We only count visits and measure how fast the pages load, without cookies.',
       ],
       [
         'Does AI change my face?',
@@ -524,7 +524,7 @@ const ar = {
       ],
       [
         'هل تُرفع صوري إلى الإنترنت؟',
-        'لا. المحرر وقص الخلفية يعملان داخل متصفحك، وليس في هذا الموقع مكان يستقبل الصور. وفي الصفحة أيضًا قاعدة تمنع متصفحك من إرسال أي شيء إلى عنوان آخر. نحن نعدّ الزيارات فقط، بدون ملفات تعريف الارتباط.',
+        'لا. المحرر وقص الخلفية يعملان داخل متصفحك، وليس في هذا الموقع مكان يستقبل الصور. وفي الصفحة أيضًا قاعدة تمنع متصفحك من إرسال أي شيء إلى عنوان آخر. نحن نعدّ الزيارات ونقيس سرعة تحميل الصفحات فقط، بدون ملفات تعريف الارتباط.',
       ],
       [
         'هل يغيّر الذكاء الاصطناعي وجهي؟',
