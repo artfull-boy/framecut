@@ -50,6 +50,12 @@ const counted = [],
     `{let f=e=>e;for(const [k,v] of window.${queue}||[])if(k==='beforeSend')f=v;fetch('/_vercel/${to}',{method:'POST',body:f({url:location.href}).url})}`;
 
 let sent = 0; // bytes over the wire, packed the way a real server does it
+// How long the browser may keep a file, by the same rules as on the real website
+const RULES = JSON.parse(fs.readFileSync(root + 'vercel.json', 'utf8')).headers.map(r => [
+    new RegExp('^' + r.source + '$'),
+    r.headers.find(h => h.key === 'Cache-Control')?.value,
+  ]),
+  keep = path => RULES.filter(([re, v]) => v && re.test(path)).at(-1)?.[1] || 'no-cache';
 const server = http.createServer((req, res) => {
   const path = req.url.split('?')[0];
   for (const [name, queue, to, list] of [
@@ -70,7 +76,7 @@ const server = http.createServer((req, res) => {
     body = text ? zlib.gzipSync(fs.readFileSync(file)) : fs.readFileSync(file);
   sent += body.length;
   res
-    .writeHead(200, { 'content-type': type, 'cache-control': 'no-cache', ...(text ? { 'content-encoding': 'gzip' } : {}) })
+    .writeHead(200, { 'content-type': type, 'cache-control': keep(path), ...(text ? { 'content-encoding': 'gzip' } : {}) })
     .end(body);
 });
 await new Promise(r => server.listen(0, r));
@@ -244,7 +250,8 @@ await page.fill('[name=a]', 'TWO NIGHTS IN');
 await page.fill('[name=b]', 'VENICE AND ROME');
 await page.click('.try .go');
 await page.waitForSelector('body[data-ready]', { timeout: 60000 });
-await page.waitForTimeout(1500);
+await page.waitForLoadState('networkidle');
+await page.waitForTimeout(3000); // the last sample photos
 ok('the first visit to the editor stays under 5 MB', sent < 5e6, `${(sent / 1048576).toFixed(1)} MB`);
 ok('the address is clean again', new URL(page.url()).hash === '' && new URL(page.url()).pathname === '/app/');
 const typed = await page.evaluate(() =>
