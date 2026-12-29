@@ -5,12 +5,12 @@
 | Address | What it is for |
 |:-|:-|
 | `/` | What Framecut does. You type two lines, see them on a thumbnail, and go on in the editor. |
-| `/youtube-thumbnail-templates/` | All fifteen templates and what they are good for. Each one opens in the editor. |
+| `/youtube-thumbnail-templates/` | All thirty-two templates and what they are good for. Each one opens in the editor. |
 | `/shorts-thumbnail-maker/` | Tall covers for Shorts, their size, and how to upload them. |
 | `/youtube-thumbnail-preview/` | A tool: any thumbnail on a phone, a computer and a TV. The code is `site/preview.js`. |
 | `/youtube-thumbnail-size/` | All sizes, from YouTube Help, and the parts YouTube covers. |
 | `/travel-vlog-thumbnails/` | Eight ideas, and what we counted on 252 thumbnails. |
-| `/arabic-thumbnail-fonts/` | Type a title and see it in eleven Arabic fonts. |
+| `/arabic-thumbnail-fonts/` | Type a title and see it in thirteen Arabic fonts. |
 | `/ar/` | The same seven pages in Arabic. |
 | `/app/` | The editor. |
 
@@ -18,7 +18,7 @@
 
 - The text of both languages is in `site/words.mjs`. When you change it, also change the day in `CHANGED` in `site/pages.mjs`. Google reads that day in the site map.
 - `site/pages.mjs` builds the pages, the titles for search results, the links between the languages, the facts for search engines, `sitemap.xml`, `robots.txt` and the page for wrong addresses.
-- The thumbnails on the pages are made with Framecut: `npm run build`, then `node tools/site-pictures.mjs`. The word `cards` only makes the pictures that show when somebody shares a link.
+- The thumbnails on the pages are made with Framecut: `npm run build`, then `node tools/site-pictures.mjs`. The word `cards` only makes the pictures that show when somebody shares a link, `features` the ones that explain Copy a layout and the moods, and `stories` leaves out the designs that are filled with the photos in `private/story`.
 - A link can open the editor with words, a template and the tall format: `/app/#a=FIRST DAY IN&b=ROME&t=map&f=tall`. All four are optional.
 - The icons in `site/static` are drawn by `node tools/icons.mjs`. Keep their names. Google asks for an address that does not change, and it takes days or weeks to show a new icon.
 - One page answers one question. Do not add pages that only repeat another page with a different keyword: Google calls them doorway pages and hides them.
@@ -47,7 +47,7 @@ The code of both is `COUNTER` in `site/pages.mjs`. It is only on the website, ne
 
 ## Speed and cost
 
-- The home page is about 0.6 MB with the pictures near the top. The editor loads about 3 MB on the first visit, and the cutout another 37 MB when somebody adds the first photo. Everything stays in the browser after that.
+- The home page is about 0.6 MB with the pictures near the top. The editor loads about 3.5 MB on the first visit, because it takes the lighter copies of the sample photos in `sample/small`, and the cutout another 37 MB when somebody adds the first photo. Everything stays in the browser after that.
 - The editor also works without internet after the first export.
 - Vercel's free plan includes [100 GB a month](https://vercel.com/docs/limits/fair-use-guidelines) and is for [personal use that is not commercial](https://vercel.com/terms). If you earn money with the website, take the Pro plan.
 - Vercel sends `framecut.art` to `www.framecut.art`, so the pages name the second one as their address. If you turn that around in Vercel, change `HOST` in `site/pages.mjs` too, and save a backup file first.

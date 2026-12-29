@@ -13,7 +13,7 @@ The full licence texts are in [licenses/NOTICES.txt](licenses/NOTICES.txt). They
 | Flags: flag-icons 7.9.0 | npm `flag-icons` | MIT |
 | Map: world-atlas 2.0.2, from Natural Earth | npm `world-atlas` | ISC, the data is public domain |
 | Icons: Lucide | npm `lucide-static` | ISC |
-| Fonts: Alexandria, Almarai, Anton, Baloo Bhaijaan 2, Bangers, Cairo, Changa, DM Serif Display, Inter, Lalezar, Lilita One, Marhey, Montserrat, Noto Kufi Arabic, Poppins, Readex Pro, Rubik, Tajawal | [Google Fonts](https://github.com/google/fonts) | SIL Open Font License 1.1 |
+| Fonts: Alexandria, Almarai, Anton, Archivo (in the app: Wide), Baloo Bhaijaan 2, Bangers, Cairo, Changa, DM Serif Display, Inter, Lalezar, Lilita One, Marhey, Montserrat, Noto Kufi Arabic, Noto Naskh Arabic, Playpen Sans Arabic, Poppins, Readex Pro, Rubik, Tajawal | [Google Fonts](https://github.com/google/fonts) | SIL Open Font License 1.1 |
 | Font: Permanent Marker | [Google Fonts](https://github.com/google/fonts) | Apache 2.0 |
 
 ## Sample photos
@@ -23,6 +23,7 @@ They only fill the empty templates. Your own photos take their place.
 | Picture | Where it comes from | Licence |
 |:-|:-|:-|
 | The vlogger | Made with Canva's AI. This person does not exist. | [Canva's AI terms](https://www.canva.com/policies/ai-product-terms/). Do not present the person as real, and do not remove the AI label in the files. |
+| The people and places in the story templates: the man in the snow, the woman in the studio, the yellow raincoat, the hotel rooms, Tokyo, Dubai and the others | Made with [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B). These people do not exist, and the places are not real photos. | The model has the Apache 2.0 licence. Do not present the people as real. |
 | Galata Tower | "Istanbul: Galata Tower" by [Alberto D'Ottavi](https://www.flickr.com/photos/hexholden/3055907384) | CC BY 2.0. Resized, cropped, brightened. |
 | Coffee | "Istanbul, Turkey" by [Robbie Shade](https://www.flickr.com/photos/rjshade/7979631350) | CC BY 2.0. Resized. |
 | Lamps | "Grand Bazaar" by [Tracy Hunter](https://www.flickr.com/photos/tracyhunter/5355408127) | CC BY 2.0. Resized. |

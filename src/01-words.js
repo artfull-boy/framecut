@@ -1,6 +1,8 @@
-// Does a photo already have a title on it? Looks for big flat shapes in white or a strong color, drawn with an even pen
-// width and a sharp edge, which is what letters are. Returns the share of the picture they cover, in percent.
-function wordsOn(canvas) {
+// Finds the words in a picture. Looks for big flat shapes in white or a strong color, drawn with an even pen width and
+// a sharp edge, which is what letters are. With `wide`, also darker colors, smaller letters, and black ones on something light.
+// `maybe` then holds shapes that only count when they stand in line with letters. `turn` moves the borders between the colors,
+// because a yellow that gets darker towards the bottom can lie on both sides of one.
+function lettersOn(canvas, wide, turn = 0) {
   const W = 480,
     H = Math.round((canvas.height / canvas.width) * W),
     c = mk(W, H),
@@ -17,7 +19,7 @@ function wordsOn(canvas) {
   g.drawImage(from, 0, 0, W, H);
   const px = g.getImageData(0, 0, W, H).data,
     N = W * H,
-    kind = new Uint8Array(N), // 1 white, 2 to 13 a strong color
+    kind = new Uint8Array(N), // 1 white, 2 to 13 a strong color, 14 black
     lab = new Float32Array(N * 3),
     lin = v => ((v /= 255) > 0.04045 ? ((v + 0.055) / 1.055) ** 2.4 : v / 12.92),
     f = t => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
@@ -28,11 +30,12 @@ function wordsOn(canvas) {
       v = Math.max(R, G, B),
       d = v - Math.min(R, G, B),
       s = v ? (d / v) * 255 : 0;
-    if (v > 225 && s < 40) kind[i] = 1;
-    else if (v > 200 && s > 150) {
+    if (v > (wide ? 205 : 225) && s < (wide ? 48 : 40)) kind[i] = 1;
+    else if (v > (wide ? 135 : 200) && s > (wide ? 140 : 150)) {
       const hue = 60 * (v === R ? (G - B) / d : v === G ? 2 + (B - R) / d : 4 + (R - G) / d);
-      kind[i] = 2 + (Math.floor((hue < 0 ? hue + 360 : hue) / 30) % 12);
+      kind[i] = 2 + (Math.floor(((hue < 0 ? hue + 360 : hue) + turn) / 30) % 12);
     }
+    if (wide && v < 72) kind[i] = 14;
     const r = lin(R),
       gr = lin(G),
       b = lin(B),
@@ -45,7 +48,22 @@ function wordsOn(canvas) {
   }
   const seen = new Uint8Array(N),
     todo = new Int32Array(N);
-  let total = 0;
+  const letters = [],
+    maybe = [],
+    low = wide ? 0.034 : 0.05,
+    // black letters only count on something light
+    boxed = (x0, x1, y0, y1) => {
+      let on = 0,
+        off = 0;
+      for (let y = y0; y <= y1; y++)
+        for (let x = x0; x <= x1; x++) {
+          const k = kind[y * W + x];
+          if (k === 14) continue;
+          if (k || px[(y * W + x) * 4 + 1] > 165) on++;
+          else off++;
+        }
+      return on > off * 1.6;
+    };
   for (let start = 0; start < N; start++) {
     if (!kind[start] || seen[start]) continue;
     let n = 1,
@@ -72,13 +90,187 @@ function wordsOn(canvas) {
     const w = x1 - x0 + 1,
       t = y1 - y0 + 1,
       fill = n / (w * t);
-    if (n < 90 || t < H * 0.05 || t > H * 0.6 || w > W * 0.85 || !x0 || !y0 || x1 === W - 1 || y1 === H - 1) continue;
-    if (fill > 0.85 || fill < 0.15 || !isLetter(todo.subarray(0, n), x0, y0, w, t, lab, W, H)) continue;
-    total += n;
+    if (n < (wide ? 34 : 90) || t < H * low || t > H * 0.6 || w > W * 0.85 || !x0 || !y0 || x1 === W - 1 || y1 === H - 1)
+      continue;
+    if (kind[start] === 14 && !boxed(Math.max(0, x0 - 4), Math.min(W - 1, x1 + 4), Math.max(0, y0 - 4), Math.min(H - 1, y1 + 4)))
+      continue;
+    const sure = fill <= 0.85 && fill >= 0.15 && isLetter(todo.subarray(0, n), x0, y0, w, t, lab, W, H, wide ? 44 : 30);
+    if (!sure && !wide) continue;
+    const rgb = [0, 0, 0];
+    for (let k = 0; k < n; k++) for (let j = 0; j < 3; j++) rgb[j] += px[todo[k] * 4 + j] / n;
+    (sure ? letters : maybe).push({ x: x0, y: y0, w, h: t, n, kind: kind[start], rgb });
   }
-  return (total / N) * 100;
+  return { letters, maybe, W, H, px };
 }
-function isLetter(points, x0, y0, w, t, lab, W, H) {
+// Does a photo already have a title on it? The share of the picture that letters cover, in percent.
+const wordsOn = canvas => {
+  const { letters, W, H } = lettersOn(canvas);
+  return (letters.reduce((s, l) => s + l.n, 0) / (W * H)) * 100;
+};
+// The letters put together: first to lines, then to titles. Everything in parts of the picture, from 0 to 1.
+function titlesOn(canvas) {
+  const { letters, maybe, W, H, px } = lettersOn(canvas, true, 15),
+    lines = [];
+  for (const l of lettersOn(canvas, true).letters) {
+    const twin = letters.findIndex(
+      q => Math.min(q.x + q.w, l.x + l.w) - Math.max(q.x, l.x) > 0 && Math.min(q.y + q.h, l.y + l.h) - Math.max(q.y, l.y) > 0,
+    );
+    if (twin < 0) letters.push(l);
+    else if (l.n > letters[twin].n * 1.3) letters[twin] = l;
+  }
+  for (const l of letters.sort((a, b) => b.h - a.h)) {
+    const cy = l.y + l.h / 2,
+      row = lines.find(
+        r =>
+          (l.kind === 14) === (r.kind === 14) &&
+          cy > r.y - r.h * 0.12 &&
+          cy < r.y + r.h * 1.12 &&
+          l.h > r.h * 0.3 &&
+          l.x < r.x + r.w + r.h * 1.1 &&
+          l.x + l.w > r.x - r.h * 1.1,
+      );
+    if (!row) {
+      lines.push({ ...l, letters: [l] });
+      continue;
+    }
+    row.letters.push(l);
+    const x = Math.min(row.x, l.x),
+      y = Math.min(row.y, l.y);
+    row.w = Math.max(row.x + row.w, l.x + l.w) - x;
+    row.h = Math.max(row.y + row.h, l.y + l.h) - y;
+    Object.assign(row, { x, y });
+  }
+  // letters that did not look like one alone, but stand in line with others
+  for (let go = true; go;) {
+    go = false;
+    for (const l of [...maybe]) {
+      const row = lines.find(
+        r =>
+          l.kind === r.kind &&
+          Math.abs(l.y + l.h - r.y - r.h) < r.h * 0.22 &&
+          l.h > r.h * 0.5 &&
+          l.h < r.h * 1.3 &&
+          l.w < r.h * 6 &&
+          l.x < r.x + r.w + r.h * 0.6 &&
+          l.x + l.w > r.x - r.h * 0.6,
+      );
+      if (!row) continue;
+      maybe.splice(maybe.indexOf(l), 1);
+      row.letters.push(l);
+      const x = Math.min(row.x, l.x),
+        y = Math.min(row.y, l.y);
+      row.w = Math.max(row.x + row.w, l.x + l.w) - x;
+      row.h = Math.max(row.y + row.h, l.y + l.h) - y;
+      Object.assign(row, { x, y });
+      go = true;
+    }
+  }
+  // two halves of one line that found each other late, also with a word in between that was not seen
+  for (let i = 0; i < lines.length; i++)
+    for (let j = lines.length - 1; j > i; j--) {
+      const a = lines[i],
+        b = lines[j],
+        over = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y),
+        gap = Math.max(a.x, b.x) - Math.min(a.x + a.w, b.x + b.w),
+        big = Math.max(a.h, b.h),
+        twins =
+          Math.abs(a.h - b.h) < big * 0.14 &&
+          Math.abs(a.y + a.h - b.y - b.h) < big * 0.12 &&
+          a.letters.length + b.letters.length > 4;
+      if ((a.kind === 14) !== (b.kind === 14) || over < Math.min(a.h, b.h) * 0.55 || gap > big * (twins ? 5 : 1.1)) continue;
+      const x = Math.min(a.x, b.x),
+        y = Math.min(a.y, b.y);
+      a.w = Math.max(a.x + a.w, b.x + b.w) - x;
+      a.h = Math.max(a.y + a.h, b.y + b.h) - y;
+      Object.assign(a, { x, y, letters: [...a.letters, ...b.letters] });
+      lines.splice(j, 1);
+    }
+  // the usual color of some letters
+  const inkOf = ls => {
+    const by = {};
+    for (const l of ls) (by[l.kind] ||= { n: 0, c: [0, 0, 0] }).n += l.n;
+    const [kind] = Object.entries(by).sort((a, b) => b[1].n - a[1].n)[0];
+    const c = [0, 0, 0];
+    for (const l of ls) if (l.kind === +kind) for (let j = 0; j < 3; j++) c[j] += (l.rgb[j] * l.n) / by[kind].n;
+    return { kind: +kind, c };
+  };
+  // a line needs letters that stand on it. Arabic letters hang together, so two big pieces are enough there.
+  const isLine = l => {
+      const foot = l.letters.map(q => q.y + q.h).sort((a, b) => a - b)[l.letters.length >> 1],
+        firm = l.letters.filter(q => Math.abs(q.y + q.h - foot) < l.h * 0.2 && q.h > l.h * 0.45).length;
+      return firm >= (l.kind === 14 ? 4 : 3) || (l.kind !== 14 && l.letters.length > 1 && l.h > H * 0.085 && l.w > l.h * 1.2);
+    },
+    // Titles are painted in light, vivid or black colors. A dull line is a lit shelf or a window, unless there is nothing else.
+    dull = l => {
+      const { c } = inkOf(l.letters),
+        most = Math.max(...c) / 255;
+      return most > 0.25 && most < 0.78 && 1 - Math.min(...c) / 255 / most < 0.82;
+    },
+    found = lines.filter(isLine),
+    vivid = found.filter(l => !dull(l)),
+    real = (vivid.length ? vivid : found).sort((a, b) => a.y - b.y),
+    blocks = [];
+  for (const l of real) {
+    const b = blocks.find(q => {
+      const last = q.lines.at(-1),
+        side = Math.min(q.x + q.w, l.x + l.w) - Math.max(q.x, l.x);
+      return side > Math.min(q.w, l.w) * 0.4 && l.y - last.y - last.h < Math.max(l.h, last.h) * 0.75;
+    });
+    if (!b) {
+      blocks.push({ x: l.x, y: l.y, w: l.w, h: l.h, lines: [l] });
+      continue;
+    }
+    const x = Math.min(b.x, l.x),
+      y = Math.min(b.y, l.y);
+    b.w = Math.max(b.x + b.w, l.x + l.w) - x;
+    b.h = Math.max(b.y + b.h, l.y + l.h) - y;
+    Object.assign(b, { x, y });
+    b.lines.push(l);
+  }
+  // the pixels right around them
+  const around = ls => {
+      const c = [0, 0, 0];
+      let n = 0,
+        dark = 0;
+      for (const l of ls)
+        for (const [x, y] of [
+          [l.x - 3, l.y + l.h / 2],
+          [l.x + l.w + 2, l.y + l.h / 2],
+          [l.x + l.w / 2, l.y - 3],
+          [l.x + l.w / 2, l.y + l.h + 2],
+        ]) {
+          const i = (clamp(Math.round(y), 0, H - 1) * W + clamp(Math.round(x), 0, W - 1)) * 4;
+          for (let j = 0; j < 3; j++) c[j] += px[i + j];
+          if (Math.max(px[i], px[i + 1], px[i + 2]) < 62) dark++;
+          n++;
+        }
+      return { c: c.map(v => v / n), dark: dark / n };
+    },
+    hex = c =>
+      '#' +
+      c
+        .map(v =>
+          Math.round(clamp(v, 0, 255))
+            .toString(16)
+            .padStart(2, '0'),
+        )
+        .join('');
+  return blocks
+    .map(b => ({
+      x: b.x / W,
+      y: b.y / H,
+      w: b.w / W,
+      h: b.h / H,
+      lines: b.lines.map(l => {
+        const ink = inkOf(l.letters),
+          near = around(l.letters);
+        return { h: l.h / H, w: l.w / W, color: hex(ink.c), black: ink.kind === 14, near: hex(near.c), edge: near.dark };
+      }),
+      size: b.lines.reduce((s, l) => s + l.w * l.h, 0) / (W * H),
+    }))
+    .sort((a, b) => b.size - a.size);
+}
+function isLetter(points, x0, y0, w, t, lab, W, H, even) {
   // the shape with two empty pixels around it, and how deep inside the shape every pixel lies
   const pw = w + 4,
     ph = t + 4,
@@ -93,7 +285,7 @@ function isLetter(points, x0, y0, w, t, lab, W, H) {
       sq[k] += lab[p * 3 + k] ** 2 / n;
     }
   }
-  if (sq.reduce((s, v, k) => s + Math.sqrt(Math.max(0, v - mean[k] ** 2)), 0) > 30) return false;
+  if (sq.reduce((s, v, k) => s + Math.sqrt(Math.max(0, v - mean[k] ** 2)), 0) > even) return false;
   // a sharp edge all around: just outside, the color is something else
   const out = [];
   for (let y = 0; y < ph; y++)

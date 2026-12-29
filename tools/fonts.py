@@ -29,6 +29,9 @@ FONTS = {
     'Rubik': ({'wght': 900}, True),
     'Marhey': ({'wght': 700}, True),
     'Kufi': ({'wght': 900}, True),
+    'Naskh': ({'wght': 700}, True),
+    'Playpen': ({'wght': 800}, True),
+    'Wide': ({'wght': 900, 'wdth': 125}, False),
     'Montserrat': ({'wght': 900}, False),
     'Anton': (None, False),
     'Bangers': (None, False),
@@ -39,6 +42,8 @@ FONTS = {
 }
 # This font's licence reserves its name for the unchanged font, so it is only packed, not cut down.
 UNCHANGED = {'Lilita'}
+# Spare drawings of the same letters that these fonts bring along. Without them the files are a third of the size.
+SPARE = {'Naskh': {'aalt'}, 'Playpen': {'aalt', 'calt', 'rclt', 'ss01', 'ss02', 'ss03', 'ss04'}}
 
 
 def main(source):
@@ -55,7 +60,8 @@ def main(source):
                 pinned = {k: min(max(v, limits[k].minValue), limits[k].maxValue) for k, v in axes.items() if k in limits}
                 font = instancer.instantiateVariableFont(font, pinned)
             options = subset.Options()
-            options.layout_features = ['*']
+            tags = {r.FeatureTag for t in ('GSUB', 'GPOS') if t in font for r in font[t].table.FeatureList.FeatureRecord}
+            options.layout_features = sorted(tags - SPARE[name]) if name in SPARE else ['*']
             options.hinting = False
             cutter = subset.Subsetter(options)
             cutter.populate(unicodes=subset.parse_unicodes(LATIN + (',' + ARABIC if arabic else '')))

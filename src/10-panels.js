@@ -440,7 +440,7 @@ const styleTile = (id, words, w = 238, q = 134) => {
 const lookList = () => Object.entries(LOOKS).filter(([k]) => k !== 'badge');
 function styles() {
   const l = selected()?.kind === 'text' ? selected() : role('title') || layers().findLast(x => x.kind === 'text'),
-    F = full(P),
+    F = filled(),
     words = l && l.role !== 'ep' && (l.a || l.b) ? l : F,
     list = lookList(),
     show_ = allStyles
@@ -474,7 +474,7 @@ function setStyle(k) {
   let l = selected()?.kind === 'text' ? selected() : role('title') || layers().findLast(x => x.kind === 'text');
   change(() => {
     if (!l) {
-      const F = full(P);
+      const F = filled();
       l = textIn(doc(), [0.2, 0.5, 0.8, 0.93], { label: 'Title', role: 'title', a: F.a, b: F.b });
       doc().layers.push(l);
     }
@@ -599,7 +599,8 @@ function props() {
   }
 
   if (l.kind === 'text') {
-    const area = (k, ph) => {
+    const badge = l.look === 'badge',
+      area = (k, ph) => {
         const t = h('textarea', {
           rows: Math.max(1, l[k].split('\n').length),
           dir: 'auto',
@@ -620,8 +621,11 @@ function props() {
         return t;
       },
       chipBox = h('div', { class: 'chips' }),
+      want = Math.min(doc().w, doc().h) * 0.1,
+      lines = cmd('Break into big lines', 'a-large-small', () => change(() => bigLines(l, doc()))),
       chips = () => {
         const w = splitWords(l.a);
+        lines.hidden = badge || !breakLines({ ...l }, want); // only there when it makes the words clearly bigger
         chipBox.hidden = w.length < 2;
         chipBox.dir = dirOf(l);
         chipBox.replaceChildren(
@@ -667,11 +671,11 @@ function props() {
         const q = layers().find(x => x.id === id);
         if (v == null || !q) return ui();
         change(() => retext(q, () => (q[k] = v)));
-      },
-      badge = l.look === 'badge';
+      };
     head.push(
       area('a', 'Text'),
       badge ? null : area('b', 'Highlight text'),
+      lines,
       chipBox,
       h(
         'label',
@@ -798,11 +802,30 @@ function props() {
         tick('Soft inner shade', l.soft, v => (l.soft = +v)),
         tick('Capital letters', l.upper, v => retext(l, () => (l.upper = v))),
       ),
+      l.role === 'ep'
+        ? null
+        : part(
+            'Marker lines',
+            tick(l.a?.trim() && l.b?.trim() ? 'Underline the big word' : 'Underline', l.under, v =>
+              retext(l, () => (l.under = +v)),
+            ),
+            tick(l.a?.trim() && l.b?.trim() ? 'Cross out the small line' : 'Cross out', l.strike, v =>
+              retext(l, () => (l.strike = +v)),
+            ),
+            l.under || l.strike
+              ? colour(
+                  'Line color',
+                  () => l.linec || '#e3101c',
+                  v => (l.linec = v),
+                )
+              : null,
+          ),
       part(
         'Box behind the text',
         groupBtns(
           [
             ['', 'None'],
+            ['word', 'Big word'],
             ['line', 'Each line'],
             ['all', 'One box'],
           ],
@@ -852,6 +875,7 @@ function props() {
           ['wave', 'Waving'],
           ['flat', 'Flat'],
           ['round', 'Round'],
+          ['cloth', 'Fabric'],
         ],
         l.look || 'wave',
         v =>
@@ -1010,6 +1034,28 @@ function props() {
             },
           ),
         ),
+        h(
+          'label',
+          { class: 'fld' },
+          'Coming from',
+          h(
+            'select',
+            { 'aria-label': 'Coming from', onchange: e => change(() => (l.from = e.target.value)) },
+            h('option', { value: '' }, 'No journey'),
+            COUNTRIES.map(([c, n]) => h('option', { value: c, selected: c === l.from }, n)),
+          ),
+        ),
+        l.from
+          ? h(
+              'div',
+              { class: 'row' },
+              colour(
+                'Journey line',
+                () => l.way || '#ff1f2d',
+                v => (l.way = v),
+              ),
+            )
+          : null,
         S('Glow', 'glow', 0, 80),
         range(
           'Zoom',
@@ -1033,10 +1079,11 @@ function props() {
           l.shape,
           v => {
             l.shape = v;
-            if (v === 'ring') {
-              l.t ||= 13;
+            if (['ring', 'ban', 'lens'].includes(v)) {
+              l.t ||= v === 'ring' ? 13 : Math.round(l.w * 0.11);
               l.h = l.w;
             }
+            if (v === 'stars') l.h = l.w / 5.48;
           },
         ),
       );
@@ -1057,7 +1104,24 @@ function props() {
       ),
       S('Outline', 'stroke', 0, 24),
     );
-    if (lineLike(l) || l.shape === 'ring')
+    if (l.shape === 'stars')
+      head.push(
+        range(
+          'Filled stars',
+          () => l.n ?? 5,
+          v => (l.n = v),
+          0,
+          5,
+          '',
+          0.5,
+        ),
+        colour(
+          'Empty stars',
+          () => l.off || '#8b8d94',
+          v => (l.off = v),
+        ),
+      );
+    if (lineLike(l) || ['ring', 'ban', 'lens'].includes(l.shape))
       head.push(
         range(
           'Thickness',
@@ -1402,7 +1466,8 @@ function imageTools(l) {
     );
   return t;
 }
-const SAMPLE_PIC = id => ['vlogger', 'vloggercut'].includes(id);
+// The people in the samples do not exist, so nobody should publish them as themselves
+const SAMPLE_PIC = id => !!(PICS[id]?.person || PICS[id]?.faces?.length);
 function lightPart(l) {
   const a = (l.adj ||= {}),
     A_ = (label, k, min = -100, max = 100) =>
@@ -1429,6 +1494,15 @@ function lightPart(l) {
       A_('Color', 'color'),
       A_('Warmth', 'warmth'),
       A_('Crispness', 'pop', 0, 100),
+      A_('Teal and orange', 'tone', 0, 100),
+      A_('One color', 'tint', 0, 100),
+      a.tint
+        ? colour(
+            'The color',
+            () => a.tintColor || '#e3101c',
+            v => (a.tintColor = v),
+          )
+        : null,
       facesOf(l.src).length ? A_('Light on the face', 'face', 0, 100) : null,
       l.mask
         ? [
@@ -1511,7 +1585,7 @@ on('upload', () => (strip === 'photos' ? addPhotoLayer() : addBackground()));
 function setBackground(id) {
   const b = role('bg'),
     was = b?.kind === 'image' && b.src,
-    slot = was && ['shot', 'place'].find(k => full(P)[k] === was),
+    slot = was && ['shot', 'place'].find(k => filled()[k] === was),
     own = !isShipped(id);
   if (own && slot && (!P[slot] || P[slot] === was))
     return fillSlot(slot, id).then(() => {
@@ -1549,7 +1623,7 @@ async function putPhoto(lid, id) {
   const l = layers().find(x => x.id === lid);
   if (!l) return;
   if (l.role === 'bg') return setBackground(id);
-  const F = full(P),
+  const F = filled(),
     slot = l.mask
       ? F.me === l.src
         ? 'me'
@@ -1667,6 +1741,7 @@ function removeVersion(i) {
 let strip = 'templates';
 const STRIPS = [
   ['templates', 'Templates'],
+  ['moods', 'Moods'],
   ['backdrops', 'Backdrops'],
   ['photos', 'My photos'],
   ['versions', 'Versions'],
@@ -1690,33 +1765,29 @@ async function drawStrip() {
       ),
     ),
   );
-  $('upload').hidden = strip === 'templates' || strip === 'versions';
+  const under = ['templates', 'moods', 'versions'].includes(strip);
+  $('upload').hidden = under;
   $('keepTpl').hidden = strip !== 'templates';
   const box = $('scenes'),
     tall = doc().h > doc().w;
-  box.className = (tall && strip !== 'backdrops' ? 'tall ' : '') + (strip === 'templates' || strip === 'versions' ? 'under' : '');
+  box.className = (tall && strip !== 'backdrops' ? 'tall ' : '') + (under ? 'under' : '');
   const tile = (name, art, onclick, active, del) =>
     h(
       'div',
       { class: 'scene' + (active ? ' active' : '') },
-      h(
-        'button',
-        { onclick, title: name, 'aria-label': name },
-        art,
-        strip === 'templates' || strip === 'versions' ? null : h('span', {}, name),
-      ),
-      strip === 'templates' || strip === 'versions' ? h('span', {}, name) : null,
+      h('button', { onclick, title: name, 'aria-label': name }, art, under ? null : h('span', {}, name)),
+      under ? h('span', {}, name) : null,
       del,
     );
   if (strip === 'templates') {
+    const all = [...mineFor(P.fmt), ...TEMPLATES],
+      art = Object.fromEntries(all.map(t => [t.id, h('div', { class: 'art' })]));
     box.replaceChildren(
       tile('Blank canvas', h('div', { class: 'blank', icon: 'plus' }), () => applyTemplate('blank'), ver().layout === 'blank'),
-    );
-    drawCards([...mineFor(P.fmt), ...TEMPLATES], 240, (t, c) =>
-      box.append(
+      ...all.map(t =>
         tile(
           t.name,
-          c,
+          art[t.id],
           () => applyTemplate(t.id),
           ver()?.layout === t.id,
           t.mine
@@ -1731,8 +1802,10 @@ async function drawStrip() {
         ),
       ),
     );
+    drawCards(all, 240, t => art[t.id]);
     return;
   }
+  if (strip === 'moods') return drawMoods(box, tile);
   if (strip === 'versions') {
     box.replaceChildren(
       ...V.map((v, i) =>
@@ -1780,8 +1853,8 @@ async function drawStrip() {
     box.replaceChildren(
       ...BACKDROPS.map(id => {
         const c = h('canvas', { width: 320, height: 180 });
-        drawThumb(c.getContext('2d'), id, '', 320, 180);
-        return tile(pic(id).name, c, () => setBackground(id), bg === id);
+        shipped(id).then(() => drawThumb(c.getContext('2d'), id, '', 320, 180));
+        return tile(PICS[id].name, c, async () => setBackground(await shipped(id)), bg === id);
       }),
       ...own
         .filter(p => !p.cut)
@@ -1821,9 +1894,12 @@ async function drawStrip() {
       h('small', {}, 'Photos you add are kept here on this computer with their cutout, ready for the next thumbnail.'),
     );
 }
-const BACKDROPS = ['galata', 'coffee', 'lamps', 'ferry', 'b0', 'b1', 'b2', 'b3'].filter(id => PICS[id]);
+const BACKDROPS = 'galata camp medina tokyo fuji dubai storm lamps ferry coffee wood b0 b1 b2 b3'
+  .split(' ')
+  .filter(id => PICS[id]);
 async function applyTemplate(id) {
   await loadMine(id);
+  await readySample(id);
   if (startWith(id)) {
     ui();
     fit();
@@ -1851,25 +1927,45 @@ function deleteTemplate(t) {
     ),
   );
 }
-let cardJob = 0;
-function drawCards(list, w, put) {
+// Draws the cards you can see first. On the website the others wait until you scroll to them, so their photos are not loaded for nothing.
+let cardJob = 0,
+  moreCards = () => {};
+document.addEventListener('scroll', () => moreCards(), { capture: true, passive: true });
+addEventListener('resize', () => moreCards());
+function drawCards(list, w, slot) {
   const job = ++cardJob,
     todo = [...list],
-    step = async () => {
-      if (job !== cardJob || !todo.length) return;
-      const t = todo.shift();
-      try {
-        if (t.mine) await loadMine(t.id);
-        const d = buildTemplate(t.id, full(P, t.id));
-        await ready(d.layers);
-        if (job !== cardJob) return;
-        put(t, picture(d, d.w > d.h ? w : w * 0.5625));
-        if (t.mine) unloadMine(t.id);
-      } catch (e) {
-        console.error(t.id, e);
-      }
-      setTimeout(step, 0);
+    near = t => {
+      const r = slot(t)?.getBoundingClientRect();
+      return r?.width && r.bottom > -300 && r.top < innerHeight + 500 && r.right > -300 && r.left < innerWidth + 500;
     };
+  let drawing = false;
+  const step = async () => {
+    if (job !== cardJob || drawing || !todo.length) return;
+    if (busy) return setTimeout(step, 200); // your own photo goes first
+    let i = todo.findIndex(near);
+    if (i < 0) {
+      if (ABOUT.site) return slot(todo[0])?.getBoundingClientRect().width ? 0 : setTimeout(step, 300);
+      i = 0;
+    }
+    const [t] = todo.splice(i, 1);
+    drawing = true;
+    try {
+      if (t.mine) await loadMine(t.id);
+      else await readySample(t.id);
+      const d = buildTemplate(t.id, full(P, t.id));
+      await ready(d.layers);
+      if (job !== cardJob) return;
+      slot(t)?.replaceChildren(picture(d, d.w > d.h ? w : w * 0.5625));
+      if (t.mine) unloadMine(t.id);
+    } catch (e) {
+      console.error(t.id, e);
+    } finally {
+      drawing = false;
+    }
+    setTimeout(step, 0);
+  };
+  moreCards = step;
   step();
 }
 

@@ -608,6 +608,12 @@ output {
   transform: translate(-50%, -50%);
   width: min(375px, 90%);
   padding: 20px;
+  animation: appear 0.12s 0.15s both; /* a photo that opens at once shows no box */
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
 }
 progress {
   width: 100%;
@@ -1098,6 +1104,9 @@ footer > .row:last-child {
   width: 12px;
   height: 12px;
 }
+.scene .art {
+  height: 100%;
+}
 .scene .blank {
   display: grid;
   place-items: center;
@@ -1144,7 +1153,7 @@ footer > .row:last-child {
 }
 #cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(248px, 1fr));
   gap: 22px 18px;
   padding: 22px 20px 40px;
 }
@@ -2028,5 +2037,131 @@ figcaption strong {
   }
   .board nav input[type='search'] {
     flex: 1 1 140px;
+  }
+}
+
+/* copy a layout */
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.copy .zone {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 56px 20px;
+  border: 1.5px dashed #54565e;
+  border-radius: 12px;
+  background: #1d1e22;
+  text-align: center;
+}
+.copy .zone i {
+  width: 34px;
+  height: 34px;
+  background: var(--accent);
+}
+.copy .pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.copy section {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.copy canvas {
+  width: 100%;
+  max-height: 56vh;
+  object-fit: contain;
+  display: block;
+  border-radius: 8px;
+  background: #0b0b0c;
+}
+.copy .stage {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.copy .stage canvas {
+  max-height: none;
+  opacity: 0.72;
+}
+.copy .gone {
+  aspect-ratio: 16/9;
+  display: grid;
+  place-items: center;
+  background: #1d1e22;
+  color: var(--muted);
+  font-size: 12px;
+}
+.mark {
+  --c: #c1fa65;
+  position: absolute;
+  border: 2px solid var(--c);
+  border-radius: 5px;
+  cursor: move;
+  touch-action: none;
+  box-shadow: 0 0 0 1px #000a;
+}
+.mark.title {
+  --c: #ffcf00;
+}
+.mark.tag {
+  --c: #6fc7ff;
+}
+.mark span {
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #101113;
+  background: var(--c);
+  border-radius: 4px 0 4px;
+  pointer-events: none;
+}
+.mark .grip {
+  position: absolute;
+  right: -9px;
+  bottom: -9px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--c);
+  border: 3px solid #101113;
+  cursor: nwse-resize;
+}
+@media (max-width: 760px) {
+  .copy .pair {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* on a phone the two empty cards stay small, so the first real template is in sight */
+@media (max-width: 760px) {
+  .card.blank {
+    aspect-ratio: auto !important;
+    height: 84px;
+  }
+  .copy .wrap .grow {
+    flex: 1 1 100%;
+    order: 1;
+  }
+  .copy .wrap .primary {
+    flex: 1 1 100%;
+    order: 2;
+  }
+  #striptabs {
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #striptabs button {
+    flex: none;
+    padding-inline: 9px;
   }
 }

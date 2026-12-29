@@ -40,11 +40,10 @@ function slotBox(k, title, hint) {
             title: 'Remove and show the sample again',
             'aria-label': 'Remove ' + title,
             onclick: () => {
-              const was = full(P);
+              const was = fills();
               P[k] = null;
               seeTitle();
-              const now = full(P);
-              for (const q of ['shot', 'me', 'place', 'thing']) if (was[q] !== now[q]) swapEverywhere(was[q], now[q]);
+              swapFilled(was);
               rebuild();
               remember();
               show();
@@ -66,9 +65,9 @@ function slotBox(k, title, hint) {
             type: 'checkbox',
             checked: !!P.written,
             onchange: e => {
-              const was = full(P);
+              const was = fills();
               P.written = e.target.checked;
-              swapEverywhere(was.shot, full(P).shot);
+              swapFilled(was);
               rebuild();
               remember();
               show();
@@ -84,6 +83,15 @@ function slotBox(k, title, hint) {
         ? cmd(a.mask ? 'Fix cutout' : 'Cut it out', 'scissors', () => refineDialog(id, a.mask ? 'keep' : 'box'))
         : null,
       k === 'place' && !own ? cmd('No photo?', 'wand-sparkles', promptDialog) : null,
+      k === 'shot' && !own
+        ? cmd(
+            'From a video',
+            'clapperboard',
+            async () => take((await pickFile('video/*'))[0]),
+            '',
+            'Finds sharp frames with a clear face',
+          )
+        : null,
     ),
   );
   box.ondragover = e => {
@@ -140,21 +148,22 @@ function startView() {
     return h('label', { class: 'fld' }, label, i, note ? h('small', {}, note) : null);
   };
   const own = (P.a || P.b).trim(),
-    country = h(
-      'select',
-      {
-        'aria-label': 'Country',
-        onchange: e => {
-          P.country = e.target.value;
-          P.names = null;
-          rebuild();
-          remember();
-          show();
+    country = (k, label, none) =>
+      h(
+        'select',
+        {
+          'aria-label': label,
+          onchange: e => {
+            P[k] = e.target.value;
+            if (k === 'country') P.names = null;
+            rebuild();
+            remember();
+            show();
+          },
         },
-      },
-      h('option', { value: '' }, own ? 'None' : 'Turkey (sample)'),
-      COUNTRIES.map(([c, n]) => h('option', { value: c, selected: c === P.country }, n)),
-    );
+        h('option', { value: '' }, none),
+        COUNTRIES.map(([c, n]) => h('option', { value: c, selected: c === P[k] }, n)),
+      );
   // The small samples of each look follow the words while you type.
   const styles_ = h('div', { class: 'styles' });
   drawLooks = () => {
@@ -189,7 +198,7 @@ function startView() {
         h(
           'small',
           {},
-          'Every template is filled with a sample vlogger who does not exist. Add your own photos and they take the place of the sample.',
+          'The templates are filled with sample people who do not exist. Add your own photos and they take the place of the samples.',
         ),
         h(
           'div',
@@ -236,6 +245,16 @@ function startView() {
           },
           'Which side you stand on',
         ),
+        groupBtns(
+          GROUPS,
+          kindOf,
+          v => {
+            kindOf = v;
+            show();
+          },
+          'Kind of video',
+          'kinds',
+        ),
         h('span', { class: 'grow' }),
         h('small', { id: 'picked' }),
         V.length
@@ -262,7 +281,7 @@ function startView() {
         word('a', 'Small line', SAMPLE.a),
         word('b', 'Big word', SAMPLE.b),
         word('ep', 'Episode tag', own ? '' : SAMPLE.ep),
-        word('number', 'Number or price', SAMPLE.number, 'For “This or that” and “The number”'),
+        word('number', 'Number or price', SAMPLE.number, 'A day, a price, stars, or two with vs in between'),
         word('title', 'Video title', F.title || SAMPLE.title, 'Shown under the thumbnail in the preview'),
       ),
       h(
@@ -292,7 +311,14 @@ function startView() {
               })
             : null,
         ),
-        h('label', { class: 'fld' }, 'Country', country),
+        h('label', { class: 'fld' }, 'Country', country('country', 'Country', own ? 'None' : 'Sample')),
+        h(
+          'label',
+          { class: 'fld' },
+          'Coming from, or second country',
+          country('from', 'Second country', 'Sample'),
+          h('small', {}, 'For “The journey” and “Two countries”'),
+        ),
         cmd('Choose the map area', 'map', () => mapDialog(null)),
       ),
       h(
@@ -383,6 +409,7 @@ function emojiFor() {
     show();
   });
 }
+let kindOf = ''; // which kind of templates the page shows
 let cardT = 0;
 const cardsSoon = () => {
   clearTimeout(cardT);
@@ -394,7 +421,11 @@ const cardsSoon = () => {
 function cards() {
   const box = $('cards');
   if (!box || view !== 'start') return;
-  const all = [...mineFor(P.fmt), ...TEMPLATES],
+  const all = [
+      ...(P.copy && !kindOf ? [COPY] : []),
+      ...(kindOf ? [] : mineFor(P.fmt)),
+      ...TEMPLATES.filter(t => !kindOf || t.group === kindOf),
+    ],
     names = all.map(t => t.id).join();
   const tall = P.fmt === 'tall',
     ratio = tall ? '9/16' : '16/9';
@@ -412,6 +443,17 @@ function cards() {
           {},
           h('strong', {}, 'Blank canvas'),
           h('small', {}, 'Start from scratch with your own photo, text and emoji.'),
+        ),
+      ),
+      h(
+        'figure',
+        {},
+        h('button', { class: 'card blank', style: { aspectRatio: ratio }, icon: 'scan-search', onclick: copyDialog }),
+        h(
+          'figcaption',
+          {},
+          h('strong', {}, 'Copy a layout'),
+          h('small', {}, 'Show a thumbnail you like. Framecut builds the same arrangement with your photo and words.'),
         ),
       ),
       ...all.map(t =>
@@ -449,10 +491,11 @@ function cards() {
     b.title = i >= 0 ? 'Remove this version' : 'YouTube takes up to three thumbnails for one video';
     b.setAttribute('aria-pressed', String(i >= 0));
   }
-  drawCards(all, 640, (t, c) => box.querySelector(`[data-id="${t.id}"] .card`)?.replaceChildren(c));
+  drawCards(all, 640, t => box.querySelector(`[data-id="${t.id}"] .card`));
 }
 async function mark(id) {
   await loadMine(id);
+  await readySample(id);
   const i = V.findIndex(v => v.layout === id);
   if (i >= 0) {
     if (V[i].touched) tell('Removed. Undo brings your changes back.');
@@ -474,6 +517,7 @@ async function forget(t, b) {
 }
 async function open_(id) {
   await loadMine(id);
+  await readySample(id);
   const i = V.findIndex(v => v.layout === id);
   if (i >= 0) {
     cur = i;

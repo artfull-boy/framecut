@@ -287,8 +287,11 @@ const shadeLayer = (o = {}) =>
 function textIn(doc, [x0, y0, x1, y1], o) {
   const w = (x1 - x0) * doc.w,
     q = (y1 - y0) * doc.h,
-    l = textLayer({ fs: o.max || 900, ...o, mw: w, mh: q }),
-    k = scaleOf(l);
+    l = textLayer({ fs: o.max || 900, ...o, mw: w, mh: q });
+  if (o.lines !== 1) breakLines(l, o.want || Math.min(doc.w, doc.h) * 0.1);
+  delete l.lines;
+  delete l.want;
+  const k = scaleOf(l);
   l.fs = Math.min(l.fs, k * 100);
   fitText(l);
   const v = o.v || 'middle';

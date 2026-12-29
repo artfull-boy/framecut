@@ -137,7 +137,7 @@ async function ready(layers) {
       );
     if (l.kind === 'text') {
       for (const r of runsOf((l.a || '') + (l.b || ''))) if (r.e && !EMO_IMG.get(plain(r.e))) jobs.push(emojiJob(r.e));
-      jobs.push(document.fonts.load('100px ' + l.font, 'بA'), l.font2 && document.fonts.load('100px ' + l.font2, 'بA'));
+      jobs.push(document.fonts.load(fontOf(l.font), 'بA'), l.font2 && document.fonts.load(fontOf(l.font2), 'بA'));
     }
   }
   if (jobs.length) {

@@ -51,8 +51,11 @@ const FONTS = {
   Marhey: 'Marhey',
   Kufi: 'Kufi',
   Almarai: 'Almarai',
+  Naskh: 'Naskh',
+  Playpen: 'Playpen',
   Montserrat: 'Montserrat',
   Anton: 'Anton',
+  Wide: 'Wide',
   Poppins: 'Poppins',
   Bangers: 'Bangers',
   Lilita: 'Lilita',
@@ -124,7 +127,7 @@ const picsIn = dir => {
         ...rest,
         data: site
           ? `${picDir}/${small(file).split('/').pop()}`
-          : `data:image/${file.endsWith('png') ? 'png' : 'jpeg'};base64,${b64(`${dir}/${file}`)}`,
+          : `data:image/${{ png: 'png', webp: 'webp' }[file.split('.').pop()] || 'jpeg'};base64,${b64(`${dir}/${file}`)}`,
       },
     ]),
   );
@@ -218,12 +221,15 @@ if (site) {
   size.writeUInt32LE(names.length);
   const packDir = put('pack', [['all.bin', Buffer.concat([size, names, ...small.map(f => f[1])])]]);
   write(`site/app/${packDir}/all.bin`, folders[packDir][0][1]);
+  const lazy = Object.values(pics)
+    .filter(p => p.later)
+    .map(p => p.data);
   const inDir = (re, keep = () => true) =>
     Object.entries(folders)
       .filter(([d]) => re.test(d))
       .flatMap(([d, files]) => files.map(([n]) => `${d}/${n}`).filter(keep));
   const lists = {
-    START_LIST: inDir(/^(fonts|photos|map)-/, n => !/\/n[a-z]+\.webp$/.test(n)),
+    START_LIST: inDir(/^(fonts|photos|map)-/, n => !/\/n[a-z]+\.webp$/.test(n) && !lazy.some(p => p.endsWith(n))),
     LATER_LIST: [...inDir(/^(engine|pack)-/), ...inDir(/^photos-/)],
     DIR_LIST: Object.keys(folders),
   };

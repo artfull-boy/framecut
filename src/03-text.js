@@ -11,8 +11,11 @@ const FONTS = [
   ['Marhey', 'Marhey', 'ar'],
   ['Kufi', 'Kufi', 'ar'],
   ['Almarai', 'Almarai', 'ar'],
+  ['Naskh', 'Naskh', 'ar'],
+  ['Playpen', 'Playpen, by hand', 'ar'],
   ['Montserrat', 'Montserrat', 'la'],
   ['Anton', 'Anton', 'la'],
+  ['Wide', 'Archivo wide', 'la'],
   ['Poppins', 'Poppins', 'la'],
   ['Bangers', 'Bangers', 'la'],
   ['Lilita', 'Lilita', 'la'],
@@ -42,6 +45,9 @@ const PLAIN = {
   pady: 16,
   slant: 0,
   soft: 0,
+  under: 0,
+  strike: 0,
+  linec: '#e3101c',
 };
 // The first two are V3's own title looks, drawn with the same recipe.
 const LOOKS = {
@@ -111,6 +117,45 @@ const LOOKS = {
   },
   glow: { name: 'Glow', font: 'Changa', arr: 'under', hs: 1.5, p: { fat: 1, glow: 26, glowc: '#ff2d2d', shadow: 0 } },
   soft: { name: 'Soft shadow', font: 'Tajawal', arr: 'under', hs: 1.3, p: { shadow: 24 } },
+  marker: {
+    name: 'Marker',
+    font: 'Cairo',
+    arr: 'under',
+    hs: 1.12,
+    lead: 16,
+    color: '#ffffff',
+    gold: '#111111',
+    p: { box: 'word', boxc: '#ffe600', boxr: 5, padx: 15, pady: 12, shadow: 9 },
+  },
+  serif: {
+    name: 'Book title',
+    font: 'Naskh',
+    arr: 'under',
+    hs: 1.35,
+    lead: 16,
+    color: '#ffffff',
+    gold: '#ffffff',
+    p: { fat: 0.8, under: 1, linec: '#ff2b36', shadow: 14 },
+  },
+  hand: {
+    name: 'By hand',
+    font: 'Playpen',
+    arr: 'under',
+    hs: 1.3,
+    lead: 14,
+    color: '#ffffff',
+    gold: GOLD,
+    p: { out: 7, outc: '#17100a', shadow: 10 },
+  },
+  wide: {
+    name: 'Wide',
+    font: 'Wide',
+    arr: 'under',
+    hs: 1.6,
+    color: '#ffffff',
+    gold: '#ff1f2d',
+    p: { fat: 0.6, upper: true, shadow: 12 },
+  },
   badge: {
     name: 'Dark badge',
     font: 'Cairo',
@@ -151,7 +196,8 @@ function runsOf(t) {
 
 const measure = mk(8, 8).getContext('2d'),
   layCache = new Map();
-const fontOf = f => `100px ${f},Changa,Inter,sans-serif`;
+const PAIR = { Wide: 'Kufi' }, // the Arabic letters of a font that has none
+  fontOf = f => `100px ${f},${PAIR[f] || 'Changa'},Inter,sans-serif`;
 const LAYKEYS = [
   'a',
   'b',
@@ -171,6 +217,8 @@ const LAYKEYS = [
   'gold',
   'hi',
   'stretch',
+  'under',
+  'strike',
 ];
 // Kashida: Arabic words get wider by stretching the line between two letters, not by squeezing the shapes.
 const JOINS = /[\u0628\u062a-\u062e\u0633-\u063a\u0641-\u0647\u0649\u064a\u0626\u067e\u0686\u06a9\u06af\u06cc]/, // letters that connect to the next one
@@ -201,6 +249,7 @@ function stretchWord(w, n) {
 const canStretch = s => splitWords(s).some(w => stretchWord(w, 1) !== w);
 const stretched = (s, n) => (n > 0 ? s.replace(/[^\s]+/g, w => stretchWord(w, n)) : s);
 const splitWords = s => (s || '').split(/\s+/).filter(Boolean);
+const oneLine = s => splitWords(s).join(' ');
 // Places every run. Returns ink-tight rows, so lines sit close together the way thumbnail titles do.
 function layText(l) {
   const key = LAYKEYS.map(k => l[k]).join('\u0001');
@@ -220,7 +269,7 @@ function layText(l) {
       .split('\n')
       .map(s => s.trim())
       .filter(Boolean)
-      .map(t => ({ t, sc: hs, col: l.gold, f: l.font2 || l.font }));
+      .map(t => ({ t, sc: hs, col: l.gold, f: l.font2 || l.font, hot: true }));
   if (l.hi?.length) {
     let n = 0;
     for (const x of A) {
@@ -252,13 +301,27 @@ function layText(l) {
         l.hi?.length && p.first !== undefined
           ? p.t
               .split(/\s+/)
-              .map((t, j, all) => ({ t: t + (j < all.length - 1 ? ' ' : ''), col: l.hi.includes(p.first + j) ? l.gold : p.col }))
+              .map((t, j, all) => ({
+                t: t + (j < all.length - 1 ? ' ' : ''),
+                col: l.hi.includes(p.first + j) ? l.gold : p.col,
+                hot: l.hi.includes(p.first + j),
+                gap: j < all.length - 1 ? g.measureText(' ').width * p.sc : 0,
+              }))
           : [p];
       for (const q of words)
         for (const r of runsOf(q.t)) {
           if (r.e) {
             const s = 92 * p.sc;
-            items.push({ e: r.e, w: s + 8 * p.sc, s, col: q.col || p.col, asc: 78 * p.sc, desc: 14 * p.sc });
+            items.push({
+              e: r.e,
+              w: s + 8 * p.sc,
+              s,
+              col: q.col || p.col,
+              asc: 78 * p.sc,
+              desc: 14 * p.sc,
+              hot: q.hot,
+              gap: q.gap,
+            });
           } else {
             const m = g.measureText(r.t);
             items.push({
@@ -266,6 +329,8 @@ function layText(l) {
               f: p.f,
               sc: p.sc,
               col: q.col || p.col,
+              hot: q.hot,
+              gap: q.gap,
               w: m.width * p.sc,
               asc: m.actualBoundingBoxAscent * p.sc,
               desc: m.actualBoundingBoxDescent * p.sc,
@@ -282,7 +347,12 @@ function layText(l) {
       asc = 72;
       desc = 0;
     }
-    out.push({ items, asc, desc, w: items.reduce((s, i) => s + i.w, 0) });
+    const row = { items, asc, desc, w: items.reduce((s, i) => s + i.w, 0), hot: items.some(i => i.hot), sc: parts.at(-1).sc };
+    if (l.under && (row.hot || !B.length)) {
+      row.line = Math.max(desc, 3) + 8 * row.sc; // the line runs below the tails of the letters
+      row.desc = row.line + 7 * row.sc;
+    }
+    out.push(row);
   }
   if (!out.length) out.push({ items: [], asc: 72, desc: 0, w: 60 });
   const inner = Math.max(...out.map(r => r.w)),
@@ -291,12 +361,13 @@ function layText(l) {
   out.forEach((r, i) => {
     // capitals fill their whole line, so Latin titles get a little more room between the lines than Arabic ones
     if (i) y += lead + (rtl || perLine ? 0 : 9);
-    if (perLine) y += py;
+    const pad = perLine || (l.box === 'word' && r.hot) ? py : 0;
+    y += pad;
     r.top = y;
     r.y = y + r.asc;
     y = r.y + r.desc;
     r.bot = y;
-    if (perLine) y += py;
+    y += pad;
     r.x = al === 'left' ? 0 : al === 'right' ? inner - r.w : (inner - r.w) / 2;
     let x = rtl ? r.x + r.w : r.x;
     for (const it of r.items) {
@@ -333,6 +404,62 @@ function retext(l, f) {
   l.x += s * d * Math.cos(a) - v * Math.sin(a);
   l.y += s * d * Math.sin(a) + v * Math.cos(a);
 }
+// Every way to put these words on n lines is tried, and the one with the shortest longest line wins.
+// Small words like “the” or “ف” stay with the word after them.
+const GLUE = /^(.{1,2}|the|and|for|my|your|les|des|une|dans|los|las|der|die|das|von|من|على|ديال)$/i;
+function onLines(s, n, font) {
+  const words = splitWords(s),
+    width = {};
+  if (words.length < n) return null;
+  if (n === 1) return words.join(' ');
+  measure.font = fontOf(font);
+  let best = 1e9,
+    out = null;
+  const go = (from, left, lines, worst) => {
+    if (worst >= best) return;
+    if (!left) {
+      if (from === words.length) {
+        best = worst;
+        out = lines.join('\n');
+      }
+      return;
+    }
+    for (let to = left === 1 ? words.length : from + 1; to <= words.length - left + 1; to++) {
+      const t = words.slice(from, to).join(' '),
+        w = (width[t] ??= measure.measureText(t).width) * (left > 1 && GLUE.test(words[to - 1]) ? 1.25 : 1);
+      go(to, left - 1, [...lines, t], Math.max(worst, w));
+    }
+  };
+  go(0, n, [], 0);
+  return out;
+}
+// A long title on one line turns out tiny. Break it into two or three lines when that makes it clearly bigger.
+// Returns true when it did. Lines somebody made by hand stay as they are.
+function breakLines(l, want = 72) {
+  if (/\n/.test((l.a || '') + (l.b || '')) || splitWords(l.a + ' ' + l.b).length > 24) return false;
+  const was = { a: l.a || '', b: l.b || '', arr: l.arr },
+    size = () => scaleOf(l) * 100 * (was.b.trim() ? l.hs || 1 : 1),
+    first = size(),
+    arr = l.arr === 'beside' ? 'under' : l.arr;
+  if (first >= want) return false;
+  let best = first * 1.18,
+    out = null;
+  for (const n of [1, 2, 3])
+    for (const m of [1, 2, 3]) {
+      const a = was.a.trim() ? onLines(was.a, n, l.font) : n === 1 ? '' : null,
+        b = was.b.trim() ? onLines(was.b, m, l.font2 || l.font) : m === 1 ? '' : null;
+      if (a === null || b === null) continue;
+      Object.assign(l, { a, b, arr });
+      const v = Math.min(size(), want * 1.15) * 0.94 ** (n + m - 2);
+      if (v > best) {
+        best = v;
+        out = { a, b, arr };
+      }
+    }
+  Object.assign(l, out || was);
+  l.parted = !!out; // so the other templates still get the title as it was typed
+  return !!out;
+}
 function scaleText(l, k) {
   const w = l.w;
   l.fs *= k;
@@ -355,10 +482,39 @@ const bevelOf = (col, l) =>
       ? '#d98102'
       : mixHex(col, l.outc, 0.32);
 
+// The parts of a line that belong to the big word, or to the rest: where each part starts and how wide it is.
+function hotRuns(r, rtl, hot = true) {
+  const out = [];
+  let run = null;
+  for (const i of [...r.items].sort((a, b) => a.x - b.x)) {
+    if (i.asc === undefined || !!i.hot !== hot) run = null;
+    else {
+      const space = i.gap || 0; // the empty space after a word is not part of it
+      if (!run) out.push((run = { x: i.x + (rtl ? space : 0) }));
+      run.end = i.x + i.w - (rtl ? 0 : space);
+    }
+  }
+  return out.map(q => [q.x, q.end - q.x]);
+}
+// A line drawn with a marker: thin where it starts, full in the middle, and a little uneven.
+function penLine(g, c, x, w, y, t, tilt = 0) {
+  const d = w * tilt;
+  g.fillStyle = c;
+  g.beginPath();
+  g.moveTo(x, y - d + t * 0.25);
+  g.bezierCurveTo(x + w * 0.2, y - d * 0.6 - t * 0.75, x + w * 0.65, y + d * 0.3 - t * 0.55, x + w, y + d - t * 0.3);
+  g.quadraticCurveTo(x + w + t * 0.35, y + d, x + w, y + d + t * 0.3);
+  g.bezierCurveTo(x + w * 0.7, y + d * 0.4 + t * 0.45, x + w * 0.25, y - d * 0.5 + t * 0.35, x, y - d + t * 0.75);
+  g.quadraticCurveTo(x - t * 0.3, y - d + t * 0.5, x, y - d + t * 0.25);
+  g.closePath();
+  g.fill();
+}
+
 // S is how many real pixels one canvas unit takes. Canvas shadows ignore transforms, so they are scaled by hand.
 function drawText(g, l, S) {
   const R = layText(l),
-    k = scaleOf(l, R);
+    k = scaleOf(l, R),
+    rtl = R.dir === 'rtl';
   g.scale(k, k);
   g.translate(-R.w / 2 + R.ox, -R.h / 2 + R.oy);
   if (l.slant) {
@@ -412,7 +568,15 @@ function drawText(g, l, S) {
       g.beginPath();
       g.roundRect(-l.padx, -l.pady, R.w, R.h, Math.min(l.boxr, R.h / 2));
       g.fill();
-    } else
+    } else if (l.box === 'word')
+      for (const r of R.rows)
+        for (const [x, w] of hotRuns(r, rtl)) {
+          const h = r.bot - r.top + 2 * l.pady;
+          g.beginPath();
+          g.roundRect(x - l.padx, r.top - l.pady, w + 2 * l.padx, h, Math.min(l.boxr, h / 2));
+          g.fill();
+        }
+    else
       for (const r of R.rows) {
         const h = r.bot - r.top + 2 * l.pady;
         g.beginPath();
@@ -489,6 +653,19 @@ function drawText(g, l, S) {
         g.drawImage(im, it.x + 4 * (it.s / 92), r.y - it.asc, it.s, it.s);
         none();
       }
+  // 4. a line under the big word, a line through the small one
+  const two = R.rows.some(r => r.hot);
+  for (const r of R.rows) {
+    if (sh) shadow(sh * 0.7, sh * 0.3, '#0009');
+    if (r.line)
+      for (const [x, w] of two ? hotRuns(r, rtl) : [[r.x, r.w]]) penLine(g, l.linec, x - 4, w + 8, r.y + r.line, 7 * r.sc, 0.006);
+    if (l.strike && (!two || r.items.some(i => !i.hot && i.t))) {
+      const s = r.items.find(i => i.sc && !(two && i.hot)).sc;
+      for (const [x, w] of two ? hotRuns(r, rtl, false) : [[r.x, r.w]])
+        penLine(g, l.linec, x - 12 * s, w + 24 * s, r.y - r.asc * 0.4, 9 * s, -0.025);
+    }
+    none();
+  }
 }
 function applyLook(l, id, words) {
   const L = LOOKS[id],

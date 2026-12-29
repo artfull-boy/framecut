@@ -142,7 +142,7 @@ function checkView() {
             V.length > 1 && !tall
               ? h('input', {
                   value: v.title || '',
-                  placeholder: full(P).title || 'Same title',
+                  placeholder: filled(v).title || 'Same title',
                   dir: 'auto',
                   'aria-label': `Title for version ${LETTERS[i]}`,
                   title: 'YouTube can pair every thumbnail with its own title',
@@ -258,7 +258,7 @@ function drawFeed() {
     W = tall ? 200 : { phone: 360, desktop: 310, side: 168, tv: 400 }[feed.where],
     n = tall ? 4 : { phone: 3, desktop: 6, side: 8, tv: 6 }[feed.where],
     at = tall ? 1 : { phone: 1, desktop: 1, side: 2, tv: 1 }[feed.where],
-    F = full(P),
+    F = filled(),
     big = picture(d, tall ? 720 : 1280);
   let k = 0;
   const items = [];

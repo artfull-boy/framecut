@@ -4,29 +4,46 @@ const sidesOf = s => {
   return m.length >= 2 ? m.slice(0, 2) : null;
 };
 const LOOK0 = { look: 'vlog', color: '#ffffff', gold: GOLD, line: false }; // the channel look, kept for the next videos
-const isShipped = id => !!pic(id)?.shipped;
+const isShipped = id => !!pic(id)?.shipped || !!PICS[id];
 const shotOf = P => P.shot || P.place || P.me;
 // Every design is filled from the start, with a vlogger and a vlog that do not exist. Whatever you add takes the place of the sample.
-const SAMPLE = {
-  shot: 'vlogger',
-  me: 'vloggercut',
-  place: 'galata',
-  thing: 'coffee',
-  a: 'أول نهار ف',
-  b: 'إسطنبول',
-  number: '5€ vs 500€',
-  ep: 'الجزء الأول',
-  country: 'tr',
-  title: 'أول نهار ف إسطنبول',
+const SAMPLE = { shot: 'vlogger', me: 'vloggercut', place: 'galata', thing: 'coffee', number: '5€ vs 500€', country: 'tr' };
+let sampleTalk; // the language of the sample titles
+const talk = l => {
+  sampleTalk = l;
+  Object.assign(
+    SAMPLE,
+    l === 'en'
+      ? { a: 'FIRST DAY IN', b: 'ISTANBUL', ep: 'PART 1', title: 'My first day in Istanbul' }
+      : { a: 'أول نهار ف', b: 'إسطنبول', ep: 'الجزء الأول', title: 'أول نهار ف إسطنبول' },
+  );
 };
+talk('ar');
 // The website shows the sample in the language of the page you came from, or else of your browser. The file always starts in Arabic.
 if (ABOUT.site) {
   const from = document.referrer.startsWith(location.origin) ? document.referrer : '',
     arabic = from ? from.includes('/ar/') : navigator.languages.some(l => l.startsWith('ar'));
-  if (!arabic) Object.assign(SAMPLE, { a: 'FIRST DAY IN', b: 'ISTANBUL', ep: 'PART 1', title: 'My first day in Istanbul' });
+  if (!arabic) talk('en');
 }
+// Most templates bring their own person, place and story, so the page shows what each one is for.
+const sampleOf = id => {
+  const { ar, en, ...own } = tplOf(id)?.sample || {},
+    words = sampleTalk === 'en' ? en : ar;
+  return {
+    ...SAMPLE,
+    ...own,
+    ...words,
+    title: words?.title || (words ? `${words.a || ''} ${words.b || ''}`.trim() : SAMPLE.title),
+  };
+};
+// The sample pictures of a template, loaded before it is drawn
+const readySample = id => {
+  const s = sampleOf(id);
+  return Promise.all(PARTS.map(k => shipped(s[k])));
+};
 function full(P, id) {
   const needs = tplOf(id)?.needs || [],
+    SAMPLE = sampleOf(id),
     own = (P.a || P.b || '').trim(),
     F = {
       ...P,
@@ -37,6 +54,7 @@ function full(P, id) {
       shot: P.written ? P.place || SAMPLE.place : P.shot || P.place || P.me || SAMPLE.shot,
       mix: P.written ? !!P.me : !P.shot && !!P.place && !!P.me,
       own: P, // what the creator really added, without the sample
+      sample: SAMPLE,
     };
   if (!own) {
     F.a = SAMPLE.a;
@@ -45,14 +63,9 @@ function full(P, id) {
     F.country = P.country || SAMPLE.country;
     F.title = P.title || SAMPLE.title;
   }
-  if (id === 'split') {
-    if (!P.place && !P.thing) {
-      F.place = 'lamps';
-      F.thing = 'ferry';
-    }
-  }
   if (needs.includes('number')) F.number = P.number || SAMPLE.number;
   if (needs.includes('country')) F.country = P.country || SAMPLE.country;
+  if (needs.includes('from')) F.from = P.from || (P.country === SAMPLE.from ? SAMPLE.country : SAMPLE.from);
   return F;
 }
 const cutMask = src => (src && pic(src)?.mask) || '';
@@ -190,21 +203,48 @@ function buildTemplate(id, P) {
     P.country &&
     FLAG_SVG[P.country] &&
     add(layer('flag', countryName(P.country), { code: P.country, x, y, w, h: w * 0.734, look: 'wave', shadow: 9, ...o }));
-  // An emoji at the free end of the small line, like a sticker added by hand. Without room there it sits on top of the last letters.
+  // An emoji at the free end of a line, like a sticker added by hand. It never covers the words or a face.
   const emojiBy = (t, k = 1) => {
     if (!t || !P.emoji) return null;
     const R = layText(t),
       z = scaleOf(t, R),
-      r = R.rows[0],
-      s = Math.max(Math.min(W, H) * 0.1, (r.bot - r.top) * z * 1.02) * k * 1.12,
-      l = t.x - t.w / 2 + r.x * z,
-      e = l + r.w * z,
-      top = t.y - t.h / 2 + r.top * z,
-      x = R.dir === 'rtl' ? l - s * 0.62 : e + s * 0.62,
-      free = clamp(x, s * 0.5, W - s * 0.5) === x;
-    return free
-      ? emoji(x, clamp(top + ((r.bot - r.top) / 2) * z - H * 0.005, s * 0.55, H), s)
-      : emoji(clamp(x, s * 0.6, W - s * 0.6), Math.max(top - s * 0.52, s * 0.55), s);
+      rows = R.rows.map(r => ({ x: t.x - t.w / 2 + r.x * z, y: t.y - t.h / 2 + r.top * z, w: r.w * z, h: (r.bot - r.top) * z })),
+      end = R.dir === 'rtl' ? -1 : 1,
+      s0 = clamp(rows[0].h * 1.14, Math.min(W, H) * 0.112, Math.min(W, H) * 0.17) * k,
+      faces = doc.layers.flatMap(l => faceRects(l)).filter(f => f.h > H * 0.05),
+      people = doc.layers.filter(l => l.kind === 'image' && l.mask),
+      last = rows.at(-1),
+      tip = r => (end > 0 ? r.x + r.w : r.x);
+    let best = 1e9,
+      out = null;
+    for (const s of [s0, s0 * 0.85, s0 * 0.7]) {
+      const places = [
+        ...rows.map(r => [tip(r) + end * s * 0.62, r.y + r.h / 2 - H * 0.005]),
+        // beside a short first line, just above the longer one under it
+        [tip(rows[0]) + end * s * 0.62, Math.min(rows[0].y + rows[0].h / 2, (rows[1]?.y ?? H) - s * 0.47)],
+        [tip(rows[0]) - end * s * 0.45, rows[0].y - s * 0.56],
+        [tip(last) - end * s * 0.45, last.y + last.h + s * 0.62],
+        [t.x, rows[0].y - s * 0.6],
+      ];
+      places.forEach(([x, y], i) => {
+        const box = { x: x - s / 2, y: y - s / 2, w: s, h: s },
+          outside = overlap(box, { x: W * 0.012, y: H * 0.012, w: W * 0.976, h: H * 0.976 }) < s * s * 0.999 ? 9 : 0,
+          hit = q => overlap(box, q) / (s * s),
+          v =
+            outside +
+            rows.reduce((n, r) => n + hit(r) * 6, 0) +
+            faces.reduce((n, f) => n + hit(f) * 12, 0) +
+            people.reduce((n, l) => n + bodyIn(l, box) * 2.5, 0) +
+            (tall ? 0 : hit(STAMP) * 4) +
+            (1 - s / s0) * 1.2 +
+            i * 0.06;
+        if (v < best) {
+          best = v;
+          out = [x, y, s];
+        }
+      });
+    }
+    return best < 3 ? emoji(...out) : null;
   };
   // The calmest free area for a title: away from faces, away from busy detail
   const spot = (src, areas) => {
@@ -278,6 +318,7 @@ const TEMPLATES = [
   {
     id: 'vlog',
     name: 'Vlog title',
+    group: 'vlog',
     needs: ['shot'],
     why: 'Your whole photo, a small white line and one big yellow word. The classic travel vlog look.',
     build: k => {
@@ -327,6 +368,7 @@ const TEMPLATES = [
   {
     id: 'arrive',
     name: 'You in front',
+    group: 'vlog',
     needs: ['me', 'cut', 'place'],
     why: 'You on one side, the place behind you, the flag for the country and the title at the bottom.',
     build: k => {
@@ -348,6 +390,7 @@ const TEMPLATES = [
   {
     id: 'line',
     name: 'One line',
+    group: 'vlog',
     needs: ['me', 'cut', 'place'],
     why: 'The outlined title across the bottom, on one line, with the emoji beside it.',
     build: k => {
@@ -374,6 +417,7 @@ const TEMPLATES = [
   {
     id: 'quiet',
     name: 'No words',
+    group: 'vlog',
     needs: ['me', 'cut', 'place'],
     why: 'You, the place and the flag. The video title does the talking, as most big travel channels do.',
     build: k => {
@@ -391,6 +435,7 @@ const TEMPLATES = [
   {
     id: 'behind',
     name: 'Word behind you',
+    group: 'vlog',
     needs: ['me', 'cut', 'place', 'word'],
     why: 'One huge word between you and the scene. The overlap gives real depth.',
     build: k => {
@@ -414,6 +459,7 @@ const TEMPLATES = [
   {
     id: 'point',
     name: 'Point at it',
+    group: 'story',
     needs: ['me', 'cut', 'place'],
     why: 'Circle the odd detail and point at it. Drag the circle and the arrow onto the thing people should notice.',
     build: k => {
@@ -469,7 +515,7 @@ const TEMPLATES = [
         }),
       );
       const x0 = tall ? Math.min(W * 0.9, rx + 290) : px(0.53) * W,
-        y0 = tall ? ry + 215 : 0.68 * H,
+        y0 = tall ? ry + 215 : t && overlap(rectOf(t), { x: x0 - 40, y: 0, w: 80, h: 0.68 * H }) ? rectOf(t).y - 12 : 0.68 * H,
         n = Math.hypot(x0 - rx, y0 - ry);
       k.add(
         fitArrow(
@@ -492,7 +538,9 @@ const TEMPLATES = [
   {
     id: 'split',
     name: 'This or that',
+    group: 'challenge',
     needs: ['place', 'thing', 'number'],
+    sample: { place: 'lamps', thing: 'ferry' },
     why: 'Two places or two prices side by side. Viewers want to know which one wins.',
     build: k => {
       const { tall, W, H, P } = k,
@@ -557,6 +605,7 @@ const TEMPLATES = [
   {
     id: 'number',
     name: 'The number',
+    group: 'challenge',
     needs: ['number'],
     why: 'A price, a day count or a time limit, bigger than everything else.',
     build: k => {
@@ -613,6 +662,7 @@ const TEMPLATES = [
   {
     id: 'huge',
     name: 'Tiny you, huge place',
+    group: 'vlog',
     needs: ['me', 'cut', 'place'],
     why: 'A small person makes the place feel enormous. Best with a photo of your whole body.',
     build: k => {
@@ -635,6 +685,7 @@ const TEMPLATES = [
   {
     id: 'hidden',
     name: 'The hidden thing',
+    group: 'story',
     needs: ['me', 'cut', 'place'],
     why: 'Something is covered and you are pointing at it. The video is the only way to see it.',
     build: k => {
@@ -690,6 +741,7 @@ const TEMPLATES = [
   {
     id: 'map',
     name: 'On the map',
+    group: 'vlog',
     needs: ['country'],
     why: 'Shows where the story happens at a glance. Drag the map, pull a corner to zoom, click it to change the country.',
     build: k => {
@@ -741,6 +793,7 @@ const TEMPLATES = [
   {
     id: 'object',
     name: 'The thing',
+    group: 'story',
     needs: ['me', 'cut', 'thing'],
     why: 'One picture with a story next to your reaction. Strong when the object is strange enough.',
     build: k => {
@@ -788,10 +841,7 @@ const TEMPLATES = [
         );
       }
       const sh = tall && k.shade('bottom', 0.5, { power: 92 }),
-        u = k.title(
-          tall ? [0.06, 0.76, 0.94, 0.93] : k.S > 0 ? [0.04, 0.63, 0.56, 0.965] : [0.45, 0.545, 0.97, 0.79],
-          S > 0 || tall ? {} : { arr: 'beside', hs: 1.25 },
-        );
+        u = k.title(tall ? [0.06, 0.76, 0.94, 0.93] : k.S > 0 ? [0.04, 0.63, 0.56, 0.965] : [0.47, 0.535, 0.97, 0.795]);
       k.under(
         k.person(tall ? { faceH: 0.24, cx: 0.5, cy: 0.6 } : { faceH: 0.48, cx: px(0.79), cy: 0.45 }, {
           on: P.place,
@@ -804,6 +854,7 @@ const TEMPLATES = [
   {
     id: 'message',
     name: 'The message',
+    group: 'talk',
     needs: ['me', 'cut'],
     why: 'Your words in a chat bubble. Good for a surprise, a bill or a bad review.',
     build: k => {
@@ -869,6 +920,7 @@ const TEMPLATES = [
   {
     id: 'studio',
     name: 'Bright colour',
+    group: 'talk',
     needs: ['me', 'cut'],
     why: 'Plain colour, you with a white line around you, and the title. Reads at any size and works for any subject.',
     build: k => {
@@ -898,6 +950,7 @@ const TEMPLATES = [
   {
     id: 'versus',
     name: 'You against it',
+    group: 'challenge',
     needs: ['me', 'cut', 'thing'],
     why: 'A side each and a line between them. Works for challenges, reviews and debates.',
     build: k => {

@@ -43,7 +43,7 @@ function runChecks(d, P) {
     return out;
   }
   if (vis.some(l => l.kind === 'image' && SAMPLE_PIC(l.src)))
-    push('warn', 'The person is a sample', 'This vlogger does not exist. Put your own photo in before you publish.', {
+    push('warn', 'The person is a sample', 'This person does not exist. Put your own photo in before you publish.', {
       label: 'Replace the photo',
       run: null,
       act: async () => {
@@ -55,11 +55,22 @@ function runChecks(d, P) {
       },
     });
 
+  // Paper, bars and pictures carry other things. An empty corner of them may sit under the time, and what lies on them is one thing.
+  const area = r => r.w * r.h,
+    isPanel = l => (l.kind === 'shape' && ['rect', 'receipt', 'bubble'].includes(l.shape)) || (l.kind === 'image' && !l.mask),
+    panels = focal.filter(isPanel).map(l => ({ l, r: rectOf(l) })),
+    // the height of every line in the smallest place on YouTube, the list beside a video
+    lines = new Map(texts.map(t => [t, layText(t).rows.map(r => (r.asc * scaleOf(t) * (tall ? 110 : 168)) / W)])),
+    biggest = Math.max(0, ...texts.filter(t => t.role !== 'ep').flatMap(t => lines.get(t))),
+    isLabel = t => t.role === 'ep' || (t.role !== 'title' && biggest >= 7 && Math.max(...lines.get(t)) < 7);
+
   if (!tall) {
     const hit_ = focal
       .filter(l => l.kind !== 'image' && l.kind !== 'patch')
       .map(l => ({ l, a: overlap(rectOf(l), STAMP) }))
-      .filter(x => x.a > STAMP.w * STAMP.h * 0.06);
+      .filter(
+        x => x.a > area(STAMP) * 0.06 && !(isPanel(x.l) && x.a < area(rectOf(x.l)) * 0.2) && area(rectOf(x.l)) < W * H * 0.4,
+      );
     hit_.length
       ? push(
           'bad',
@@ -114,7 +125,7 @@ function runChecks(d, P) {
       },
     });
 
-  const n = texts.filter(t => t.role !== 'ep').reduce((s, t) => s + splitWords(t.a + ' ' + t.b).length, 0);
+  const n = texts.filter(t => !isLabel(t)).reduce((s, t) => s + splitWords(t.a + ' ' + t.b).length, 0);
   if (n > 6)
     push(
       'warn',
@@ -131,15 +142,11 @@ function runChecks(d, P) {
     );
 
   const tiny = texts
-    .map(t => {
-      const R = layText(t),
-        k = scaleOf(t, R);
-      return { t, px: (Math.min(...R.rows.map(r => r.asc)) * k * (tall ? 110 : 168)) / W };
-    })
-    .sort((a, b) => a.px - b.px)
-    .find(x => x.t.role !== 'ep');
+    .filter(t => t.role !== 'ep')
+    .map(t => ({ t, px: Math.min(...lines.get(t)) }))
+    .sort((a, b) => a.px - b.px)[0];
   if (tiny)
-    tiny.px < 7
+    tiny.px < 4 || (tiny.px < 7 && biggest < 7)
       ? push(
           'bad',
           `“${nameOf(tiny.t)}” is too small`,
@@ -147,7 +154,10 @@ function runChecks(d, P) {
           {
             label: 'Make it bigger',
             run: () => {
-              scaleText(tiny.t, 9 / tiny.px);
+              const was = scaleOf(tiny.t);
+              bigLines(tiny.t, d);
+              const px = (tiny.px * scaleOf(tiny.t)) / was;
+              if (px < 9) scaleText(tiny.t, 9 / px);
               keepInside(tiny.t, d);
               if (!tall) clearStamp(tiny.t, d);
             },
@@ -155,8 +165,8 @@ function runChecks(d, P) {
         )
       : push(
           'ok',
-          'Words readable at the smallest size',
-          `The smallest line is ${tiny.px.toFixed(0)} px tall in the suggested list.`,
+          tiny.px < 7 ? 'The big words are readable at the smallest size' : 'Words readable at the smallest size',
+          `The smallest line is ${tiny.px.toFixed(0)} px tall in the suggested list${tiny.px < 7 ? ', so keep the message in the big words' : ''}.`,
         );
 
   for (const t of texts) {
@@ -281,7 +291,10 @@ function runChecks(d, P) {
       `“${nameOf(soft.l)}” is a small photo`,
       `It is ${pic(soft.l.src).w} px wide and stretched ${soft.k.toFixed(1)} times, so it will look soft on a TV. Use the original file from your camera or phone.`,
     );
-  const things = focal.length;
+  const things = focal.filter(l => {
+    const r = rectOf(l);
+    return l.shape !== 'line' && !panels.some(p => p.l !== l && area(p.r) > area(r) && overlap(p.r, r) > area(r) * 0.7);
+  }).length;
   if (things > 6)
     push(
       'warn',
@@ -302,6 +315,12 @@ function runChecks(d, P) {
     );
   const rank = { bad: 0, warn: 1, ok: 2 };
   return out.sort((a, b) => rank[a.level] - rank[b.level]);
+}
+// Breaks one long line into big ones and keeps the block where it was
+function bigLines(l, d) {
+  retext(l, () => breakLines(l, Math.min(d.w, d.h) * 0.1));
+  keepInside(l, d);
+  if (d.w > d.h) clearStamp(l, d);
 }
 function keepInside(l, d) {
   let r = rectOf(l);

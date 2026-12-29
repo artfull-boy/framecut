@@ -35,13 +35,13 @@ const en = {
   about: 'Framecut is a free online thumbnail maker for people who film themselves. It is not connected to YouTube or Google.',
   credits: 'Photos: ',
   credits_more: 'and all others',
-  credits_end: ', CC BY 2.0, with titles and cutouts added. The man with the straw hat was made with AI.',
+  credits_end: ', CC BY 2.0, with titles and cutouts added. The people and many of the places were made with AI.',
   checked: 'Checked in December 2026',
   home: {
     title: 'Free YouTube Thumbnail Maker and Generator Online | Framecut',
-    desc: 'Free thumbnail maker for YouTube. Add your photo, write two lines and get fifteen thumbnails you can edit. No sign up, no watermark, nothing is uploaded.',
+    desc: 'Free thumbnail maker for YouTube. Add your photo, write two lines and get 32 thumbnails you can edit. No sign up, no watermark, nothing is uploaded.',
     h1: 'Free YouTube thumbnail maker that keeps your real face',
-    lead: 'Add one photo of you and write two short lines. This online thumbnail generator fills fifteen designs with them. Pick one and change whatever you want. No sign up, no watermark.',
+    lead: 'Add one photo of you and write two short lines. This online thumbnail generator fills 32 designs with them. Pick one and change whatever you want. No sign up, no watermark.',
     demo: 'Try your title',
     small: 'Small line',
     big: 'Big word',
@@ -69,7 +69,27 @@ const en = {
       huge: ['Tiny you, huge place', 'A small person makes the place feel enormous.'],
       studio: ['Bright colour', 'Plain colour, a white line around you, and the title. Reads at any size.'],
       versus: ['You against it', 'A side each and a line between them, for challenges and reviews.'],
+      day: ['Day counter', 'The day in the corner and you in the middle of it. Only the number changes in the next episode.'],
+      change: ['Before and after', 'You at the start and you at the end, with an arrow between them.'],
+      note: ['Little note', 'A normal photo with one strange detail, one handwritten word and an arrow.'],
+      quote: ['The interview', 'A dark studio, a face and one sentence with the key words marked.'],
+      idea: ['One calm thought', 'One object in the dark and a quiet line of text with a red stroke.'],
+      review: ['Star rating', 'One star out of five and your face. For hotels, food and places.'],
+      alert: ['Phone message', 'A message lands on the screen and your face reacts.'],
+      search: ['The question', 'The question your viewers type themselves, in a search bar over your head.'],
+      news: ['Breaking news', 'Your photo as a live report, with a red tag and a headline.'],
+      poster: ['Wanted', 'You on an old poster with a price on your head.'],
+      levels: ['Three levels', 'Cheap, normal, crazy: three photos and three prices.'],
+      photos: ['Photo album', 'Three photos on the table and a title by hand.'],
+      dark: ['The documentary', 'The place in one dark color and you in front of it, as you are.'],
+      flags: ['Two countries', 'Two flags and you between them.'],
+      route: ['The journey', 'Where you started, where you are going, and the line between them.'],
+      bill: ['The bill', 'The receipt with the total, and your face when you saw it.'],
+      ban: ['Without it', 'The thing you gave up, crossed out.'],
     },
+    stories: 'And seventeen that tell another story',
+    stories_text:
+      'A day counter, a journey on the map, a receipt, breaking news. Each one shows a sample until you add your own photo and words.',
     all: 'See all YouTube thumbnail templates',
     shorts: 'And as covers for Shorts',
     shorts_text: 'The same photo and words in 9:16, up to 2160 × 3840 pixels.',
@@ -77,13 +97,22 @@ const en = {
     real: 'A thumbnail generator that does not invent your face',
     real_text: [
       'Most AI thumbnail generators draw a new picture from a sentence. That is fast, but the person on it only looks a bit like you, and the letters often come out wrong.',
-      'Framecut works the other way around. It takes your real photo and cuts you out. Then it builds everything around you: the title, the place, the flag, the map and the emoji. You get fifteen thumbnails at once, and all of them are made of parts you can move and change.',
+      'Framecut works the other way around. It takes your real photo and cuts you out. Then it builds everything around you: the title, the place, the flag, the map and the emoji. You get 32 thumbnails at once, and all of them are made of parts you can move and change.',
     ],
+    copy: 'Saw a thumbnail you like? Copy its layout',
+    copy_text:
+      'Drop a screenshot of it into Framecut. It reads where the face and the words are, how big they are and which colors they have. Then it builds the same arrangement with your own photo and your own words. Nothing of the other picture ends up in yours.',
+    copy_alt:
+      'Copy a layout in Framecut: the found face and title in a thumbnail, and the same arrangement with another person and other words',
+    moods: 'One click, another mood',
+    moods_text:
+      'Golden hour, cinema, night, neon, or everything gray except you. Eleven moods change the light and the color of the place, while your skin stays natural. You see all of them on your own thumbnail before you choose.',
+    moods_alt: 'The same YouTube thumbnail in four moods: golden hour, only the person in color, night and red',
     arabic: 'Arabic titles that look drawn',
     arabic_text:
-      'Most editors break Arabic: letters come apart, the line runs the wrong way, or a long word is squeezed. Framecut has eleven Arabic fonts, writes from right to left, and stretches the joining stroke the way a calligrapher would.',
+      'Most editors break Arabic: letters come apart, the line runs the wrong way, or a long word is squeezed. Framecut has thirteen Arabic fonts, writes from right to left, and stretches the joining stroke the way a calligrapher would.',
     stretch: 'Stretch the word',
-    arabic_link: 'Try your title in all eleven fonts',
+    arabic_link: 'Try your title in all thirteen fonts',
     check: 'See it before YouTube does',
     check_text:
       'Your thumbnail appears between other videos on a phone, a computer and a TV. Framecut measures what can be measured: the size of the words, the contrast, your face, and the corner where YouTube prints the video length. It does not invent a click score.',
@@ -137,20 +166,20 @@ const en = {
     ],
     more: 'More free thumbnail tools and guides',
     more_text: {
-      templates: 'Fifteen templates, sorted by the kind of video they fit. One click opens them in the editor.',
+      templates: '32 templates, sorted by the kind of video they fit. One click opens them in the editor.',
       shorts: 'Covers in 9:16 for YouTube Shorts, and how to put them on your Short.',
       preview: 'Look at any thumbnail on a phone, a computer and a TV before you publish it.',
       size: 'Pixels, megabytes and shapes for videos, Shorts and podcasts.',
       travel: 'Eight ideas, and what 252 thumbnails of big channels have in common.',
-      fonts: 'Type your title and compare eleven free Arabic fonts.',
+      fonts: 'Type your title and compare thirteen free Arabic fonts.',
     },
     last: 'Your next video needs a thumbnail',
   },
   templates: {
-    title: 'YouTube Thumbnail Templates: 15 Free and Editable | Framecut',
-    desc: 'Fifteen free YouTube thumbnail templates for vlogs, travel, food, challenges and reviews. Click one, add your photo and words, and export. No sign up.',
+    title: 'YouTube Thumbnail Templates: 32 Free and Editable | Framecut',
+    desc: '32 free YouTube thumbnail templates for vlogs, travel, food, challenges and reviews. Click one, add your photo and words, and export. No sign up.',
     h1: 'YouTube thumbnail templates, free and fully editable',
-    lead: 'Fifteen templates for vlogs, travel, food, challenges and reviews. Click one and it opens in the editor. It is made of normal layers, so you can move, change or delete every part. No sign up and no watermark.',
+    lead: '32 templates for vlogs, travel, food, challenges and reviews. Click one and it opens in the editor. It is made of normal layers, so you can move, change or delete every part. No sign up and no watermark.',
     use: 'Use this template',
     groups: [
       [
@@ -162,6 +191,8 @@ const en = {
           behind:
             'One short word such as a city or a feeling. Your head covers a bit of it, and that makes the picture look deep.',
           studio: 'Talks, lists and lessons, when there is no place to show. The plain colour stands out between busy photos.',
+          quote: 'Podcasts, interviews and honest talks. The marked words are the ones people remember.',
+          idea: 'Essays and explainers. One object and few words look calm between loud pictures, and that is why it gets seen.',
         },
       ],
       [
@@ -172,6 +203,8 @@ const en = {
           map: 'Road trips, borders and countries people cannot find. The map is real, and you choose the country.',
           quiet: 'A photo that is strong enough alone. Most travel channels we counted do it this way, without any words.',
           huge: 'Mountains, deserts, towers. You are small, so the place looks enormous.',
+          route: 'Road trips, trains and long walks. Choose where you started and where you end, and the line is drawn for you.',
+          photos: 'Weekly vlogs and trips with many places, when one photo is not enough.',
         },
       ],
       [
@@ -182,6 +215,20 @@ const en = {
           hidden: 'A price, a face or a dish that you do not want to give away yet.',
           object: 'Food, a ticket, a strange thing from a market. The object gets its own picture next to your face.',
           message: 'A quote, a warning or a message you got. The words stand in a chat bubble.',
+          note: 'A photo with one thing that does not fit. The word raises the question, the video answers it.',
+          search: 'Videos that answer one question. Write it the way people type it.',
+        },
+      ],
+      [
+        'Templates that tell a story',
+        'The picture looks like something people already know: a report, a receipt, a poster. So they get it at once.',
+        {
+          news: 'A storm, a strike, a big day in your street. Your photo becomes the live picture.',
+          dark: 'Documentaries and serious topics. The red place behind you says that this is not a holiday video.',
+          alert: 'Bank balances, bad news, a job offer. Write what the message says and choose the emoji.',
+          bill: 'Expensive dinners, repairs, taxis. The total is the biggest thing on the receipt.',
+          review: 'The worst hotel, the best street food. Set how many stars are filled.',
+          poster: 'Pranks, hide and seek, stories about a friend. Your photo turns brown like on old paper.',
         },
       ],
       [
@@ -191,6 +238,11 @@ const en = {
           split: 'Cheap against expensive, old against new, one city against another. Each side has its own photo.',
           versus: 'Challenges and reviews. You are on one side, the opponent is on the other.',
           number: 'Budgets, days and limits. The number is the biggest thing on the picture.',
+          levels: 'The same thing for three prices: hotels, burgers, flights. Each price has its own photo.',
+          change: 'Training, learning a language, renovating a room. Add a photo from the first day and one from the last.',
+          day: 'Series that run for days. People see at once how far you are.',
+          flags: 'Prices, food and habits in two countries. Choose both flags from a list.',
+          ban: 'Thirty days without a phone, sugar or a car. Add a photo of the thing and it is crossed out for you.',
         },
       ],
     ],
@@ -205,7 +257,7 @@ const en = {
 <h2>Make your own template</h2>
 <p>Changed a design until it looks like your channel? Press "Save as my template" in the editor. Your next video starts from it, with the same fonts, colors and positions. That is how a channel gets a look that people know.</p>
 <h2>Do the templates also work for Shorts?</h2>
-<p>Yes. All fifteen also exist in the tall 9:16 format. See the <a href="{shorts}">Shorts thumbnail maker</a>. And before you upload, look at your thumbnail in the <a href="{preview}">YouTube thumbnail preview</a>.</p>`,
+<p>Yes. All of them also exist in the tall 9:16 format. See the <a href="{shorts}">Shorts thumbnail maker</a>. And before you upload, look at your thumbnail in the <a href="{preview}">YouTube thumbnail preview</a>.</p>`,
   },
   shorts: {
     title: 'YouTube Shorts Thumbnail Maker: Free 9:16 Covers | Framecut',
@@ -389,10 +441,10 @@ const en = {
     ],
   },
   fonts: {
-    title: 'Arabic Fonts for YouTube Thumbnails: Try 11 Free | Framecut',
-    desc: 'Write your title once and see it in eleven free Arabic fonts, on a real thumbnail. With advice on dots, stretching letters and what stays readable on a phone.',
-    h1: 'Arabic fonts for YouTube thumbnails: try your title in eleven of them',
-    lead: 'Write your own words below. Every picture changes while you type. All eleven fonts are free, also for videos you earn money with.',
+    title: 'Arabic Fonts for YouTube Thumbnails: Try 13 Free | Framecut',
+    desc: 'Write your title once and see it in thirteen free Arabic fonts, on a real thumbnail. With advice on dots, stretching letters and what stays readable on a phone.',
+    h1: 'Arabic fonts for YouTube thumbnails: try your title in thirteen of them',
+    lead: 'Write your own words below. Every picture changes while you type. All thirteen fonts are free, also for videos you earn money with.',
     word: 'إيطاليا',
     line: 'أول نهار ف',
     use: 'Use these words in the editor',
@@ -408,6 +460,8 @@ const en = {
       Marhey: ['Marhey', 'Playful, close to handwriting.'],
       Kufi: ['Noto Kufi Arabic', 'Geometric, in the tradition of Kufic script. Strong for history and architecture.'],
       Almarai: ['Almarai', 'Clean and simple, for a quiet look.'],
+      Naskh: ['Noto Naskh Arabic', 'The letters of books. Serious and calm, for essays and documentaries.'],
+      Playpen: ['Playpen Sans Arabic', 'Real handwriting. For a note on a photo or a title that feels personal.'],
     },
     body: `
 <h2>What makes an Arabic title readable</h2>
@@ -421,7 +475,7 @@ const en = {
 <h2>Stretching a word</h2>
 <p>Arabic has its own way to fill a line: the stroke between two joined letters gets longer. It is called kashida or tatweel. In Framecut, "Stretch the letters" does it for you and never pulls apart pairs like لا that have to stay together.</p>
 <h2>Are these fonts really free?</h2>
-<p>Yes. All eleven are published under the SIL Open Font License, which allows commercial use. You find them on <a href="https://fonts.google.com/?subset=arabic">Google Fonts</a>, and they are already inside the editor. You can also add a font file of your own.</p>
+<p>Yes. All thirteen are published under the SIL Open Font License, which allows commercial use. You find them on <a href="https://fonts.google.com/?subset=arabic">Google Fonts</a>, and they are already inside the editor. You can also add a font file of your own.</p>
 <p>Next: <a href="/youtube-thumbnail-size/">the right size for a thumbnail</a>, or <a href="/travel-vlog-thumbnails/">eight ideas for travel vlogs</a>.</p>`,
   },
 };
@@ -450,13 +504,13 @@ const ar = {
   about: 'Framecut صانع صور مصغرة مجاني على الإنترنت لمن يصوّرون أنفسهم. لا علاقة له بشركة YouTube أو Google.',
   credits: 'الصور: ',
   credits_more: 'وكل الصور الأخرى',
-  credits_end: '، برخصة CC BY 2.0 مع إضافة العناوين والقص. الرجل صاحب قبعة القش صُنع بالذكاء الاصطناعي.',
+  credits_end: '، برخصة CC BY 2.0 مع إضافة العناوين والقص. الأشخاص وكثير من الأماكن مصنوعة بالذكاء الاصطناعي.',
   checked: 'تمت المراجعة في ديسمبر 2026',
   home: {
     title: 'صانع صور مصغرة يوتيوب مجاني اون لاين بدون علامة مائية | Framecut',
-    desc: 'تصميم صورة مصغرة لليوتيوب مجانًا: أضف صورتك واكتب سطرين واحصل على خمسة عشر تصميمًا قابلًا للتعديل بخطوط عربية واضحة. بدون تسجيل وبدون رفع صورك.',
+    desc: 'تصميم صورة مصغرة لليوتيوب مجانًا: أضف صورتك واكتب سطرين واحصل على 32 تصميمًا قابلًا للتعديل بخطوط عربية واضحة. بدون تسجيل وبدون رفع صورك.',
     h1: 'صانع صور مصغرة ليوتيوب مجاني بوجهك الحقيقي',
-    lead: 'أضف صورة واحدة لك واكتب سطرين قصيرين، فتمتلئ بهما خمسة عشر تصميمًا. اختر واحدًا وغيّر فيه ما تريد. يعمل اون لاين، بدون تسجيل وبدون علامة مائية.',
+    lead: 'أضف صورة واحدة لك واكتب سطرين قصيرين، فيمتلئ بهما 32 تصميمًا. اختر واحدًا وغيّر فيه ما تريد. يعمل اون لاين، بدون تسجيل وبدون علامة مائية.',
     demo: 'جرّب عنوانك',
     small: 'السطر الصغير',
     big: 'الكلمة الكبيرة',
@@ -484,7 +538,26 @@ const ar = {
       huge: ['أنت صغير والمكان ضخم', 'الشخص الصغير يجعل المكان يبدو هائلًا.'],
       studio: ['لون قوي', 'لون واحد، وخط أبيض حولك، والعنوان. واضح في كل المقاسات.'],
       versus: ['أنت ضده', 'جهة لكل واحد وخط بينهما، للتحديات والمراجعات.'],
+      day: ['عدّاد الأيام', 'رقم اليوم في الزاوية وأنت في قلب التحدي. في الحلقة القادمة يتغير الرقم فقط.'],
+      change: ['قبل وبعد', 'أنت في البداية وأنت في النهاية، وبينكما سهم.'],
+      note: ['ملاحظة صغيرة', 'صورة عادية فيها تفصيل غريب، وكلمة واحدة بخط اليد، وسهم.'],
+      quote: ['المقابلة', 'استوديو داكن ووجه وجملة واحدة، والكلمات المهمة عليها لون.'],
+      idea: ['فكرة هادئة', 'شيء واحد في الظلام وسطر هادئ تحته خط أحمر.'],
+      review: ['التقييم بالنجوم', 'نجمة واحدة من خمس ووجهك بجانبها. للفنادق والطعام والأماكن.'],
+      alert: ['رسالة الهاتف', 'رسالة تظهر على الشاشة ووجهك يتفاعل معها.'],
+      search: ['السؤال', 'السؤال الذي يكتبه مشاهدوك بأنفسهم، في خانة بحث فوق رأسك.'],
+      news: ['خبر عاجل', 'صورتك كأنها تقرير مباشر، مع شريط أحمر وعنوان.'],
+      poster: ['مطلوب', 'أنت على ملصق قديم وفوق رأسك مكافأة.'],
+      levels: ['ثلاثة مستويات', 'رخيص وعادي ومجنون: ثلاث صور وثلاثة أسعار.'],
+      photos: ['ألبوم الصور', 'ثلاث صور على الطاولة وعنوان بخط اليد.'],
+      dark: ['الوثائقي', 'المكان بلون داكن واحد وأنت أمامه كما أنت.'],
+      flags: ['بلدان', 'علمان وأنت بينهما.'],
+      route: ['الرحلة', 'من أين بدأت وإلى أين تذهب، والخط بينهما.'],
+      bill: ['الفاتورة', 'الوصل وفيه المجموع، ووجهك عندما رأيته.'],
+      ban: ['بدونه', 'الشيء الذي تركته وعليه علامة المنع.'],
     },
+    stories: 'وسبعة عشر تصميمًا لقصص أخرى',
+    stories_text: 'عدّاد أيام، ورحلة على الخريطة، وفاتورة، وخبر عاجل. كل تصميم فيه مثال جاهز إلى أن تضيف صورتك وكلامك.',
     all: 'شاهد كل قوالب الصور المصغرة ليوتيوب',
     shorts: 'وأيضًا كأغلفة لفيديوهات Shorts',
     shorts_text: 'الصورة نفسها والكلام نفسه بمقاس 9:16، حتى 2160 × 3840 بكسل.',
@@ -492,13 +565,21 @@ const ar = {
     real: 'أداة صور مصغرة لا تخترع لك وجهًا',
     real_text: [
       'معظم أدوات الذكاء الاصطناعي ترسم صورة جديدة من جملة تكتبها. هذا سريع، لكن الشخص في الصورة يشبهك قليلًا فقط، والحروف العربية تخرج غالبًا مكسورة.',
-      'Framecut يعمل بالعكس. يأخذ صورتك الحقيقية ويقصك من الخلفية، ثم يبني كل شيء حولك: العنوان والمكان والعلم والخريطة والإيموجي. تحصل على خمس عشرة صورة مصغرة دفعة واحدة، وكلها من أجزاء يمكنك تحريكها وتغييرها.',
+      'Framecut يعمل بالعكس. يأخذ صورتك الحقيقية ويقصك من الخلفية، ثم يبني كل شيء حولك: العنوان والمكان والعلم والخريطة والإيموجي. تحصل على 32 صورة مصغرة دفعة واحدة، وكلها من أجزاء يمكنك تحريكها وتغييرها.',
     ],
+    copy: 'أعجبتك صورة مصغرة؟ انسخ ترتيبها',
+    copy_text:
+      'ضع لقطة شاشة منها في Framecut. يقرأ أين الوجه وأين الكلام، وما حجمهما وما ألوانهما، ثم يبني الترتيب نفسه بصورتك وكلامك. ولا ينتقل أي جزء من تلك الصورة إلى صورتك.',
+    copy_alt: 'نسخ الترتيب في Framecut: الوجه والعنوان اللذان وُجدا في صورة مصغرة، والترتيب نفسه بشخص آخر وكلام آخر',
+    moods: 'نقرة واحدة وأجواء أخرى',
+    moods_text:
+      'ساعة الغروب أو السينما أو الليل أو النيون، أو كل شيء رمادي إلا أنت. أحد عشر جوًا تغيّر ضوء المكان ولونه وتبقى بشرتك طبيعية. وتراها كلها على صورتك قبل أن تختار.',
+    moods_alt: 'الصورة المصغرة نفسها بأربعة أجواء: الغروب والشخص وحده بالألوان والليل والأحمر',
     arabic: 'عناوين عربية كأنها مرسومة باليد',
     arabic_text:
-      'كثير من برامج التصميم تفسد الكتابة العربية: حروف مقطعة، أو سطر يبدأ من الجهة الخطأ، أو كلمة طويلة مضغوطة. في Framecut أحد عشر خطًا عربيًا، وكتابة من اليمين إلى اليسار، وتطويل للحروف كما يفعل الخطاط.',
+      'كثير من برامج التصميم تفسد الكتابة العربية: حروف مقطعة، أو سطر يبدأ من الجهة الخطأ، أو كلمة طويلة مضغوطة. في Framecut ثلاثة عشر خطًا عربيًا، وكتابة من اليمين إلى اليسار، وتطويل للحروف كما يفعل الخطاط.',
     stretch: 'طوّل الكلمة',
-    arabic_link: 'جرّب عنوانك بالخطوط الأحد عشر',
+    arabic_link: 'جرّب عنوانك بالخطوط الثلاثة عشر',
     check: 'شاهدها قبل أن يراها يوتيوب',
     check_text:
       'تظهر صورتك المصغرة بين فيديوهات أخرى على الهاتف والكمبيوتر والتلفاز. ويقيس Framecut ما يمكن قياسه: حجم الكلام، والتباين، ووجهك، والزاوية التي يكتب فيها يوتيوب مدة الفيديو. ولا يخترع نسبة نقر.',
@@ -547,20 +628,20 @@ const ar = {
     ],
     more: 'أدوات وأدلة مجانية أخرى',
     more_text: {
-      templates: 'خمسة عشر قالبًا مرتبة حسب نوع الفيديو. نقرة واحدة تفتحها في المحرر.',
+      templates: '32 قالبًا مرتبة حسب نوع الفيديو. نقرة واحدة تفتحها في المحرر.',
       shorts: 'أغلفة بمقاس 9:16 لفيديوهات YouTube Shorts، وكيف تضعها على الفيديو.',
       preview: 'شاهد أي صورة مصغرة على الهاتف والكمبيوتر والتلفاز قبل النشر.',
       size: 'البكسل والميغابايت والنسب للفيديوهات وShorts والبودكاست.',
       travel: 'ثماني أفكار، وما تشترك فيه 252 صورة مصغرة من قنوات كبيرة.',
-      fonts: 'اكتب عنوانك وقارن بين أحد عشر خطًا عربيًا مجانيًا.',
+      fonts: 'اكتب عنوانك وقارن بين ثلاثة عشر خطًا عربيًا مجانيًا.',
     },
     last: 'الفيديو القادم يحتاج صورة مصغرة',
   },
   templates: {
-    title: 'قوالب صور مصغرة يوتيوب: 15 قالبًا مجانيًا للتعديل | Framecut',
-    desc: 'خمسة عشر قالبًا مجانيًا لصور يوتيوب المصغرة: فلوقات وسفر وطعام وتحديات ومراجعات. اختر قالبًا وأضف صورتك وكلامك ثم صدّرها. بدون تسجيل.',
+    title: 'قوالب صور مصغرة يوتيوب: 32 قالبًا مجانيًا للتعديل | Framecut',
+    desc: '32 قالبًا مجانيًا لصور يوتيوب المصغرة: فلوقات وسفر وطعام وتحديات ومراجعات. اختر قالبًا وأضف صورتك وكلامك ثم صدّرها. بدون تسجيل.',
     h1: 'قوالب صور مصغرة ليوتيوب، مجانية وقابلة للتعديل بالكامل',
-    lead: 'خمسة عشر قالبًا للفلوقات والسفر والطعام والتحديات والمراجعات. انقر على أحدها فيُفتح في المحرر. القالب مكوّن من طبقات عادية، فتستطيع تحريك كل جزء أو تغييره أو حذفه. بدون تسجيل وبدون علامة مائية.',
+    lead: '32 قالبًا للفلوقات والسفر والطعام والتحديات والمراجعات. انقر على أحدها فيُفتح في المحرر. القالب مكوّن من طبقات عادية، فتستطيع تحريك كل جزء أو تغييره أو حذفه. بدون تسجيل وبدون علامة مائية.',
     use: 'استخدم هذا القالب',
     groups: [
       [
@@ -571,6 +652,8 @@ const ar = {
           line: 'السلاسل ذات الأجزاء الكثيرة. العنوان في الأسفل، فيبقى وجهك والمكان ظاهرين.',
           behind: 'كلمة واحدة قصيرة مثل مدينة أو إحساس. رأسك يغطي جزءًا منها فتبدو الصورة عميقة.',
           studio: 'الأحاديث والقوائم والدروس، عندما لا يوجد مكان تعرضه. اللون السادة يبرز بين الصور المزدحمة.',
+          quote: 'البودكاست والمقابلات والأحاديث الصريحة. الكلمات الملونة هي التي يتذكرها الناس.',
+          idea: 'الفيديوهات التي تشرح فكرة. شيء واحد وكلمات قليلة تبدو هادئة بين الصور الصاخبة، ولهذا يراها الناس.',
         },
       ],
       [
@@ -581,6 +664,8 @@ const ar = {
           map: 'رحلات الطريق والحدود والبلدان التي لا يعرف الناس مكانها. الخريطة حقيقية وأنت تختار البلد.',
           quiet: 'صورة قوية تكفي وحدها. معظم قنوات السفر التي راجعناها تفعل ذلك بدون أي كلام.',
           huge: 'الجبال والصحارى والأبراج. أنت صغير فيبدو المكان هائلًا.',
+          route: 'رحلات السيارة والقطار والمشي الطويل. اختر من أين بدأت وأين تصل، والخط يُرسم وحده.',
+          photos: 'فلوقات الأسبوع والرحلات ذات الأماكن الكثيرة، عندما لا تكفي صورة واحدة.',
         },
       ],
       [
@@ -591,6 +676,20 @@ const ar = {
           hidden: 'سعر أو وجه أو طبق لا تريد كشفه بعد.',
           object: 'طعام أو تذكرة أو شيء غريب من السوق. الشيء يأخذ صورته الخاصة بجانب وجهك.',
           message: 'اقتباس أو تحذير أو رسالة وصلتك. الكلام داخل فقاعة محادثة.',
+          note: 'صورة فيها شيء واحد لا يناسب المكان. الكلمة تطرح السؤال والفيديو يجيب.',
+          search: 'الفيديوهات التي تجيب عن سؤال واحد. اكتبه كما يكتبه الناس.',
+        },
+      ],
+      [
+        'قوالب تحكي قصة',
+        'الصورة تشبه شيئًا يعرفه الناس: تقرير أو فاتورة أو ملصق، فيفهمونها فورًا.',
+        {
+          news: 'عاصفة أو إضراب أو يوم كبير في حيّك. صورتك تصبح اللقطة المباشرة.',
+          dark: 'الوثائقيات والمواضيع الجدية. المكان الأحمر خلفك يقول إن هذا ليس فيديو عطلة.',
+          alert: 'رصيد البنك أو خبر سيئ أو عرض عمل. اكتب نص الرسالة واختر الإيموجي.',
+          bill: 'العشاء الغالي والتصليح والتاكسي. المجموع أكبر شيء على الوصل.',
+          review: 'أسوأ فندق أو أفضل أكل شارع. حدد كم نجمة تكون ملونة.',
+          poster: 'المقالب والغميضة وقصص الأصدقاء. صورتك تصبح بنية كأنها على ورق قديم.',
         },
       ],
       [
@@ -600,6 +699,11 @@ const ar = {
           split: 'الرخيص ضد الغالي، والقديم ضد الجديد، ومدينة ضد مدينة. لكل جهة صورتها.',
           versus: 'التحديات والمراجعات. أنت في جهة والخصم في الجهة الأخرى.',
           number: 'الميزانيات والأيام والحدود. الرقم أكبر شيء في الصورة.',
+          levels: 'الشيء نفسه بثلاثة أسعار: فنادق أو برغر أو طيران. لكل سعر صورته.',
+          change: 'الرياضة أو تعلم لغة أو تجديد غرفة. أضف صورة من أول يوم وصورة من آخر يوم.',
+          day: 'السلاسل التي تمتد أيامًا. يرى الناس فورًا إلى أين وصلت.',
+          flags: 'الأسعار والطعام والعادات في بلدين. اختر العلمين من القائمة.',
+          ban: 'ثلاثون يومًا بلا هاتف أو سكر أو سيارة. أضف صورة الشيء فتوضع عليه علامة المنع.',
         },
       ],
     ],
@@ -614,7 +718,7 @@ const ar = {
 <h2>اصنع قالبك الخاص</h2>
 <p>عدّلت تصميمًا حتى صار يشبه قناتك؟ اضغط "Save as my template" في المحرر. الفيديو القادم يبدأ منه، بالخطوط والألوان والأماكن نفسها. هكذا تحصل القناة على شكل يعرفه الناس.</p>
 <h2>هل تعمل القوالب مع Shorts أيضًا؟</h2>
-<p>نعم. كل القوالب الخمسة عشر موجودة أيضًا بالمقاس الطولي 9:16. شاهد صفحة <a href="{shorts}">الصور المصغرة لفيديوهات Shorts</a>. وقبل الرفع انظر إلى صورتك في <a href="{preview}">معاينة الصورة المصغرة</a>.</p>`,
+<p>نعم. كل القوالب موجودة أيضًا بالمقاس الطولي 9:16. شاهد صفحة <a href="{shorts}">الصور المصغرة لفيديوهات Shorts</a>. وقبل الرفع انظر إلى صورتك في <a href="{preview}">معاينة الصورة المصغرة</a>.</p>`,
   },
   shorts: {
     title: 'صورة مصغرة لفيديو شورتس: أغلفة 9:16 مجانًا | Framecut',
@@ -786,10 +890,10 @@ const ar = {
     ],
   },
   fonts: {
-    title: 'خطوط عربية للصور المصغرة في يوتيوب: جرّب 11 خطًا | Framecut',
-    desc: 'اكتب عنوانك مرة واحدة وشاهده بأحد عشر خطًا عربيًا مجانيًا على صورة مصغرة حقيقية. مع نصائح عن النقاط والتطويل وما يبقى مقروءًا على الهاتف.',
-    h1: 'خطوط عربية للصور المصغرة: جرّب عنوانك بأحد عشر خطًا',
-    lead: 'اكتب كلامك هنا، وستتغير كل الصور أثناء الكتابة. الخطوط الأحد عشر كلها مجانية، حتى للفيديوهات التي تكسب منها المال.',
+    title: 'خطوط عربية للصور المصغرة في يوتيوب: جرّب 13 خطًا | Framecut',
+    desc: 'اكتب عنوانك مرة واحدة وشاهده بثلاثة عشر خطًا عربيًا مجانيًا على صورة مصغرة حقيقية. مع نصائح عن النقاط والتطويل وما يبقى مقروءًا على الهاتف.',
+    h1: 'خطوط عربية للصور المصغرة: جرّب عنوانك بثلاثة عشر خطًا',
+    lead: 'اكتب كلامك هنا، وستتغير كل الصور أثناء الكتابة. الخطوط الثلاثة عشر كلها مجانية، حتى للفيديوهات التي تكسب منها المال.',
     word: 'إيطاليا',
     line: 'أول نهار ف',
     use: 'استخدم هذا الكلام في المحرر',
@@ -805,6 +909,8 @@ const ar = {
       Marhey: ['Marhey', 'مرح وقريب من خط اليد.'],
       Kufi: ['Noto Kufi Arabic', 'هندسي على طريقة الخط الكوفي. قوي للتاريخ والعمارة.'],
       Almarai: ['Almarai', 'نظيف وبسيط لشكل هادئ.'],
+      Naskh: ['Noto Naskh Arabic', 'حروف الكتب. جاد وهادئ، للمقالات المصورة والوثائقيات.'],
+      Playpen: ['Playpen Sans Arabic', 'خط يد حقيقي. لملاحظة على صورة أو عنوان فيه شيء منك.'],
     },
     body: `
 <h2>ما الذي يجعل العنوان العربي مقروءًا</h2>

@@ -21,7 +21,9 @@ const newProject = (o = {}) => ({
   number: '',
   ep: '',
   country: '',
+  from: '',
   names: null,
+  copy: null, // the layout of a thumbnail you liked
   emoji: '😍',
   side: null,
   fmt: 'wide',
@@ -193,6 +195,7 @@ async function readPhoto(file) {
   // returns a picture id, or null when the person must do something else first
   if (file.type?.startsWith('video/')) return videoDialog(file);
   let c;
+  setBusy('Opening your photo…');
   try {
     c = await canvasFrom(file);
   } catch {
@@ -203,6 +206,8 @@ async function readPhoto(file) {
       5000,
     );
     return null;
+  } finally {
+    setBusy('');
   }
   return addPic(c, { name: (file.name || 'Photo').replace(/\.\w+$/, ''), alpha: hasAlpha(c), rev: 0 });
 }
@@ -340,9 +345,16 @@ function swapPhoto(l, to, d = doc()) {
   l.src = to;
   l.crop = cropTo(to, l.w, l.h);
 }
-function swapEverywhere(from, to) {
-  for (const v of V)
-    if (v.touched || v.layout === 'blank') for (const l of v.doc.layers) if (from && l.src === from) swapPhoto(l, to, v.doc);
+// What fills each version now, and putting something else in its place in the versions you already edited
+const filled = (v = ver()) => full(P, v?.layout);
+const fills = () => V.map(filled);
+function swapFilled(was) {
+  V.forEach((v, i) => {
+    if (!v.touched && v.layout !== 'blank') return;
+    const now = filled(v);
+    for (const k of PARTS)
+      if (was[i][k] && was[i][k] !== now[k]) for (const l of v.doc.layers) if (l.src === was[i][k]) swapPhoto(l, now[k], v.doc);
+  });
 }
 // Is the photo that fills the picture a finished thumbnail, with a title on it?
 const hasTitle = id => id && !isShipped(id) && (pic(id).words ??= wordsOn(pic(id).canvas)) >= 2;
@@ -350,7 +362,7 @@ const seeTitle = () => (P.written = !!P.me && !!hasTitle(P.shot || (P.place ? nu
 async function fillSlot(slot, src) {
   // used by the Templates page and by Cut out portrait
   if (!src) return false;
-  const was = full(P);
+  const was = fills();
   if (slot === 'me' || slot === 'thing') {
     const m = await cutOut(src);
     if (slot === 'me' && !m && cancelled) return false;
@@ -363,8 +375,7 @@ async function fillSlot(slot, src) {
   const told = P.written;
   if (slot !== 'thing' && seeTitle() && !told)
     tell('This picture already has a title on it, so only you were cut out of it. You can change that under your photo.', 8000);
-  const now = full(P);
-  for (const k of ['shot', 'me', 'place', 'thing']) if (was[k] !== now[k]) swapEverywhere(was[k], now[k]);
+  swapFilled(was);
   keepPhoto(src);
   rebuild();
   remember();
@@ -379,21 +390,27 @@ function rebuild() {
 }
 // Words typed on the Templates page also go into versions you already edited.
 function setWords(k, val) {
-  const was = full(P);
+  const before = fills();
   P[k] = val;
-  const now = full(P);
-  for (const v of V)
-    if (v.touched)
-      for (const l of v.doc.layers)
-        if (l.kind === 'text') {
-          const next =
-            l.role === 'ep' && l.a === was.ep
-              ? { a: now.ep }
-              : l.role === 'title' && l.a === was.a && l.b === was.b
-                ? { a: now.a, b: now.b }
-                : null;
-          if (next) retext(l, () => Object.assign(l, next));
-        }
+  V.forEach((v, i) => {
+    if (!v.touched) return;
+    const was = before[i],
+      now = filled(v);
+    for (const l of v.doc.layers)
+      if (l.kind === 'text') {
+        const next =
+          l.role === 'ep' && l.a === was.ep
+            ? { a: now.ep }
+            : l.role === 'title' && oneLine(l.a) === oneLine(was.a) && oneLine(l.b) === oneLine(was.b)
+              ? { a: now.a, b: now.b }
+              : null;
+        if (next)
+          retext(l, () => {
+            Object.assign(l, next);
+            if (l.role === 'title') breakLines(l, Math.min(v.doc.w, v.doc.h) * 0.1);
+          });
+      }
+  });
   rebuild();
 }
 const templateName = id => tplOf(id)?.name || (id === 'blank' ? 'Blank canvas' : 'Opened project');

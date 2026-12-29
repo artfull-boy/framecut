@@ -215,6 +215,7 @@ const Cut = {
         if (found || f === faces[0]) await this.complete(c, out, w, h, f);
       }
     keepMain(out, w, h, faces);
+    trimHair(c, out, w, h, faces);
     return refineMask(c, out, w, h);
   },
 
@@ -410,6 +411,68 @@ function keepMain(a, w, h, faces) {
   for (let i = 0; i < a.length; i++) solid[i] = keep.has(id[i]) ? 1 : 0;
   const near = blurPlane(solid, w, h, Math.max(3, Math.round(w / 160)), 2);
   for (let i = 0; i < a.length; i++) if (!solid[i]) a[i] *= clamp(near[i] * 3);
+}
+
+// The wall between two locks of hair often stays in the outline as a pale rim. It is easy to recognise when hair and wall have
+// different colors: near the outline, a pixel that looks like the wall next to it, and not at all like the hair beside it, goes.
+// Only where the background is calm and lighter than the hair: a street says nothing, and a shadow on a cheek looks like a dark wall.
+function trimHair(c, a, w, h, faces) {
+  const big = (faces || []).filter(f => f.h > 0.07);
+  if (!big.length) return;
+  const s = mk(w, h),
+    g = s.getContext('2d', { willReadFrequently: true }),
+    n = w * h;
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(c, 0, 0, w, h);
+  const d = g.getImageData(0, 0, w, h).data,
+    r = Math.max(4, Math.round((Math.max(...big.map(f => f.h)) * h) / 14)), // how deep the rim can be
+    solid = Float32Array.from(a, v => +(v > 0.5)),
+    deep = blurPlane(solid, w, h, r, 1),
+    wall = new Float32Array(n),
+    hair = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    wall[i] = +(a[i] < 0.04 && deep[i] < 0.5);
+    hair[i] = +(deep[i] > 0.97);
+  }
+  const far = p => blurPlane(p, w, h, r * 2, 2),
+    light = i => (d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]) / 3,
+    W = far(wall),
+    I = far(hair),
+    mean = (on, sum) =>
+      [0, 1, 2].map(k => {
+        const p = new Float32Array(n);
+        for (let i = 0; i < n; i++) p[i] = on[i] * d[i * 4 + k];
+        const o = far(p);
+        for (let i = 0; i < n; i++) o[i] /= sum[i] + 1e-5;
+        return o;
+      }),
+    B = mean(wall, W),
+    F = mean(hair, I),
+    busy = far(wall.map((v, i) => v * light(i) ** 2));
+  for (let i = 0; i < n; i++) {
+    if (a[i] < 0.02 || deep[i] > 0.97 || W[i] < 0.02 || I[i] < 0.02) continue;
+    const x = (i % w) / w,
+      y = i / w / h;
+    if (!big.some(f => x > f.x - f.w * 0.9 && x < f.x + f.w * 1.9 && y > f.y - f.h && y < f.y + f.h * 1.15)) continue;
+    const calm =
+      1 - clamp((Math.sqrt(Math.max(0, busy[i] / (W[i] + 1e-5) - ((B[0][i] + B[1][i] + B[2][i]) / 3) ** 2)) - 14) / 14);
+    if (!calm) continue;
+    let fb = 0,
+      dot = 0;
+    for (let k = 0; k < 3; k++) {
+      const u = F[k][i] - B[k][i],
+        v = d[i * 4 + k] - B[k][i];
+      fb += u * u;
+      dot += u * v;
+    }
+    if (fb < 75 * 75 || F[0][i] + F[1][i] + F[2][i] > B[0][i] + B[1][i] + B[2][i]) continue; // too much alike to tell
+    // what is left when the best mix of the two is taken away. Another shade of the wall is fine, another color is skin or clothes.
+    const m = dot / fb,
+      e = [0, 1, 2].map(k => d[i * 4 + k] - B[k][i] - m * (F[k][i] - B[k][i])),
+      grey = (e[0] + e[1] + e[2]) / 3,
+      off = Math.hypot(grey, 2 * (e[0] - grey), 2 * (e[1] - grey), 2 * (e[2] - grey));
+    if (off < 34) a[i] = Math.min(a[i], lerp(1, clamp((m - 0.1) / 0.5), calm * (1 - clamp((off - 18) / 16))));
+  }
 }
 
 // Guided filter in a narrow band around the outline: the mask edge follows the real edge in the photo.

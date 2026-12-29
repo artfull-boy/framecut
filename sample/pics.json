@@ -3,7 +3,8 @@
     "file": "vlogger.jpg",
     "name": "Sample vlogger",
     "faces": [{ "x": 0.548893392086029, "y": 0.20779842045158148, "w": 0.18083810806274414, "h": 0.43955716770142317 }],
-    "credit": "AI-generated person, does not exist. Made with Canva."
+    "credit": "AI-generated person, does not exist. Made with Canva.",
+    "mask": "vloggermask2"
   },
   "vloggercut": {
     "file": "vloggercut.jpg",
@@ -90,5 +91,215 @@
     "faces": [],
     "credit": "“Sunset camek trek” by Frontierofficial, CC BY 2.0",
     "link": "https://www.flickr.com/photos/frontierofficial/16587780037"
-  }
+  },
+  "day30": {
+    "file": "day30.webp",
+    "name": "A man after 30 days in the snow",
+    "faces": [{ "x": 0.4299, "y": 0.1603, "w": 0.1893, "h": 0.2803 }],
+    "mask": "day30mask",
+    "person": true,
+    "later": true,
+    "credit": "AI-generated, does not exist. Made with FLUX.2 klein."
+  },
+  "day30mask": { "file": "day30mask.webp", "name": "Mask", "isMask": true, "later": true },
+  "day1": {
+    "file": "day1.webp",
+    "name": "The same man on day 1",
+    "faces": [{ "x": 0.4208, "y": 0.1307, "w": 0.1728, "h": 0.2782 }],
+    "mask": "day1mask",
+    "person": true,
+    "later": true,
+    "credit": "AI-generated, does not exist. Made with FLUX.2 klein."
+  },
+  "day1mask": { "file": "day1mask.webp", "name": "Mask", "isMask": true, "later": true },
+  "podcast": {
+    "file": "podcast.webp",
+    "name": "A woman in an interview",
+    "faces": [{ "x": 0.4271, "y": 0.1398, "w": 0.1894, "h": 0.3035 }],
+    "mask": "podcastmask",
+    "person": true,
+    "later": true,
+    "credit": "AI-generated, does not exist. Made with FLUX.2 klein."
+  },
+  "podcastmask": { "file": "podcastmask.webp", "name": "Mask", "isMask": true, "later": true },
+  "broke": {
+    "file": "broke.webp",
+    "name": "A man who saw the bill",
+    "faces": [{ "x": 0.4325, "y": 0.2549, "w": 0.1615, "h": 0.3231 }],
+    "mask": "brokemask",
+    "person": true,
+    "later": true,
+    "credit": "AI-generated, does not exist. Made with FLUX.2 klein."
+  },
+  "brokemask": { "file": "brokemask.webp", "name": "Mask", "isMask": true, "later": true },
+  "hotel": {
+    "file": "hotel.webp",
+    "name": "A woman in a bad hotel",
+    "faces": [{ "x": 0.4072, "y": 0.1519, "w": 0.2104, "h": 0.3755 }],
+    "mask": "hotelmask",
+    "person": true,
+    "later": true,
+    "credit": "AI-generated, does not exist. Made with FLUX.2 klein."
+  },
+  "hotelmask": { "file": "hotelmask.webp", "name": "Mask", "isMask": true, "later": true },
+  "think": {
+    "file": "think.webp",
+    "name": "A man with a question",
+    "faces": [{ "x": 0.417, "y": 0.1456, "w": 0.2575, "h": 0.3974 }],
+    "mask": "thinkmask",
+    "person": true,
+    "later": true,
+    "credit": "AI-generated, does not exist. Made with FLUX.2 klein."
+  },
+  "thinkmask": { "file": "thinkmask.webp", "name": "Mask", "isMask": true, "later": true },
+  "gamer": {
+    "file": "gamer.webp",
+    "name": "A man who points",
+    "faces": [{ "x": 0.4536, "y": 0.1828, "w": 0.2092, "h": 0.3326 }],
+    "mask": "gamermask",
+    "person": true,
+    "later": true,
+    "credit": "AI-generated, does not exist. Made with FLUX.2 klein."
+  },
+  "gamermask": { "file": "gamermask.webp", "name": "Mask", "isMask": true, "later": true },
+  "serious": {
+    "file": "serious.webp",
+    "name": "A serious man",
+    "faces": [{ "x": 0.4059, "y": 0.1397, "w": 0.2501, "h": 0.4738 }],
+    "mask": "seriousmask",
+    "person": true,
+    "later": true,
+    "credit": "AI-generated, does not exist. Made with FLUX.2 klein."
+  },
+  "seriousmask": { "file": "seriousmask.webp", "name": "Mask", "isMask": true, "later": true },
+  "host": {
+    "file": "host.webp",
+    "name": "A happy woman",
+    "faces": [{ "x": 0.4309, "y": 0.1504, "w": 0.1685, "h": 0.2694 }],
+    "mask": "hostmask",
+    "person": true,
+    "later": true,
+    "credit": "AI-generated, does not exist. Made with FLUX.2 klein."
+  },
+  "hostmask": { "file": "hostmask.webp", "name": "Mask", "isMask": true, "later": true },
+  "phone": {
+    "file": "phone.webp",
+    "name": "A phone",
+    "faces": [],
+    "mask": "phonemask",
+    "later": true,
+    "credit": "AI-generated, does not exist. Made with FLUX.2 klein."
+  },
+  "phonemask": { "file": "phonemask.webp", "name": "Mask", "isMask": true, "later": true },
+  "crowd": {
+    "file": "crowd.webp",
+    "name": "One yellow raincoat",
+    "faces": [],
+    "spot": [0.515, 0.71],
+    "later": true,
+    "credit": "AI-generated, does not exist. Made with FLUX.2 klein."
+  },
+  "sand": {
+    "file": "sand.webp",
+    "name": "An hourglass",
+    "faces": [],
+    "spot": [0.765, 0.5],
+    "later": true,
+    "credit": "AI-generated, does not exist. Made with FLUX.2 klein."
+  },
+  "normal": {
+    "file": "normal.webp",
+    "name": "A normal hotel room",
+    "faces": [],
+    "later": true,
+    "credit": "AI-generated, does not exist. Made with FLUX.2 klein."
+  },
+  "room": {
+    "file": "room.webp",
+    "name": "A bad hotel room",
+    "faces": [],
+    "later": true,
+    "credit": "AI-generated, does not exist. Made with FLUX.2 klein."
+  },
+  "camp": {
+    "file": "camp.webp",
+    "name": "A tent in the snow",
+    "faces": [],
+    "later": true,
+    "credit": "AI-generated, does not exist. Made with FLUX.2 klein."
+  },
+  "medina": {
+    "file": "medina.webp",
+    "name": "A street in an old town",
+    "faces": [],
+    "later": true,
+    "credit": "AI-generated, does not exist. Made with FLUX.2 klein."
+  },
+  "storm": {
+    "file": "storm.webp",
+    "name": "A storm at the sea",
+    "faces": [{ "x": 0.6453, "y": 0.187, "w": 0.1106, "h": 0.2819 }],
+    "later": true,
+    "credit": "AI-generated, does not exist. Made with FLUX.2 klein.",
+    "mask": "stormmask",
+    "person": true
+  },
+  "wood": {
+    "file": "wood.webp",
+    "name": "A wooden wall",
+    "faces": [],
+    "later": true,
+    "credit": "AI-generated, does not exist. Made with FLUX.2 klein."
+  },
+  "dubai": {
+    "file": "dubai.webp",
+    "name": "Towers in the desert",
+    "faces": [],
+    "later": true,
+    "credit": "AI-generated, does not exist. Made with FLUX.2 klein."
+  },
+  "capsule": {
+    "file": "capsule.webp",
+    "name": "A capsule hotel",
+    "faces": [],
+    "later": true,
+    "credit": "AI-generated, does not exist. Made with FLUX.2 klein."
+  },
+  "suite": {
+    "file": "suite.webp",
+    "name": "A hotel suite",
+    "faces": [],
+    "later": true,
+    "credit": "AI-generated, does not exist. Made with FLUX.2 klein."
+  },
+  "tokyo": {
+    "file": "tokyo.webp",
+    "name": "A street in Tokyo",
+    "faces": [],
+    "later": true,
+    "credit": "AI-generated, does not exist. Made with FLUX.2 klein."
+  },
+  "fuji": {
+    "file": "fuji.webp",
+    "name": "Mount Fuji",
+    "faces": [],
+    "later": true,
+    "credit": "AI-generated, does not exist. Made with FLUX.2 klein."
+  },
+  "sushi": {
+    "file": "sushi.webp",
+    "name": "A board of sushi",
+    "faces": [],
+    "later": true,
+    "credit": "AI-generated, does not exist. Made with FLUX.2 klein."
+  },
+  "table": {
+    "file": "table.webp",
+    "name": "A table after dinner",
+    "faces": [],
+    "later": true,
+    "credit": "AI-generated, does not exist. Made with FLUX.2 klein."
+  },
+  "stormmask": { "file": "stormmask.webp", "name": "Mask", "isMask": true, "later": true },
+  "vloggermask2": { "file": "vloggermask2.webp", "name": "Mask", "isMask": true, "later": true }
 }

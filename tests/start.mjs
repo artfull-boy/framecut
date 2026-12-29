@@ -13,8 +13,8 @@ export default async t => {
         t.root + f,
       );
 
-  await page.waitForFunction(() => document.querySelectorAll('#cards .card canvas').length === 15, null, { timeout: 60000 });
-  ok('a blank canvas and 15 filled templates', (await page.locator('#cards figure').count()) === 16);
+  await page.waitForFunction(() => document.querySelectorAll('#cards .card canvas').length === 32, null, { timeout: 90000 });
+  ok('a blank canvas, a copied layout and 32 filled templates', (await page.locator('#cards figure').count()) === 34);
   ok('the four sample photos are marked as samples', (await page.locator('#start .slot em').count()) === 4);
   await t.button('Photo credits').click();
   const borrowed = Object.values(JSON.parse(fs.readFileSync(t.root + 'sample/pics.json', 'utf8'))).filter(q => q.link).length;
@@ -38,13 +38,15 @@ export default async t => {
   await page.fill('#w-ep', 'الجزء الثاني');
   await page.selectOption('select[aria-label=Country]', 'ma');
   await page.waitForTimeout(500);
-  ok(
-    'every template has your words and no sample words',
-    await t.app(`return X.TEMPLATES.every(q => {
-    const words = JSON.stringify(X.buildTemplate(q.id, X.full(X.s.P, q.id)).layers);
-    return !words.includes('إسطنبول') && !words.includes('galata');
-  })`),
-  );
+  const leftOver = await t.app(`const bad = [];
+    for (const q of X.TEMPLATES) {
+      await X.readySample(q.id);
+      const words = JSON.stringify(X.buildTemplate(q.id, X.full(X.s.P, q.id)).layers), { ar = {}, me, shot, place } = q.sample || {};
+      for (const own of [ar.a, ar.b, 'إسطنبول', me, shot, place, 'galata', 'vloggercut'])
+        if (own && words.includes(JSON.stringify(own).slice(1, -1))) bad.push(q.id + ' ' + own);
+    }
+    return bad`);
+  ok('every template has your words and photos, not the sample ones', !leftOver.length, leftOver.join(', '));
 
   // versions
   const pick = async id => {

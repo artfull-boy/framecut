@@ -14,7 +14,7 @@ export default async t => {
         },
         [label, value],
       );
-  await page.locator('#cards .card.blank').click();
+  await page.locator('#cards .card.blank').first().click();
   await page.waitForTimeout(400);
   ok('the canvas starts empty', (await t.layers()).length === 0);
 

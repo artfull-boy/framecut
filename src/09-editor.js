@@ -638,13 +638,13 @@ function inlineEdit(l) {
 // Typing in a title also fills the words used by the other templates, as long as they were still the same.
 function typed(l, k, val) {
   if (l[k] === val) return;
-  const F = full(P),
-    title = l.role === 'title' && l.a === F.a && l.b === F.b,
+  const F = filled(),
+    title = l.role === 'title' && oneLine(l.a) === oneLine(F.a) && oneLine(l.b) === oneLine(F.b),
     ep = l.role === 'ep' && k === 'a' && l.a === F.ep;
   retext(l, () => (l[k] = val));
   if (title) {
-    P.a = l.a;
-    P.b = l.b;
+    P.a = l.parted ? oneLine(l.a) : l.a;
+    P.b = l.parted ? oneLine(l.b) : l.b;
   }
   if (ep) P.ep = val;
   if (l.hi?.length) {

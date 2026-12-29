@@ -3,9 +3,9 @@
 <p align="center">Free YouTube thumbnail maker for your own photos. In your browser, also without internet.</p>
 <p align="center"><a href="https://www.framecut.art/"><strong>framecut.art</strong></a></p>
 
-![Templates page: one photo and two lines of text in fifteen designs](docs/images/templates.jpg)
+![Templates page: one photo and two lines of text in thirty-two designs](docs/images/templates.jpg)
 
-Framecut is a thumbnail editor for people who film themselves: travel, food, daily vlogs. You bring a photo and two short lines of text. It fills fifteen designs with them, you pick one, and you change whatever you want.
+Framecut is a thumbnail editor for people who film themselves: travel, food, challenges, stories, daily vlogs. You bring a photo and two short lines of text. It fills thirty-two designs with them, you pick one, and you change whatever you want.
 
 AI is used for one thing only, deciding which pixels are you. **Your face is never redrawn.**
 
@@ -19,11 +19,29 @@ Already have an idea? Open one of the [thumbnail templates](https://www.framecut
 
 ## A tour
 
+### A design for every story
+
+![Nine templates, each with its own story: a day counter, a journey on a map, a message on a phone, a star rating](docs/images/ideas.jpg)
+
+A challenge with a day counter, before and after, a star rating, a phone message, breaking news, a wanted poster, three price levels, a journey across the map. Every template comes filled with its own little story, so you see at once what it is good for. The people in them do not exist.
+
+### Copy a layout you like
+
+![A thumbnail on the left with boxes around the face and the title, the same layout with another person and title on the right](docs/images/copy.jpg)
+
+Drop in a thumbnail that made you click. Framecut finds the face and the words, their size, place and colors, and builds the same arrangement with your own photo and title. Nothing of the other picture ends up in yours.
+
+### One click, another feeling
+
+![The same thumbnail in four moods: golden hour, only the person in color, night and red alert](docs/images/moods.jpg)
+
+Eleven moods change the light and the color of the whole thumbnail. The place and the person are treated differently, so skin stays skin. Try them all, "As it was" brings the original back.
+
 ### Edit everything
 
 ![Editor with the layers on the left and the text settings on the right](docs/images/editor.jpg)
 
-Every design is made of normal layers. Move, change, hide, lock or delete any part, or start from a blank canvas. The title comes first: hand made looks, eleven Arabic fonts, Latin fonts, your own fonts, and a slider that stretches the joining stroke of Arabic letters (kashida) without breaking them.
+Every design is made of normal layers. Move, change, hide, lock or delete any part, or start from a blank canvas. The title comes first: hand made looks, thirteen Arabic fonts, Latin fonts, your own fonts, and a slider that stretches the joining stroke of Arabic letters (kashida) without breaking them.
 
 ### Real maps, flags and emoji
 
@@ -54,6 +72,7 @@ All designs also exist for tall covers, with the same photo and words.
 ## And also
 
 - **Cutout in one click.** It runs on your computer, and it keeps dark hair at night and the arm that holds the camera. Fix the edge with a brush, or draw the outline by hand.
+- **From a video.** Give it your video file and it finds sharp frames with a clear face. The video stays on your computer.
 - **Your look stays.** Pick your title style and colors once. Save any design as your own template for the next video.
 - **Several versions.** YouTube accepts up to three thumbnails for one video. Framecut builds different ideas, tells you when two of them look too much alike, and saves all of them with their titles.
 - **Full quality.** Export at 1280 × 720 or 3840 × 2160, PNG or JPG. Shorts covers up to 2160 × 3840.

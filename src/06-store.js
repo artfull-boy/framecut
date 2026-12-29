@@ -198,20 +198,28 @@ async function unpackPic(d) {
 }
 // Pictures that only came with Framecut V3 are not in every edition. A project that used one opens with one of ours instead.
 const STAND_IN = { sample: 'vloggercut', samplemask: 'vloggermask', b0: 'galata', b1: 'galata', b2: 'galata', b3: 'galata' };
+const coming = new Map(); // two templates can ask for the same picture at once
 async function shipped(id) {
   if (!pic(id) && !PICS[id] && STAND_IN[id]) PICS[id] = { ...PICS[STAND_IN[id]], credit: '' };
-  if (!pic(id) && PICS[id]) {
-    const p = PICS[id];
-    addPic(await canvasFrom(p.data), { id, shipped: true, name: p.name, faces: p.faces, isMask: p.isMask, rev: 0 });
-    if (p.spot) pic(id).spot = p.spot;
-  }
+  const p = PICS[id];
+  if (pic(id) || !p) return id;
+  if (!coming.has(id))
+    coming.set(
+      id,
+      (async () => {
+        const [c] = await Promise.all([canvasFrom(p.data), p.mask && shipped(p.mask)]);
+        if (!pic(id)) addPic(c, { id, shipped: true, name: p.name, faces: p.faces, isMask: p.isMask, mask: p.mask, rev: 0 });
+        if (p.spot) pic(id).spot = p.spot;
+      })().finally(() => coming.delete(id)),
+    );
+  await coming.get(id);
   return id;
 }
 
 const KINDS = ['image', 'text', 'emoji', 'flag', 'shade', 'fill', 'patch', 'shape', 'map'];
 const cleanLayer = l => {
   if (!l || !KINDS.includes(l.kind)) return null;
-  for (const k of ['color', 'color2', 'gold', 'edge', 'outc', 'out2c', 'depthc', 'boxc', 'glowc'])
+  for (const k of ['color', 'color2', 'gold', 'edge', 'outc', 'out2c', 'depthc', 'boxc', 'glowc', 'linec', 'off', 'way'])
     if (l[k] && !/^#[0-9a-f]{3,8}$/i.test(l[k])) delete l[k];
   for (const k of ['x', 'y', 'w', 'h']) if (!Number.isFinite(l[k])) l[k] = 100;
   if (l.font && !FONTS.some(f => f[0] === l.font)) l.font = 'Changa';

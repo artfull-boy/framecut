@@ -59,12 +59,12 @@ async function dropFont(id) {
 // === templates
 // A saved design is a template like the others: it remembers which photo was you, which was the place, and where the words go.
 let OWN_TPL = [];
-const tplOf = id => TEMPLATES.find(t => t.id === id) || OWN_TPL.find(t => t.id === id);
+const tplOf = id => TEMPLATES.find(t => t.id === id) || (id === 'copy' ? COPY : null) || OWN_TPL.find(t => t.id === id);
 const mineFor = fmt => OWN_TPL.filter(t => t.fmt === fmt);
 const PARTS = ['shot', 'me', 'place', 'thing'];
 async function saveAsTemplate(name) {
   const d = doc(),
-    F = full(P),
+    F = filled(),
     layers = JSON.parse(JSON.stringify(d.layers));
   for (const l of layers)
     if (l.kind === 'image') l.slot = PARTS.find(k => F[k] === l.src) || (l.mask && l.role === 'portrait' ? 'me' : '');
@@ -193,6 +193,23 @@ const FAMILY = {
   number: 'number',
   map: 'map',
   message: 'message',
+  day: 'number',
+  change: 'choice',
+  note: 'question',
+  quote: 'words',
+  idea: 'object',
+  review: 'number',
+  alert: 'message',
+  search: 'question',
+  news: 'news',
+  poster: 'poster',
+  levels: 'choice',
+  photos: 'photos',
+  dark: 'mood',
+  flags: 'choice',
+  route: 'map',
+  bill: 'number',
+  ban: 'object',
 };
 function nextIdea(skip = []) {
   const used = new Set([
@@ -203,10 +220,14 @@ function nextIdea(skip = []) {
       P.number && 'number',
       P.number && sidesOf(P.number) && 'split',
       P.thing && 'object',
+      P.shot && 'note',
+      'dark',
       'hidden',
       'behind',
       'quiet',
+      P.country && P.from && 'route',
       P.country && 'map',
+      'quote',
       'point',
       'huge',
       'message',
@@ -215,10 +236,11 @@ function nextIdea(skip = []) {
     ].filter(Boolean);
   return order.find(id => !used.has(FAMILY[id])) || order.find(id => !V.some(v => v.layout === id));
 }
-function addIdeas() {
+async function addIdeas() {
   while (V.length < 3) {
     const id = nextIdea();
-    V.push({ id: nid(), layout: id, doc: buildTemplate(id, full(P, id)), touched: false });
+    await readySample(id);
+    if (V.length < 3) V.push({ id: nid(), layout: id, doc: buildTemplate(id, full(P, id)), touched: false });
   }
   remember();
   show();
@@ -253,8 +275,9 @@ function versionChecks() {
               'YouTube asks for clearly different ideas, not small tweaks. With versions this close a test often ends without a winner.',
             fix: {
               label: `Give ${LETTERS[j]} a different idea`,
-              act: () => {
+              act: async () => {
                 const id = nextIdea([j]);
+                await readySample(id);
                 V[j] = { ...V[j], id: nid(), layout: id, doc: buildTemplate(id, full(P, id)), touched: false };
                 remember();
                 show();

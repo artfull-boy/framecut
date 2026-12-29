@@ -151,12 +151,14 @@ for (const path of pages) {
   }
 }
 
-const designs = [...fs.readFileSync(root + 'src/07-templates.js', 'utf8').matchAll(/^ {4}id: '(\w+)',/gm)].map(m => m[1]),
+const designs = ['07-templates.js', '07b-more-templates.js'].flatMap(f =>
+    [...fs.readFileSync(root + 'src/' + f, 'utf8').matchAll(/^ {4}id: '(\w+)',/gm)].map(m => m[1]),
+  ),
   offered = path => all(html(path), /href="\/app\/#[^"]*t=\w+/g).map(l => l.split('t=')[1]);
 for (const path of ['/youtube-thumbnail-templates/', '/ar/youtube-thumbnail-templates/'])
   ok(
     `${path} opens every template`,
-    designs.length === 15 && designs.every(id => offered(path).includes(id)),
+    designs.length === 32 && designs.every(id => offered(path).includes(id)),
     offered(path).join(' '),
   );
 for (const path of ['/shorts-thumbnail-maker/', '/ar/shorts-thumbnail-maker/'])

@@ -8,7 +8,7 @@ import { PAGES, PATHS, WORDS } from './words.mjs';
 const HOST = 'https://www.framecut.art',
   REPO = 'https://github.com/artfull-boy/framecut',
   FIRST = { size: '2026-12-25', travel: '2026-12-25', fonts: '2026-12-25' }, // the day a guide went online
-  CHANGED = '2026-12-26', // set this when the text changes, Google reads it in sitemap.xml
+  CHANGED = '2026-12-29', // set this when the text changes, Google reads it in sitemap.xml
   here = fileURLToPath(new URL('.', import.meta.url)),
   read = f => fs.readFileSync(here + f),
   esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'),
@@ -18,7 +18,7 @@ const HOST = 'https://www.framecut.art',
 const fonts = Object.fromEntries(
     [
       ...['Lalezar', 'Changa', 'Inter400', 'Inter600'],
-      ...['Alexandria', 'Cairo', 'Readex', 'Tajawal', 'Baloo', 'Rubik', 'Marhey', 'Kufi', 'Almarai'],
+      ...['Alexandria', 'Cairo', 'Readex', 'Tajawal', 'Baloo', 'Rubik', 'Marhey', 'Kufi', 'Almarai', 'Naskh', 'Playpen'],
     ].map(n => [n, read(`../assets/fonts/${n}.woff2`)]),
   ),
   root = {};
@@ -211,6 +211,11 @@ function facts(lang, page) {
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': list }).replace(/</g, '\\u003c');
 }
 
+// The designs on the front page: all with the same photo and the same words
+const WALL = 'vlog arrive behind point quiet map split number object line hidden message huge studio versus'.split(' ');
+// Six of the designs with a story of their own. All of them are on the page with the templates.
+const STORIES = 'day route bill news photos poster'.split(' ');
+
 // === parts that several pages use
 const picture = (src, alt, w, h, more = 'loading="lazy"') =>
   `<img src="${src}" alt="${esc(alt)}" width="${w}" height="${h}" decoding="async" ${more}>`;
@@ -222,19 +227,17 @@ const shot = (a, b, more = '', badge = '', eager = false) =>
 const bodies = {
   home(t, lang) {
     const p = t.home,
-      ids = Object.keys(p.designs),
-      wall = ids
-        .map((id, i) => {
-          const [name, why] = p.designs[id];
-          return `<li${i ? '' : ' class="first"'}>${picture(img(lang, id), design(t, id), 640, 360)}<h3>${name}</h3><p>${why}</p></li>`;
-        })
-        .join('');
+      wall = WALL.map((id, i) => {
+        const [name, why] = p.designs[id];
+        return `<li${i ? '' : ' class="first"'}>${picture(img(lang, id), design(t, id), 640, 360)}<h3>${name}</h3><p>${why}</p></li>`;
+      }).join('');
     return `<div class="wrap hero">
 <div><h1>${p.h1}</h1><p class="lead">${p.lead}</p>${goOn(t)}</div>
 <form action="/app/">${shot(p.a, p.b, '', p.ep, p.alt)}
 <div class="try"><label>${p.small}<input type="text" name="a" value="${esc(p.a)}" maxlength="40" autocomplete="off" dir="auto"></label><label>${p.big}<input type="text" name="b" value="${esc(p.b)}" maxlength="24" autocomplete="off" dir="auto"></label><button class="go">${p.make}</button></div></form>
 </div>
-<section class="wrap"><h2>${p.wall}</h2><p class="lead">${p.wall_text}</p><ul class="wall">${wall}</ul><p class="on"><a href="${pathOf(lang, 'templates')}">${p.all}</a></p></section>
+<section class="wrap"><h2>${p.wall}</h2><p class="lead">${p.wall_text}</p><ul class="wall">${wall}</ul></section>
+<section class="wrap"><h2>${p.stories}</h2><p class="lead">${p.stories_text}</p><ul class="wall three">${STORIES.map(id => `<li>${picture(img(lang, 'template-' + id), design(t, id), 640, 360)}<h3>${p.designs[id][0]}</h3><p>${p.designs[id][1]}</p></li>`).join('')}</ul><p class="on"><a href="${pathOf(lang, 'templates')}">${p.all}</a></p></section>
 <section class="wrap shorts"><div><h2>${p.shorts}</h2><p class="lead">${p.shorts_text}</p><p class="on"><a href="${pathOf(lang, 'shorts')}">${p.shorts_link}</a></p></div><ul>${[
       'arrive',
       'point',
@@ -243,6 +246,8 @@ const bodies = {
     ]
       .map(id => `<li>${picture(img(lang, 'short-' + id), `Shorts, ${design(t, id)}`, 360, 640)}</li>`)
       .join('')}</ul></section>
+<section class="wrap look"><div><h2>${p.copy}</h2><p>${p.copy_text}</p></div>${picture(img(lang, 'feature-copy'), p.copy_alt, 1200, 675)}</section>
+<section class="wrap look"><div><h2>${p.moods}</h2><p>${p.moods_text}</p></div>${picture(img(lang, 'feature-moods'), p.moods_alt, 1200, 675)}</section>
 <section class="wrap real"><h2>${p.real}</h2><div>${p.real_text.map(x => `<p>${x}</p>`).join('')}</div></section>
 <section class="stretch"><div class="wrap"><h2>${p.arabic}</h2><p class="lead">${p.arabic_text}</p>
 <div class="pull" lang="ar" dir="rtl" data-at="المغ|رب">المغرب</div>
@@ -263,7 +268,7 @@ const bodies = {
 ${p.groups
   .map(
     ([name, why, list]) =>
-      `<section class="group"><h2>${name}</h2><p class="lead">${why}</p><ul class="wall ${Object.keys(list).length === 3 ? 'three' : 'two'}">${Object.entries(
+      `<section class="group"><h2>${name}</h2><p class="lead">${why}</p><ul class="wall ${Object.keys(list).length === 4 ? 'two' : 'three'}">${Object.entries(
         list,
       )
         .map(
@@ -406,7 +411,10 @@ function sitemap() {
         page === 'home'
           ? [
               card(lang, page),
-              ...Object.keys(t.home.designs).map(id => img(lang, id)),
+              ...WALL.map(id => img(lang, id)),
+              ...STORIES.map(id => img(lang, 'template-' + id)),
+              img(lang, 'feature-copy'),
+              img(lang, 'feature-moods'),
               '/img/framecut-check.webp',
               '/img/framecut-my-thumbnails.webp',
             ]

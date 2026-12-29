@@ -1,6 +1,8 @@
 // Makes the pictures of the website with the app itself: npm run build && node tools/site-pictures.mjs
 // The photos are in private/story: me.png, italy.jpg and village.jpg.
 // With the word "cards" it only makes the pictures that show when somebody shares a link. They need the others to be there.
+// With the word "features" it only makes the pictures that explain Copy a layout, Moods and the new ideas.
+// With the word "stories" it leaves out the designs that are filled with these photos, and makes everything else.
 import fs from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
@@ -28,25 +30,28 @@ async function cards() {
         home: ['THUMBNAILS WITH', big('YOUR FACE')],
         size: ['YOUTUBE THUMBNAIL SIZE', big('3840 × 2160')],
         travel: ['TRAVEL VLOG THUMBNAILS', big('8 IDEAS')],
-        templates: ['FREE YOUTUBE THUMBNAILS', big('15 TEMPLATES')],
+        templates: ['FREE YOUTUBE THUMBNAILS', big('32 TEMPLATES')],
         shorts: ['SHORTS THUMBNAIL', big('MAKER')],
         preview: ['YOUR THUMBNAIL', big('PREVIEW IT')],
-        fonts: ['11 ARABIC FONTS', big('إيطاليا') + big('إيطاليا', 'Marhey')],
+        fonts: ['13 ARABIC FONTS', big('إيطاليا') + big('إيطاليا', 'Marhey')],
       },
       ar: {
         home: ['صور مصغرة ليوتيوب', big('بوجهك أنت')],
         size: ['مقاس الصورة المصغرة', big('3840 × 2160')],
         travel: ['صور مصغرة لفلوقات السفر', big('8 أفكار')],
-        templates: ['صور مصغرة ليوتيوب', big('15 قالبًا')],
+        templates: ['صور مصغرة ليوتيوب', big('32 قالبًا')],
         shorts: ['صور مصغرة لفيديوهات', big('Shorts')],
         preview: ['معاينة الصورة المصغرة', big('قبل النشر')],
-        fonts: ['11 خطًا عربيًا', big('إيطاليا') + big('إيطاليا', 'Marhey')],
+        fonts: ['13 خطًا عربيًا', big('إيطاليا') + big('إيطاليا', 'Marhey')],
       },
     },
     view = await browser.newPage({ viewport: { width: 1200, height: 630 } });
   for (const [lang, all] of Object.entries(say))
     for (const [name, [a, b]] of Object.entries(all)) {
-      const wall = ['arrive', 'point', 'map', 'behind', 'line', 'split', 'quiet', 'number', 'object'],
+      const wall =
+          name === 'templates'
+            ? ['day', 'route', 'review', 'levels', 'dark', 'change', 'search', 'photos', 'note']
+            : ['arrive', 'point', 'map', 'behind', 'line', 'split', 'quiet', 'number', 'object'],
         full = ['travel', 'templates'].includes(name),
         side = { shorts: ['short-arrive', 'short-behind', 'short-number'], preview: ['../near/spice', 'vlog', '../near/oia'] }[
           name
@@ -119,21 +124,110 @@ const words = {
 // A template as a WebP picture. change is code that may alter the layers in d first.
 const draw = (id, p, width, change = '', raw = false) =>
   run(`
-    const P = { ...X.s.P, emoji: '😍', ...${JSON.stringify(p)} }, d = X.buildTemplate('${id}', ${raw ? 'P' : 'X.full(P)'});
+    const P = { ...X.s.P, emoji: '😍', ...${JSON.stringify(p)} }, d = (await X.readySample('${id}'), X.buildTemplate('${id}', ${raw ? 'P' : `X.full(P, '${id}')`}));
     ${change}
     await X.ready(d.layers);
     await new Promise(r => setTimeout(r, 60));
     return X.picture(d, ${width}).toDataURL('image/webp', 0.84);`);
+const EMPTY = { me: null, shot: null, place: null, thing: null, a: '', b: '', ep: '', number: '', country: '', written: false };
 const ids = await run('return X.TEMPLATES.map(t => t.id)'),
+  own = await run('return X.TEMPLATES.filter(t => t.sample?.ar).map(t => t.id)'), // these tell their own story
+  features = process.argv.includes('features'),
+  stories = features || process.argv.includes('stories'),
+  mine = stories ? [] : ids.filter(id => !own.includes(id)),
   tall = ['arrive', 'behind', 'vlog', 'point', 'map', 'number', 'studio', 'quiet'],
   trip = { en: { a: '5 VILLAGES IN', b: 'ONE DAY' }, ar: { a: '5 قرى ف', b: 'نهار واحد' } },
   { place, thing } = await run('return X.s.P');
 for (const [lang, w] of Object.entries(words)) {
-  for (const id of ids) save(`${lang}/${id}.webp`, await draw(id, w, 640));
-  for (const id of tall) save(`${lang}/short-${id}.webp`, await draw(id, { ...w, fmt: 'tall' }, 360));
+  for (const id of mine) save(`${lang}/${id}.webp`, await draw(id, w, 640));
+  for (const id of stories ? [] : tall) save(`${lang}/short-${id}.webp`, await draw(id, { ...w, fmt: 'tall' }, 360));
   // the page with the templates shows another place and another story
-  for (const id of ids)
+  for (const id of mine)
     save(`${lang}/template-${id}.webp`, await draw(id, { ...w, ...trip[lang], place: thing, thing: place }, 640));
+  await run(`X.talk('${lang}')`);
+  for (const id of features ? [] : own) save(`${lang}/template-${id}.webp`, await draw(id, EMPTY, 640));
+}
+await run(`X.talk('ar')`);
+
+// Pictures that explain two features: the same page is photographed for the website and for the readme
+const explain = await browser.newPage({ viewport: { width: 1200, height: 675 }, deviceScaleFactor: 1.5 }),
+  photograph = async (name, html, lang = 'en') => {
+    await explain.setContent(`<style>${['Inter700'].map(n => `@font-face{font-family:${n};src:url(${url(`assets/fonts/${n}.woff2`, 'font/woff2')})}`).join('')}
+      *{margin:0;box-sizing:border-box} body{width:1200px;height:675px;overflow:hidden;position:relative;background:#101113;color:#fff;font:24px Inter700}
+      img{display:block;width:100%} .pic{position:absolute;border-radius:10px;overflow:hidden;box-shadow:0 24px 60px #000a}
+      .box{position:absolute;border:4px solid #c1fa65;border-radius:8px} .box.b{border-color:#ffcf00}
+      .grid{position:absolute;inset:0;display:grid;gap:8px} .grid img{height:100%;object-fit:cover}</style>${html}`);
+    await explain.waitForTimeout(150);
+    const png = await explain.screenshot(),
+      as = (type, q) =>
+        explain.evaluate(
+          async ([u, type, q]) => {
+            const i = new Image();
+            i.src = u;
+            await i.decode();
+            const c = document.createElement('canvas');
+            c.width = 1200;
+            c.height = 675;
+            const g = c.getContext('2d');
+            g.imageSmoothingQuality = 'high';
+            g.drawImage(i, 0, 0, 1200, 675);
+            return c.toDataURL(type, q);
+          },
+          ['data:image/png;base64,' + png.toString('base64'), type, q],
+        );
+    if (name !== 'ideas') save(`${lang}/feature-${name}.webp`, await as('image/webp', 0.84));
+    if (lang === 'en') save(`../../docs/images/${name}.jpg`, await as('image/jpeg', 0.86));
+  };
+for (const [lang, w] of Object.entries(words)) {
+  await run(`X.talk('${lang}')`);
+  // a thumbnail somebody else could have made, and what Framecut reads in it
+  const liked = await run(`
+      await X.readySample('search'); await X.readySample('poster');
+      const P = { ...X.s.P, ...${JSON.stringify(EMPTY)}, emoji: '', me: 'gamer', place: 'medina', ${lang === 'ar' ? `a: 'تلفت ف', b: 'فاس'` : `a: 'I GOT LOST', b: 'IN FES'`}, written: false },
+        d = X.buildTemplate('arrive', X.full(P, 'arrive'));
+      await X.ready(d.layers);
+      const c = X.picture(d, 1280), L = await X.readLayout(c);
+      return { url: c.toDataURL('image/webp', 0.9), L }`);
+  const yours = await draw('copy', { ...w, ep: '', emoji: '', copy: liked.L }, 1280),
+    mark = (q, cls) =>
+      `<i class="box ${cls}" style="left:${q.x * 100}%;top:${q.y * 100}%;width:${q.w * 100}%;height:${q.h * 100}%"></i>`;
+  await photograph(
+    'copy',
+    `<div class="pic" style="left:36px;top:52px;width:556px"><img src="${liked.url}">${mark(liked.L.title, 'b')}${mark(liked.L.face, '')}</div>
+     <svg style="position:absolute;left:660px;top:92px" width="260" height="170" viewBox="0 0 260 170" fill="none" stroke="#c1fa65" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M8 34C110 6 206 34 214 142M176 112l39 38 33-44"/></svg>
+     <div class="pic" style="right:36px;bottom:52px;width:640px"><img src="${yours}"></div>`,
+    lang,
+  );
+  const feel = [];
+  for (const id of ['golden', 'alone', 'night', 'alarm']) feel.push(await draw('vlog', w, 800, `X.moodOn(d.layers, '${id}');`));
+  await photograph(
+    'moods',
+    `<div class="grid" style="grid-template:repeat(2,1fr)/repeat(2,1fr)">${feel.map(u => `<img src="${u}">`).join('')}</div>`,
+    lang,
+  );
+  if (lang === 'ar') continue;
+  await photograph(
+    'ideas',
+    `<div class="grid" style="grid-template:repeat(3,1fr)/repeat(3,1fr)">${[
+      'day',
+      'route',
+      'alert',
+      'review',
+      'search',
+      'change',
+      'dark',
+      'levels',
+      'note',
+    ]
+      .map(id => `<img src="${url(`site/img/en/template-${id}.webp`, 'image/webp')}">`)
+      .join('')}</div>`,
+  );
+  await run(`X.talk('ar')`);
+}
+if (stories) {
+  await cards();
+  await browser.close();
+  process.exit();
 }
 save(
   'hero.webp',

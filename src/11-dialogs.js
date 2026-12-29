@@ -83,6 +83,12 @@ function creditsDialog() {
       line('The sample photos are only there to fill the templates. Replace them with yours before you publish.'),
       Object.values(PICS)
         .filter(p => p.credit)
+        .reduce((all, p) => {
+          const same = !p.link && all.find(q => q.credit === p.credit); // our own pictures share one line
+          if (same) same.name += ', ' + p.name.toLowerCase();
+          else all.push({ ...p });
+          return all;
+        }, [])
         .map(p =>
           line(
             h('strong', {}, p.name + ': '),
@@ -228,6 +234,10 @@ function shapePicker() {
     ['Star', 'star', s('star')],
     ['Burst', 'sun', s('burst', { color: '#e3101c' })],
     ['Cross out', 'x', s('cross', { color: '#ff1f2d', edge: '#ffffff' })],
+    ['Not allowed', 'ban', s('ban', { t: 30, color: '#ff1f2d', edge: '#ffffff' })],
+    ['Rating stars', 'stars', s('stars', { w: 520, h: 95, n: 1 })],
+    ['Receipt', 'receipt', s('receipt', { w: 250, h: 340, color: '#fbfaf5', stroke: 0, shadow: 22 })],
+    ['Magnifier', 'search', s('lens', { w: 160, h: 160, t: 20, color: '#ffffff' })],
     [
       'Country shape',
       'map',
@@ -335,7 +345,7 @@ function mapDialog(l, make) {
       Object.assign(l, { names, code, w: c.w * z, h: c.h * z });
       if (!FLAG_SVG[code]) l.fill = '';
       if (l.shape === 'country') l.label = countryName(code) || names[0];
-      if (l.role !== 'x' && (P.country || SAMPLE.country) === was) {
+      if (l.role !== 'x' && filled().country === was) {
         P.country = code;
         P.names = names;
       }
@@ -415,6 +425,39 @@ function promptDialog() {
 }
 
 // Resolves with the id of the chosen frame, or null.
+// What makes a frame good: how sharp it is, measured on the face when there is one, and how big that face is.
+function frameNotes(t, c, f) {
+  const big = f ? clamp((f.h - 0.12) / 0.28) : 0, // a tiny face is a stranger or a poster
+    tiny = mk(16, 9);
+  let part = c;
+  if (big) {
+    part = mk(f.w * c.width, f.h * c.height);
+    part.getContext('2d').drawImage(c, -f.x * c.width, -f.y * c.height);
+  }
+  const g = tiny.getContext('2d', { willReadFrequently: true });
+  g.drawImage(c, 0, 0, 16, 9);
+  return { t, c, big, sharp: sharpness(part), look: g.getImageData(0, 0, 16, 9).data };
+}
+// The best ten, and after each one something that looks different goes before a near copy
+function bestFrames(all) {
+  const top = q => Math.max(1e-6, ...all.filter(x => !!x.big === q).map(x => x.sharp)),
+    face = top(true),
+    none = top(false),
+    same = (a, b) => {
+      let d = 0;
+      for (let i = 0; i < a.look.length; i++) if (i % 4 < 3) d += Math.abs(a.look[i] - b.look[i]);
+      return clamp(1 - d / 432 / 26); // 432 numbers, and 26 steps apart is another scene
+    },
+    left = all.map(x => ({ ...x, v: x.big ? x.sharp / face + 0.3 + x.big * 1.4 : x.sharp / none })),
+    out = [];
+  while (left.length && out.length < 10) {
+    left.sort((a, b) => b.v - a.v);
+    const x = left.shift();
+    out.push(x);
+    for (const y of left) y.v *= 1 - same(x, y) * 0.75;
+  }
+  return out;
+}
 function videoDialog(file) {
   return new Promise(done => {
     const url = URL.createObjectURL(file),
@@ -497,14 +540,9 @@ function videoDialog(file) {
           await seek(t);
           const c = grab(640),
             f = (await Cut.faces(c).catch(() => []))[0] || null;
-          found.push({ t, c, s: sharpness(c), f });
+          found.push(frameNotes(t, c, f));
           note.textContent = `Looking for sharp frames, ${i + 1} of ${n}`;
-          const mx = Math.max(...found.map(x => x.s)) || 1,
-            rank = found
-              .map(x => ({ ...x, v: x.s / mx + (x.f ? 0.8 + Math.min(0.8, x.f.h * 2) : 0) }))
-              .sort((a, b) => b.v - a.v)
-              .filter((x, i, l) => !l.slice(0, i).some(y => y.v >= x.v && Math.abs(y.t - x.t) < v.duration / 16))
-              .slice(0, 10);
+          const rank = bestFrames(found);
           shots.replaceChildren(
             ...rank.map(x =>
               h(
@@ -822,7 +860,7 @@ function bump(s) {
   );
 }
 function nextEpisode() {
-  const F = full(P),
+  const F = filled(),
     from = P.id,
     old = F.ep || V.flatMap(v => v.doc.layers).find(l => l.role === 'ep')?.a || '';
   P = {
@@ -1001,7 +1039,7 @@ async function exportNow({ which = 'one', type = 'png', width = 3840 } = {}) {
     if (files.length > 1 && V.some(v => v.title?.trim()))
       files.push({
         name: 'titles.txt',
-        blob: new Blob([V.map((v, i) => `${LETTERS[i]}: ${v.title?.trim() || full(P).title || ''}`).join('\r\n')], {
+        blob: new Blob([V.map((v, i) => `${LETTERS[i]}: ${v.title?.trim() || filled(v).title || ''}`).join('\r\n')], {
           type: 'text/plain',
         }),
       });

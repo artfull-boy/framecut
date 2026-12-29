@@ -1,11 +1,34 @@
 # Changelog
 
-## Next
+## 7.0.0
 
-- The website [framecut.art](https://www.framecut.art/) has real pages now, in English and Arabic: a home page where you try your title, all thumbnail sizes, ideas for travel vlogs, and eleven Arabic fonts to compare. The editor is at framecut.art/app/, with everything you saved.
+New
+- Seventeen more templates, thirty-two in all: Day counter, Before and after, Little note, The interview, One calm thought, Star rating, Phone message, The question, Breaking news, Wanted, Three levels, Photo album, The documentary, Two countries, The journey, The bill, and Without it.
+- Every new template comes with its own sample story, in Arabic and in English, with people who do not exist. Buttons above the page show only the templates for vlogs, challenges, stories or talks.
+- "Copy a layout": drop in a thumbnail you like, and Framecut builds the same arrangement with your own photo and words. You see what it found and can correct it.
+- Moods: golden hour, cinema, night, neon, red alert and six more. One click changes the light and the color of the whole thumbnail, and skin stays skin.
+- A journey on the map: choose the country you come from, and a line runs to the country you go to.
+- "From a video" stands next to your first photo now. It finds sharp frames with a clear face.
+- Two Arabic fonts, Noto Naskh Arabic for serious titles and Playpen Sans Arabic for handwriting, and a very wide Latin one. Title looks for a marker, a quiet book title, handwriting and wide letters. Lines under words and through words.
+- Shapes: stars you can fill, a receipt, "not allowed" and a magnifying glass. Flags can look like cloth.
+
+Better
+- A long title no longer shrinks to one tiny line. Every template breaks it into two or three big lines, and in the editor "Break into big lines" does the same with one click.
+- Cleaner cutouts in front of a light wall: the pale rim around dark hair is gone.
+- The emoji looks for a free place: never on the words, never on a face.
+- The Check page counts the way people look: a picture with its price on it is one thing, and a small line above a big word is fine when the big word can be read. Every template passes it on both sides and as a Short.
+- Your own photo goes first. While it is being opened, the page stops drawing the other templates.
+- On a phone the first templates are in sight sooner, and "Copy a layout" fits the screen.
+- The templates that show a country, a number or a second photo tell you what to add.
+- Ideas for a second and third version come from the new templates too.
+- Sample photos load only when a template needs them, so the page opens as fast as before.
+
+Website and smaller things
+- The website [framecut.art](https://www.framecut.art/) has real pages now, in English and Arabic: a home page where you try your title, all thumbnail sizes, ideas for travel vlogs, and thirteen Arabic fonts to compare. The editor is at framecut.art/app/, with everything you saved.
 - The editor on the website loads in small pieces, about 3 MB in place of 25 MB on the first visit.
 - Three more pages on the website: all templates with a link that opens each one in the editor, covers for Shorts, and a tool that shows any thumbnail on a phone, a computer and a TV.
 - On the website the sample title is in the language of the page you came from, English or Arabic.
+- The home page shows the new templates, Copy a layout and the moods, with Arabic pictures on the Arabic page.
 - Links to the website show a picture when they are shared.
 - A clearer icon in the browser tab, also for Safari and for Google.
 - "Point at it" puts the circle on the detail in Shorts, also when the detail is low in the photo. Before, it could land on your face.

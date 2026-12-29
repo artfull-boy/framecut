@@ -69,7 +69,9 @@ function keep(key, c) {
   return c;
 }
 const adjKey = l =>
-  ['light', 'contrast', 'color', 'warmth', 'pop', 'face', 'rim'].map(k => l.adj?.[k] || 0).join() + (l.adj?.rimColor || '');
+  ['light', 'contrast', 'color', 'warmth', 'pop', 'face', 'rim', 'tone', 'tint'].map(k => l.adj?.[k] || 0).join() +
+  (l.adj?.rim ? l.adj.rimColor || '' : '') +
+  (l.adj?.tint ? l.adj.tintColor || '#e3101c' : '');
 function processed(l, S) {
   const [, , cw] = l.crop || [0, 0, 1, 1],
     a = pic(l.src);
@@ -77,7 +79,8 @@ function processed(l, S) {
   let px = Math.max(l.w / cw, ((l.w / cw) * a.h) / a.w) * S;
   if (quick) px = Math.min(px, 1000);
   const base = levelOf(l.src, l.mask, px),
-    ak = adjKey(l),
+    keepMe = !l.mask && l.adj?.mine && pic(a.mask) ? a.mask : '',
+    ak = adjKey(l) + (keepMe ? '|' + keepMe + adjKey({ adj: l.adj.mine }) : ''),
     blur = l.blur || 0;
   if (base === missing || (/^[0,]+$/.test(ak.replace(/#.*/, '')) && !blur)) return base;
   const key = `${l.src}|${l.mask || ''}|${pic(l.mask)?.rev || 0}|${base.width}|${ak}|${blur}`;
@@ -85,6 +88,20 @@ function processed(l, S) {
   if (c) return c;
   c = base;
   if (!/^[0,]+$/.test(ak.replace(/#.*/, ''))) c = adjustCanvas(c, { ...l.adj, rimSide: 'both' }, a.faces?.[0]);
+  // a mood can change the world and leave the person in it as they are
+  if (keepMe) {
+    const o = mk(c.width, c.height),
+      g = o.getContext('2d');
+    g.drawImage(c, 0, 0);
+    g.drawImage(
+      adjustCanvas(levelOf(l.src, keepMe, Math.max(base.width, base.height)), l.adj.mine, a.faces?.[0]),
+      0,
+      0,
+      o.width,
+      o.height,
+    );
+    c = o;
+  }
   if (blur) c = blurSame(c, (blur * base.width) / (l.w / cw), !!l.mask);
   return keep(key, c);
 }
@@ -423,7 +440,7 @@ function flagArt(l) {
   const im = flagImg(l.code);
   if (!im) return null;
   const look = l.look || 'wave',
-    key = l.code + look + (look === 'flat' ? Math.round((l.w / l.h) * 20) : '');
+    key = l.code + look + (['flat', 'cloth'].includes(look) ? Math.round((l.w / l.h) * 20) : '');
   let r = flagCache.get(key);
   if (r) return r;
   if (look === 'wave') {
@@ -461,6 +478,38 @@ function flagArt(l) {
     g.roundRect(-pw, -h * 0.56, pw, h * 1.2, pw / 2);
     g.fill();
     r = { c, k: 1 + 2 * P, k2: 1.3 };
+  } else if (look === 'cloth') {
+    // a big piece of fabric that fills its box, with soft folds
+    const w = 1000,
+      h = (w * l.h) / l.w,
+      c = mk(w, h),
+      g = c.getContext('2d'),
+      iw = im.width || 640,
+      ih = im.height || 480,
+      k = Math.max(w / iw, h / ih) * 1.05,
+      fold = (u, v) =>
+        Math.sin((u + v * 0.34) * 9.5 + Math.sin(v * 2.6 + u * 1.7) * 1.1) + 0.4 * Math.sin((u * 1.6 - v * 0.5) * 11 + 1.3),
+      v = mk(iw * k, ih * k),
+      s = mk(180, Math.max(20, Math.round((180 * h) / w))),
+      q = s.getContext('2d'),
+      d = q.createImageData(s.width, s.height);
+    const vg = v.getContext('2d');
+    vg.imageSmoothingQuality = 'high';
+    vg.drawImage(im, 0, 0, v.width, v.height);
+    for (let x = 0; x < w; x += 2)
+      g.drawImage(v, x + (v.width - w) / 2, 0, 2, v.height, x, (h - v.height) / 2 + fold(x / w, 0.5) * h * 0.012, 3, v.height);
+    for (let y = 0; y < s.height; y++)
+      for (let x = 0; x < s.width; x++) {
+        const a = fold(x / s.width, ((y / s.height) * h) / w),
+          i = (y * s.width + x) * 4,
+          light = a > 0.55;
+        d.data[i] = d.data[i + 1] = d.data[i + 2] = light ? 255 : 0;
+        d.data[i + 3] = light ? (a - 0.55) * 62 : (0.55 - a) * 58;
+      }
+    q.putImageData(d, 0, 0);
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(s, 0, 0, w, h);
+    r = { c, k: 1, k2: 1 };
   } else {
     const round = look === 'round',
       w = 900,
@@ -497,6 +546,10 @@ const SHAPES = {
   star: 'Star',
   bubble: 'Speech bubble',
   cross: 'Cross out',
+  ban: 'Not allowed',
+  stars: 'Stars',
+  receipt: 'Receipt',
+  lens: 'Magnifying glass',
   line: 'Line',
 };
 const lineLike = l => l.kind === 'shape' && (l.shape === 'arrow' || l.shape === 'line');
@@ -594,9 +647,66 @@ function shapePath(g, l) {
       }
       break;
     }
+    case 'receipt': {
+      // paper torn off a roll: small teeth at the top and at the bottom
+      const n = Math.max(6, Math.round(l.w / 26)),
+        t = Math.min(h * 0.2, (l.w / n) * 0.55);
+      for (let i = 0; i <= n; i++) g.lineTo(-w + (l.w * i) / n, -h + (i % 2 ? 0 : t));
+      for (let i = n; i >= 0; i--) g.lineTo(-w + (l.w * i) / n, h - (i % 2 ? 0 : t));
+      g.closePath();
+      break;
+    }
     case 'country':
       countryPath(g, l);
       break;
+  }
+}
+// Five stars with some of them filled. Halves are possible.
+function drawStars(g, l, none) {
+  const n = 5,
+    s = Math.min(l.w / (n + 0.12 * (n - 1)), l.h),
+    gap = (l.w - s * n) / (n - 1),
+    one = i => {
+      g.beginPath();
+      const x = -l.w / 2 + s / 2 + i * (s + gap);
+      for (let k = 0; k < 10; k++) {
+        const a = -Math.PI / 2 + (k * Math.PI) / 5,
+          r = (s / 2) * (k % 2 ? 0.47 : 1);
+        g.lineTo(x + Math.cos(a) * r, s * 0.045 + Math.sin(a) * r);
+      }
+      g.closePath();
+      return x;
+    };
+  g.lineJoin = 'round';
+  const line = l.stroke * 2 + s * 0.06;
+  for (let i = 0; i < n; i++) {
+    one(i);
+    g.strokeStyle = l.edge;
+    g.lineWidth = line;
+    if (l.stroke) g.stroke();
+  }
+  none();
+  for (let i = 0; i < n; i++) {
+    const x = one(i),
+      full = clamp((l.n ?? 5) - i);
+    for (const [c, on] of [
+      [l.off || '#8b8d94', 1],
+      [l.color, full],
+    ]) {
+      if (!on) continue;
+      g.save();
+      if (on < 1) {
+        const half = new Path2D();
+        half.rect(x - s, -s, s, s * 2);
+        g.clip(half);
+      }
+      one(i);
+      g.fillStyle = g.strokeStyle = c;
+      g.lineWidth = s * 0.06;
+      g.fill();
+      g.stroke();
+      g.restore();
+    }
   }
 }
 function drawShape(g, l, S, none) {
@@ -665,6 +775,35 @@ function drawShape(g, l, S, none) {
     g.stroke();
     return;
   }
+  if (l.shape === 'stars') return drawStars(g, l, none);
+  if (l.shape === 'ban' || l.shape === 'lens') {
+    // drawn with one thick pen, first a little wider for the outline
+    const ban = l.shape === 'ban',
+      t = l.t || 12,
+      r = Math.max(1, (Math.min(l.w, l.h) - t) / 2) * (ban ? 1 : 0.68),
+      c = ban ? 0 : -Math.min(l.w, l.h) * 0.13;
+    g.beginPath();
+    g.arc(c, c, r, 0, 7);
+    if (ban) {
+      g.moveTo(-r * 0.7071, -r * 0.7071);
+      g.lineTo(r * 0.7071, r * 0.7071);
+    } else {
+      const e = Math.min(l.w, l.h) / 2 - t * 0.6;
+      g.moveTo(c + r * 0.7071, c + r * 0.7071);
+      g.lineTo(e, e);
+    }
+    g.lineCap = ban ? 'butt' : 'round';
+    if (l.stroke) {
+      g.strokeStyle = l.edge;
+      g.lineWidth = t + l.stroke * 2;
+      g.stroke();
+      none();
+    }
+    g.strokeStyle = l.color;
+    g.lineWidth = t;
+    g.stroke();
+    return;
+  }
   shapePath(g, l);
   g.lineJoin = 'round';
   if (l.stroke) {
@@ -690,6 +829,28 @@ function drawShape(g, l, S, none) {
   } else {
     g.fillStyle = l.color;
     g.fill();
+  }
+  if (l.shape === 'receipt') {
+    // the shop's print: too small to read, like on a real receipt from a step away
+    none();
+    const ink = mixHex(l.color, '#000000', 0.34),
+      u = l.w / 100,
+      bar = (x, y, w, q = 2.2) => g.fillRect(x * u, y, w * u, q * u);
+    g.fillStyle = ink;
+    const rows = [
+        [34, 14],
+        [22, 9],
+        [40, 17],
+        [28, 12],
+        [36, 14],
+      ],
+      top = -l.h / 2 + 15 * u,
+      gap = Math.min(9 * u, (l.h * 0.4) / rows.length);
+    bar(-18, top - 1 * u, 36, 3.4);
+    rows.forEach(([a, b], i) => {
+      bar(-39, top + 9 * u + i * gap, a);
+      bar(39 - b, top + 9 * u + i * gap, b);
+    });
   }
 }
 // Countries. `names` holds one or more areas; a country and the areas joined to it are drawn as one shape.
@@ -787,7 +948,7 @@ function countryGeo(names) {
       (b, x) => [Math.min(b[0], x.b[0]), Math.min(b[1], x.b[1]), Math.max(b[2], x.b[2]), Math.max(b[3], x.b[3])],
       [1e9, 1e9, -1e9, -1e9],
     ),
-    R = { B, w: B[2] - B[0], h: B[3] - B[1], rings: kept.flatMap(x => x.p) };
+    R = { B, w: B[2] - B[0], h: B[3] - B[1], main: main.b, rings: kept.flatMap(x => x.p) }; // main: the box without the islands
   R.ratio = R.w / R.h;
   geoCache.set(key, R);
   return R;
@@ -883,12 +1044,103 @@ function drawMap(g, l, S, scene) {
       g.restore();
     }
   }
-  if (l.stroke) {
+  const border = () => {
+    if (!l.stroke) return;
     shape();
     g.strokeStyle = l.edge || '#fff';
     g.lineWidth = l.stroke;
     g.stroke();
+  };
+  border();
+  const start = l.from && l.from !== l.code && countryGeo(areasOf(l.from));
+  if (start) drawWay(g, l, start, c, X, Y, S);
+}
+// The journey on a map: the first country in its own flag, and a dashed line from there to the pin
+function drawWay(g, l, from, to, X, Y, S) {
+  const path = () => {
+      g.beginPath();
+      ringPath(g, from.rings, X, Y);
+    },
+    im = l.fill === 'flag' && flagImg(l.from),
+    mid = c => [X((c.main[0] + c.main[2]) / 2), Y((c.main[1] + c.main[3]) / 2)],
+    [x0, y0] = mid(from),
+    [x1, y1] = mid(to),
+    n = Math.hypot(x1 - x0, y1 - y0);
+  path();
+  g.fillStyle = l.color;
+  g.fill();
+  if (im) {
+    const w = (from.main[2] - from.main[0]) * (X(1) - X(0)),
+      h_ = (from.main[3] - from.main[1]) * (Y(1) - Y(0)),
+      iw = im.width || 640,
+      ih = im.height || 480,
+      z = Math.max(w / iw, h_ / ih);
+    g.save();
+    path();
+    g.clip();
+    g.drawImage(im, x0 - (iw * z) / 2, y0 - (ih * z) / 2, iw * z, ih * z);
+    g.restore();
   }
+  path();
+  g.strokeStyle = l.edge || '#fff';
+  g.lineWidth = l.stroke || 2;
+  g.stroke();
+  const cx = (x0 + x1) / 2 + ((y1 - y0) / n) * n * 0.2 * (x1 < x0 ? -1 : 1),
+    cy = (y0 + y1) / 2 - (Math.abs(x1 - x0) / n) * n * 0.24,
+    line = () => {
+      g.beginPath();
+      g.moveTo(x0, y0);
+      g.quadraticCurveTo(cx, cy, x1, y1 - 8);
+    };
+  g.save();
+  g.lineCap = 'round';
+  g.shadowColor = '#0009';
+  g.shadowBlur = 10 * S;
+  g.setLineDash([24, 20]);
+  line();
+  g.strokeStyle = '#ffffff';
+  g.lineWidth = 17;
+  g.stroke();
+  g.shadowColor = 'transparent';
+  line();
+  g.strokeStyle = l.way || '#ff1f2d';
+  g.lineWidth = 9;
+  g.stroke();
+  g.setLineDash([]);
+  // the start is a dot, the end is a pin
+  const ball = (x, y, r, out, inn) => {
+    g.beginPath();
+    g.arc(x, y, r, 0, 7);
+    g.fillStyle = out;
+    g.fill();
+    g.beginPath();
+    g.arc(x, y, r * 0.55, 0, 7);
+    g.fillStyle = inn;
+    g.fill();
+  };
+  ball(x0, y0, 17, '#ffffff', l.way || '#ff1f2d');
+  const R = 34,
+    top = y1 - R * 2.15;
+  g.shadowColor = '#000a';
+  g.shadowBlur = 14 * S;
+  g.shadowOffsetY = 5 * S;
+  g.beginPath();
+  g.moveTo(x1, y1);
+  g.bezierCurveTo(x1 - R * 0.35, y1 - R * 0.8, x1 - R, y1 - R * 1.2, x1 - R, top);
+  g.arc(x1, top, R, Math.PI, 0);
+  g.bezierCurveTo(x1 + R, y1 - R * 1.2, x1 + R * 0.35, y1 - R * 0.8, x1, y1);
+  g.closePath();
+  g.fillStyle = l.way || '#ff1f2d';
+  g.fill();
+  g.shadowColor = 'transparent';
+  g.lineWidth = 5;
+  g.strokeStyle = '#ffffff';
+  g.stroke();
+  g.beginPath();
+  g.arc(x1, top, R * 0.4, 0, 7);
+  g.fillStyle = '#ffffff';
+  g.fill();
+  g.restore();
 }
 function render(c, doc, skip) {
   // skip: draw only part of the stack, used by the checks

@@ -115,11 +115,10 @@ function keepOffline() {
     ...FONTS.map(([f]) => document.fonts.load('100px ' + f, 'بA5')),
     document.fonts.load('600 14px Inter'),
     ...Object.keys(PICS)
-      .filter(id => !NEAR.some(n => n[1] === id))
+      .filter(id => !PICS[id].later && !NEAR.some(n => n[1] === id))
       .map(shipped),
     loadWorld(),
   ]);
-  for (const id of Object.keys(PICS)) if (PICS[id].mask && pic(id)) pic(id).mask = PICS[id].mask;
   try {
     await loadKit();
   } catch (e) {
@@ -145,7 +144,10 @@ function keepOffline() {
     startNew();
     for (const k of ['a', 'b']) P[k] = (asked.get(k) || '').slice(0, 80);
     if (asked.get('f') === 'tall') P.fmt = 'tall';
-    if (TEMPLATES.some(t => t.id === asked.get('t')) && startWith(asked.get('t'))) view = 'edit';
+    if (TEMPLATES.some(t => t.id === asked.get('t'))) {
+      await readySample(asked.get('t'));
+      if (startWith(asked.get('t'))) view = 'edit';
+    }
     ok = true;
     remember();
     show();
@@ -189,9 +191,16 @@ const X = {
   Cut,
   fromV3,
   mk,
+  applyMask,
   placePerson,
   TEMPLATES,
   buildTemplate,
+  readySample,
+  PICS,
+  MOODS,
+  moodOn,
+  setMood,
+  talk,
   full,
   addPic,
   canvasFrom,
@@ -213,10 +222,16 @@ const X = {
   maskInfo,
   toBlob,
   wordsOn,
+  titlesOn,
+  readLayout,
+  trimBars,
+  copyDialog,
   DB,
   frameOf,
   arrowGeo,
   faceRects,
+  frameNotes,
+  bestFrames,
   exportNow,
   openProject,
   startWith,

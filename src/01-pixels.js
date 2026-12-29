@@ -98,7 +98,7 @@ function blurCanvas(c, radius) {
   return out;
 }
 
-const adjIsNeutral = a => !a || ['light', 'contrast', 'warmth', 'color', 'pop', 'face', 'rim'].every(k => !a[k]);
+const adjIsNeutral = a => !a || ['light', 'contrast', 'warmth', 'color', 'pop', 'face', 'rim', 'tone', 'tint'].every(k => !a[k]);
 
 // Light and colour. Curves roll off instead of clipping, so skin never burns out or goes flat.
 function adjustCanvas(c, a, face) {
@@ -167,7 +167,10 @@ function adjustCanvas(c, a, face) {
           k: a.face / 100,
         }
       : null;
-  const pop = (a.pop || 0) / 100;
+  const pop = (a.pop || 0) / 100,
+    tone = (a.tone || 0) / 100,
+    tint = (a.tint || 0) / 100,
+    ink = hexRgb(a.tintColor || '#e3101c');
   for (let y = 0, i = 0; y < h; y++)
     for (let x = 0; x < w; x++, i += 4) {
       if (!d[i + 3]) continue;
@@ -199,6 +202,25 @@ function adjustCanvas(c, a, face) {
         r = l + (r - l) * k;
         g = l + (g - l) * k;
         b = l + (b - l) * k;
+      }
+      if (tone) {
+        // the cinema look: dark parts go to teal, bright parts to orange. Black and white stay where they are.
+        const l = (0.3 * r + 0.59 * g + 0.11 * b) / 255,
+          k = (l - 0.46) * 4 * l * (1 - l) * 150 * tone,
+          up = Math.max(0, k),
+          low = Math.max(0, -k);
+        r += up * 0.75 - low * 1.1;
+        g += up * 0.18 + low * 0.18;
+        b += low * 0.75 - up * 1.05;
+      }
+      if (tint) {
+        // one ink on black paper: the color comes in with the light, and only the brightest parts turn pale
+        const l = (0.3 * r + 0.59 * g + 0.11 * b) / 255,
+          p = Math.min(1, l * 1.45),
+          q = Math.max(0, l - 0.62) * 1.5;
+        r = lerp(r, lerp(ink[0] * p, 255, q), tint);
+        g = lerp(g, lerp(ink[1] * p, 255, q), tint);
+        b = lerp(b, lerp(ink[2] * p, 255, q), tint);
       }
       d[i] = r;
       d[i + 1] = g;
