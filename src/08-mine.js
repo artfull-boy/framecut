@@ -91,8 +91,8 @@ async function saveAsTemplate(name) {
   return t;
 }
 async function dropTemplate(id) {
+  OWN_TPL = OWN_TPL.filter(t => t.id !== id); // gone from the page at once, also while the page is busy drawing
   await KIT.del('templates', id);
-  OWN_TPL = OWN_TPL.filter(t => t.id !== id);
 }
 // Its pictures are only unpacked while they are needed, so many saved designs do not fill the memory.
 async function loadMine(id) {

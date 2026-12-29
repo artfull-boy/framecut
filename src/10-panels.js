@@ -615,7 +615,7 @@ function props() {
             rememberSoon();
             stackSoon();
           },
-          onchange: () => setTimeout(ui), // after the click that ended the typing has reached its target
+          onchange: () => afterClick(ui), // the click that ended the typing has to reach its target first
         });
         t.value = l[k];
         return t;

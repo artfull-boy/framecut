@@ -19,6 +19,7 @@ Better
 - The Check page counts the way people look: a picture with its price on it is one thing, and a small line above a big word is fine when the big word can be read. Every template passes it on both sides and as a Short.
 - Your own photo goes first. While it is being opened, the page stops drawing the other templates.
 - On a phone the first templates are in sight sooner, and "Copy a layout" fits the screen.
+- The first click on a button right after typing was lost when you clicked slowly. Fixed.
 - The templates that show a country, a number or a second photo tell you what to add.
 - Ideas for a second and third version come from the new templates too.
 - Sample photos load only when a template needs them, so the page opens as fast as before.

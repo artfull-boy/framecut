@@ -112,10 +112,12 @@ export default async t => {
   // a long title written in the editor
   await t.app(`X.set({ sel: X.s.V[X.s.cur].doc.layers.find(l => l.role === 'title').id }); X.show()`);
   await page.locator('#pa').fill('I SPENT A WHOLE WEEK IN THE');
-  await page.locator('#pb').fill('MOST BEAUTIFUL VILLAGE');
+  await page.locator('#pb').fill('');
+  await page.locator('#pb').click();
+  await page.keyboard.type('MOST BEAUTIFUL VILLAGE');
   const words = async () => (await t.layers()).find(l => l.role === 'title'),
     before = await words();
-  await t.button('Break into big lines', '#edit').click();
+  await t.button('Break into big lines', '#edit').click({ delay: 150 }); // as slow as a person, right after typing
   await page.waitForTimeout(200);
   const after = await words();
   ok(

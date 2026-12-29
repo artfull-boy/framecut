@@ -29,6 +29,19 @@ const h = (tag, p = {}, ...kids) => {
 const btn = (label, onclick, o = {}) =>
   h('button', { type: 'button', onclick, ...o, title: o.title || null, 'aria-label': label ? null : o.title }, label);
 
+// Drawing a panel again while a button on it is held down would lose the click. This waits until the button is let go.
+let held = false;
+const afterClick = f => {
+  if (!held) return setTimeout(f);
+  const go = () => {
+    for (const t of ['pointerup', 'pointercancel']) removeEventListener(t, go, true);
+    setTimeout(f);
+  };
+  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, go, true);
+};
+addEventListener('pointerdown', () => (held = true), true);
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => (held = false), true);
+
 const loadImg = src =>
   new Promise((ok, no) => {
     const i = new Image();
