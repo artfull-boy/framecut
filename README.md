@@ -2,6 +2,7 @@
 <h1 align="center">Framecut</h1>
 <p align="center">Free YouTube thumbnail maker for your own photos. In your browser, also without internet.</p>
 <p align="center"><a href="https://www.framecut.art/"><strong>framecut.art</strong></a></p>
+<p align="center">Made by <a href="https://iliasrais.com/">Ilias Rais</a></p>
 
 ![Templates page: one photo and two lines of text in thirty-two designs](docs/images/templates.jpg)
 

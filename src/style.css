@@ -1688,6 +1688,10 @@ dialog.wide {
   overflow: auto;
   user-select: text;
 }
+.by {
+  text-align: center;
+}
+.by a,
 .credits a {
   color: var(--accent);
 }

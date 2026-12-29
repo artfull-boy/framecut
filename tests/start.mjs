@@ -18,7 +18,14 @@ export default async t => {
   ok('the four sample photos are marked as samples', (await page.locator('#start .slot em').count()) === 4);
   await t.button('Photo credits').click();
   const borrowed = Object.values(JSON.parse(fs.readFileSync(t.root + 'sample/pics.json', 'utf8'))).filter(q => q.link).length;
-  ok('every borrowed photo is credited with a link', (await page.locator('dialog .credits a').count()) === borrowed);
+  ok(
+    'every borrowed photo is credited with a link',
+    (await page.locator('dialog .credits a:not([href*="iliasrais.com"])').count()) === borrowed,
+  );
+  ok(
+    'the maker is credited',
+    (await page.locator('#start .by a, dialog .credits a[href="https://iliasrais.com/"]').count()) === 2,
+  );
   await page.keyboard.press('Escape');
 
   // one photo is enough: the person is cut out without asking

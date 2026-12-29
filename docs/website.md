@@ -8,19 +8,23 @@
 | `/youtube-thumbnail-templates/` | All thirty-two templates and what they are good for. Each one opens in the editor. |
 | `/shorts-thumbnail-maker/` | Tall covers for Shorts, their size, and how to upload them. |
 | `/youtube-thumbnail-preview/` | A tool: any thumbnail on a phone, a computer and a TV. The code is `site/preview.js`. |
+| `/youtube-thumbnail-resizer/` | A tool: cuts any picture to the right size and saves it. The code is `site/resize.js`. |
 | `/youtube-thumbnail-size/` | All sizes, from YouTube Help, and the parts YouTube covers. |
+| `/copy-thumbnail-layout/` | What Copy a layout takes from a thumbnail and what it leaves. Opens it in the editor. |
+| `/offline-thumbnail-maker/` | Working without internet, the one file from GitHub, the licence. |
 | `/travel-vlog-thumbnails/` | Eight ideas, and what we counted on 252 thumbnails. |
 | `/arabic-thumbnail-fonts/` | Type a title and see it in thirteen Arabic fonts. |
-| `/ar/` | The same seven pages in Arabic. |
+| `/ar/` | The same ten pages in Arabic. |
 | `/app/` | The editor. |
 
 ## Change it
 
 - The text of both languages is in `site/words.mjs`. When you change it, also change the day in `CHANGED` in `site/pages.mjs`. Google reads that day in the site map.
 - `site/pages.mjs` builds the pages, the titles for search results, the links between the languages, the facts for search engines, `sitemap.xml`, `robots.txt` and the page for wrong addresses.
-- The thumbnails on the pages are made with Framecut: `npm run build`, then `node tools/site-pictures.mjs`. The word `cards` only makes the pictures that show when somebody shares a link, `features` the ones that explain Copy a layout and the moods, and `stories` leaves out the designs that are filled with the photos in `private/story`.
-- A link can open the editor with words, a template and the tall format: `/app/#a=FIRST DAY IN&b=ROME&t=map&f=tall`. All four are optional.
+- The thumbnails on the pages are made with Framecut: `npm run build`, then `node tools/site-pictures.mjs`. The word `cards` only makes the pictures that show when somebody shares a link, `features` the ones that explain Copy a layout and the moods, `layouts` the one with two copied layouts, and `stories` leaves out the designs that are filled with the photos in `private/story`.
+- A link can open the editor with words, a template and the tall format: `/app/#a=FIRST DAY IN&b=ROME&t=map&f=tall`. All four are optional. `/app/#do=copy` opens Copy a layout.
 - The icons in `site/static` are drawn by `node tools/icons.mjs`. Keep their names. Google asks for an address that does not change, and it takes days or weeks to show a new icon.
+- In Arabic, people search for ثمنيل (the English word) as well as for صورة مصغرة. Use both, the way a person would write them.
 - One page answers one question. Do not add pages that only repeat another page with a different keyword: Google calls them doorway pages and hides them.
 - Look at it: `npm run build:site`, then `npx serve dist/site`. Test it: `npm run test:site`.
 - Every push to `main` goes online through Vercel. The settings are in `vercel.json`.
@@ -34,7 +38,8 @@ Do this once. It is free.
 1. Open [Google Search Console](https://search.google.com/search-console). The domain is confirmed there with a DNS record, so there is no tag on the pages. The record has to stay.
 2. Open "Sitemaps", enter `https://www.framecut.art/sitemap.xml` and submit. "Couldn't fetch" on a new site often goes away after some days. If it stays, paste the address of the site map into the field at the top and press "Test live URL" to see what Google sees.
 3. Paste `https://www.framecut.art/` into the field at the top, and press "Request indexing". Do the same with `https://www.framecut.art/ar/` and the other pages. Google has a daily limit for this, so continue the next day if it refuses.
-4. [Bing Webmaster Tools](https://www.bing.com/webmasters) can import all of this from Search Console.
+4. Bing, Yandex and a few others use [IndexNow](https://www.indexnow.org/documentation). `.github/workflows/indexnow.yml` tells them about every change of the website. The file with the long name in `site/static` is the key for it and has to stay. Google does not take part.
+5. [Bing Webmaster Tools](https://www.bing.com/webmasters) can import all of this from Search Console.
 
 After that, look at "Performance" once a month. It shows the words people searched and the place of the site. Nobody can promise a place, and a new domain usually needs weeks or months. What helps most are links from real pages, first of all from your own YouTube channel and video descriptions.
 

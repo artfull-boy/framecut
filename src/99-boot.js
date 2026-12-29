@@ -137,7 +137,7 @@ function keepOffline() {
     } catch (e) {
       console.warn(e);
     }
-  // The website hands over what was typed or picked there: #a=small line&b=big word&t=template&f=tall
+  // The website hands over what was typed or picked there: #a=small line&b=big word&t=template&f=tall, or #do=copy to copy a layout
   const asked = new URLSearchParams(location.hash.slice(1));
   if (['a', 'b', 't', 'f'].some(k => asked.has(k))) {
     history.replaceState(null, '', location.pathname + location.search);
@@ -155,6 +155,12 @@ function keepOffline() {
   if (!ok) {
     last = snap();
     show();
+  }
+  if (asked.get('do') === 'copy') {
+    history.replaceState(null, '', location.pathname + location.search);
+    view = 'start';
+    show();
+    copyDialog();
   }
   if (location.search.includes('dev'))
     window.F = { run: async s => new (Object.getPrototypeOf(async function () {}).constructor)('X', s)(X), X };

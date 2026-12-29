@@ -7,7 +7,8 @@ import { PAGES, PATHS, WORDS } from './words.mjs';
 // Vercel sends framecut.art to www.framecut.art, so that is the address search engines should show
 const HOST = 'https://www.framecut.art',
   REPO = 'https://github.com/artfull-boy/framecut',
-  FIRST = { size: '2026-12-25', travel: '2026-12-25', fonts: '2026-12-25' }, // the day a guide went online
+  AUTHOR = { '@type': 'Person', name: 'Ilias Rais', url: 'https://iliasrais.com/' },
+  FIRST = { size: '2026-12-25', travel: '2026-12-25', fonts: '2026-12-25', offline: '2026-12-29' }, // the day a guide went online
   CHANGED = '2026-12-29', // set this when the text changes, Google reads it in sitemap.xml
   here = fileURLToPath(new URL('.', import.meta.url)),
   read = f => fs.readFileSync(here + f),
@@ -46,7 +47,7 @@ const TITLES = { Changa: 'Changa', RubikAr: 'Rubik' },
 
 const css = read('style.css').toString(),
   script = read('demo.js').toString(),
-  preview = read('preview.js').toString(),
+  TOOLS = { preview: read('preview.js').toString(), resize: read('resize.js').toString() },
   squeeze = s =>
     s
       .replace(/\/\*[^]*?\*\//g, '')
@@ -130,6 +131,7 @@ function facts(lang, page) {
       url: `${HOST}/`,
       logo: `${HOST}/icon-512.png`,
       sameAs: [REPO],
+      founder: AUTHOR,
     };
   const tool = {
     '@type': 'WebApplication',
@@ -157,13 +159,14 @@ function facts(lang, page) {
             '@type': 'WebSite',
             '@id': `${HOST}/#site`,
             name: 'Framecut',
+            alternateName: 'framecut.art',
             url: `${HOST}/`,
             inLanguage: ['en', 'ar'],
             publisher: { '@id': maker['@id'] },
           },
           { ...tool, name: 'Framecut', url: `${HOST}/app/`, screenshot: `${HOST}/img/framecut-check.webp` },
         ]
-      : page === 'preview'
+      : page in TOOLS
         ? [maker, { ...tool, name: p.h1, url, inLanguage: lang }, path]
         : page === 'templates'
           ? [
@@ -191,7 +194,7 @@ function facts(lang, page) {
               },
               path,
             ]
-          : page === 'shorts'
+          : page === 'shorts' || page === 'copy'
             ? [maker, { ...tool, name: p.h1, url: `${HOST}/app/`, inLanguage: lang }, path]
             : [
                 {
@@ -203,7 +206,7 @@ function facts(lang, page) {
                   dateModified: CHANGED,
                   inLanguage: lang,
                   mainEntityOfPage: url,
-                  author: maker,
+                  author: AUTHOR,
                   publisher: maker,
                 },
                 path,
@@ -246,7 +249,7 @@ const bodies = {
     ]
       .map(id => `<li>${picture(img(lang, 'short-' + id), `Shorts, ${design(t, id)}`, 360, 640)}</li>`)
       .join('')}</ul></section>
-<section class="wrap look"><div><h2>${p.copy}</h2><p>${p.copy_text}</p></div>${picture(img(lang, 'feature-copy'), p.copy_alt, 1200, 675)}</section>
+<section class="wrap look"><div><h2>${p.copy}</h2><p>${p.copy_text}</p><p><a href="${pathOf(lang, 'copy')}">${p.copy_link}</a></p></div>${picture(img(lang, 'feature-copy'), p.copy_alt, 1200, 675)}</section>
 <section class="wrap look"><div><h2>${p.moods}</h2><p>${p.moods_text}</p></div>${picture(img(lang, 'feature-moods'), p.moods_alt, 1200, 675)}</section>
 <section class="wrap real"><h2>${p.real}</h2><div>${p.real_text.map(x => `<p>${x}</p>`).join('')}</div></section>
 <section class="stretch"><div class="wrap"><h2>${p.arabic}</h2><p class="lead">${p.arabic_text}</p>
@@ -307,6 +310,36 @@ ${radio('screen', p.screens)}${radio('theme', p.themes)}</div>
 <div class="feed" data-screen="phone" data-theme="dark"></div>
 <script type="application/json" id="preview">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
 <article class="guide">${p.body}<p><a class="go" href="/app/">${p.fix}</a></p></article></div>`;
+  },
+  resize(t) {
+    const p = t.resize,
+      keys = (name, kind, all, on) =>
+        `<div class="pickone"><span>${name}</span><div class="switch" role="group" aria-label="${name}">${Object.entries(all)
+          .map(([k, v]) => `<button type="button" data-${kind}="${k}" aria-pressed="${k === on}">${v}</button>`)
+          .join('')}</div></div>`,
+      size = list => Object.fromEntries(list.map(s => [s.replace(' × ', 'x'), s]));
+    return `<div class="wrap"><div class="guide first"><h1>${p.h1}</h1><p class="lead">${p.lead}</p></div>
+<div class="cut"><canvas width="960" height="540" tabindex="0" role="img" aria-label="${esc(p.hint)}" hidden></canvas><label class="drop"><input type="file" accept="image/*"><span class="go">${p.choose}</span> <span>${p.drop}</span></label></div>
+<div class="tool">${keys(p.video, 'size', size(['3840 × 2160', '1920 × 1080', '1280 × 720']), '3840x2160')}${keys(p.shorts, 'size', size(['2160 × 3840', '1080 × 1920']))}${keys(p.fit, 'fit', p.fits, 'fill')}${keys(p.file, 'file', p.files, 'jpg')}</div>
+<div class="verdict" role="status" hidden></div>
+<p class="out"><a class="go save" href="#main" hidden>${p.save}</a><button type="button" class="another" hidden>${p.again}</button></p>
+<script type="application/json" id="resize">${JSON.stringify({ say: p.say }).replace(/</g, '\\u003c')}</script>
+<article class="guide">${p.body}<p>${goOn(t)}</p></article></div>`;
+  },
+  copy(t, lang) {
+    const p = t.copy,
+      go = `<p><a class="go" href="/app/#do=copy">${p.go}</a></p>`;
+    return `<div class="wrap"><div class="guide first"><h1>${p.h1}</h1><p class="lead">${p.lead}</p>${go}</div>
+${picture(img(lang, 'feature-copy'), t.home.copy_alt, 1200, 675, 'class="wide" fetchpriority="high"')}
+<article class="guide">${p.body.replace('{two}', `<figure>${picture(img(lang, 'feature-layouts'), p.two_alt, 1200, 675)}<figcaption>${p.two}</figcaption></figure>`)}${go}</article></div>`;
+  },
+  offline(t) {
+    const p = t.offline;
+    return guide(
+      t,
+      p,
+      p.body.replace('{saved}', `<figure>${picture('/img/framecut-my-thumbnails.webp', t.home.save_alt, 1200, 675)}</figure>`),
+    );
   },
   size(t, lang) {
     const p = t.size,
@@ -393,9 +426,9 @@ ${share(t, url, p.title.replace(' | Framecut', ''), desc, card(lang, page), p.h1
 <div class="end"><a href="${pathOf(other, page)}" hreflang="${other}" lang="${other}">${t.other}</a><a class="go" href="/app/" data-on="${esc(t.go_on)}">${t.open}</a></div></header>
 <main id="main">${sizes(places(bodies[page](t, lang)))}</main>
 <footer><div class="wrap"><nav aria-label="${t.guides}">${PAGES.map(k => link(k, t.names[k])).join('')}<a href="${REPO}">${t.source}</a></nav>
-<p>${t.about}</p>
+<p>${t.by} ${t.about}</p>
 <p>${t.credits}<bdi><a href="${flickr}jayneandd/4849192961">Burano</a> (jayneandd)</bdi>, <bdi><a href="${flickr}kate_williams/3036989813">Vernazza</a> (Kate Williams)</bdi>, <a href="${REPO}/blob/main/THIRD-PARTY.md">${t.credits_more}</a>${t.credits_end}</p></div></footer>
-<script type="module">${page === 'preview' ? preview : script}</script>${COUNTER}</body></html>`;
+<script type="module">${TOOLS[page] || script}</script>${COUNTER}</body></html>`;
 }
 
 const missing = `<!doctype html>
@@ -422,7 +455,9 @@ function sitemap() {
             ? [card(lang, page), ...Object.keys(t.home.designs).map(id => img(lang, 'template-' + id))]
             : page === 'shorts'
               ? [card(lang, page), ...t.shorts.ids.map(id => img(lang, 'short-' + id))]
-              : [card(lang, page)];
+              : page === 'copy'
+                ? [card(lang, page), img(lang, 'feature-copy'), img(lang, 'feature-layouts')]
+                : [card(lang, page)];
       urls.push(
         `<url><loc>${HOST}${pathOf(lang, page)}</loc><lastmod>${CHANGED}</lastmod>${[
           ...Object.keys(WORDS).map(l => [l, l]),

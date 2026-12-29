@@ -1,5 +1,13 @@
 # Changelog
 
+## Next
+
+- Three more pages on the website, in English and Arabic: a resizer that cuts any picture to the right size for YouTube, Copy a layout, and the offline and open source version.
+- The Arabic pages use the word people really search for, ثمنيل. Titles and texts for search engines are sharper in both languages.
+- A link can open Copy a layout: `/app/#do=copy`.
+- Bing and other search engines that use IndexNow hear about a changed website at once.
+- A credit for the maker on the website, in the app and in the readme.
+
 ## 7.0.0
 
 New

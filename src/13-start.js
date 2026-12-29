@@ -209,6 +209,12 @@ function startView() {
           slotBox('thing', 'Second photo', 'A dish, an object or a second place'),
         ),
         h('button', { class: 'flat small', onclick: creditsDialog }, 'Photo credits'),
+        h(
+          'small',
+          { class: 'by' },
+          'Made by ',
+          h('a', { href: 'https://iliasrais.com/', target: '_blank', rel: 'noopener' }, 'Ilias Rais'),
+        ),
       ),
     ),
     h(

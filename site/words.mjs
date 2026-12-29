@@ -5,7 +5,10 @@ export const PATHS = {
   templates: 'youtube-thumbnail-templates/',
   shorts: 'shorts-thumbnail-maker/',
   preview: 'youtube-thumbnail-preview/',
+  resize: 'youtube-thumbnail-resizer/',
   size: 'youtube-thumbnail-size/',
+  copy: 'copy-thumbnail-layout/',
+  offline: 'offline-thumbnail-maker/',
   travel: 'travel-vlog-thumbnails/',
   fonts: 'arabic-thumbnail-fonts/',
 };
@@ -25,23 +28,27 @@ const en = {
     home: 'YouTube thumbnail maker',
     templates: 'YouTube thumbnail templates',
     shorts: 'Shorts thumbnail maker',
-    preview: 'YouTube thumbnail preview',
+    preview: 'YouTube thumbnail preview and tester',
+    resize: 'YouTube thumbnail resizer',
     size: 'YouTube thumbnail size',
+    copy: 'Copy a thumbnail layout',
+    offline: 'Offline thumbnail maker',
     travel: 'Travel vlog thumbnails',
     fonts: 'Arabic fonts for thumbnails',
   },
   guides: 'Tools and guides',
   source: 'Source code',
+  by: 'Made by <a href="https://iliasrais.com/">Ilias Rais</a>.',
   about: 'Framecut is a free online thumbnail maker for people who film themselves. It is not connected to YouTube or Google.',
   credits: 'Photos: ',
   credits_more: 'and all others',
   credits_end: ', CC BY 2.0, with titles and cutouts added. The people and many of the places were made with AI.',
   checked: 'Checked in December 2026',
   home: {
-    title: 'Free YouTube Thumbnail Maker and Generator Online | Framecut',
-    desc: 'Free thumbnail maker for YouTube. Add your photo, write two lines and get 32 thumbnails you can edit. No sign up, no watermark, nothing is uploaded.',
+    title: 'YouTube Thumbnail Maker Online: Free, No Sign Up | Framecut',
+    desc: 'Free online thumbnail maker and generator. Add your photo, write two lines and get 32 thumbnails you can edit. No login, no watermark, nothing is uploaded.',
     h1: 'Free YouTube thumbnail maker that keeps your real face',
-    lead: 'Add one photo of you and write two short lines. This online thumbnail generator fills 32 designs with them. Pick one and change whatever you want. No sign up, no watermark.',
+    lead: 'Add one photo of you and write two short lines. This online thumbnail generator fills 32 designs with them. Pick one and change whatever you want. No sign up, no login, no watermark.',
     demo: 'Try your title',
     small: 'Small line',
     big: 'Big word',
@@ -104,6 +111,7 @@ const en = {
       'Drop a screenshot of it into Framecut. It reads where the face and the words are, how big they are and which colors they have. Then it builds the same arrangement with your own photo and your own words. Nothing of the other picture ends up in yours.',
     copy_alt:
       'Copy a layout in Framecut: the found face and title in a thumbnail, and the same arrangement with another person and other words',
+    copy_link: 'How copying a layout works',
     moods: 'One click, another mood',
     moods_text:
       'Golden hour, cinema, night, neon, or everything gray except you. Eleven moods change the light and the color of the place, while your skin stays natural. You see all of them on your own thumbnail before you choose.',
@@ -132,12 +140,12 @@ const en = {
     faq: 'Questions',
     questions: [
       [
-        'Is this thumbnail maker really free?',
-        'Yes. There is no account, no watermark and no limit on how many thumbnails you export.',
+        'Is this thumbnail maker really free, without login?',
+        'Yes. There is no account, no trial, no watermark and no limit on how many thumbnails you export. You open the editor and start.',
       ],
       [
         'Do I have to install something?',
-        'No. It works online in Chrome, Edge, Firefox and Safari. If you like to work without internet, open it once, export a thumbnail, and from then on it also works offline.',
+        'No. It works online in Chrome, Edge, Firefox and Safari. If you like to work without internet, open it once, export a thumbnail, and from then on it also works offline. <a href="{offline}">More about the offline thumbnail maker</a>',
       ],
       [
         'Are my photos uploaded?',
@@ -169,7 +177,10 @@ const en = {
       templates: '32 templates, sorted by the kind of video they fit. One click opens them in the editor.',
       shorts: 'Covers in 9:16 for YouTube Shorts, and how to put them on your Short.',
       preview: 'Look at any thumbnail on a phone, a computer and a TV before you publish it.',
+      resize: 'Any picture in the exact size for YouTube. You decide which part stays.',
       size: 'Pixels, megabytes and shapes for videos, Shorts and podcasts.',
+      copy: 'A screenshot of a thumbnail you like becomes a layout for your own photo.',
+      offline: 'Without internet and without an account, in the browser or as one file. Open source.',
       travel: 'Eight ideas, and what 252 thumbnails of big channels have in common.',
       fonts: 'Type your title and compare thirteen free Arabic fonts.',
     },
@@ -292,10 +303,10 @@ const en = {
 <p>In the editor you switch between "Video 16:9" and "Short 9:16". Your photo and your words stay, and every design is built again for the other shape. Start with the <a href="{home}">YouTube thumbnail maker</a> or look at <a href="{templates}">all templates</a>.</p>`,
   },
   preview: {
-    title: 'YouTube Thumbnail Preview: Phone, Computer and TV | Framecut',
-    desc: 'Free YouTube thumbnail preview. Choose a picture and see it between other videos on a phone, a computer and a TV, light and dark. Nothing is uploaded.',
-    h1: 'YouTube thumbnail preview: phone, computer and TV',
-    lead: 'Choose your thumbnail and look at it between other videos, light and dark, in the size people really see. The picture stays on your device and is not uploaded.',
+    title: 'YouTube Thumbnail Preview and Tester: Phone, PC, TV | Framecut',
+    desc: 'Free YouTube thumbnail tester. Choose a picture and see it between other videos on a phone, a computer and a TV, light and dark. Nothing is uploaded.',
+    h1: 'YouTube thumbnail preview and tester',
+    lead: 'Choose your thumbnail and look at it between other videos on a phone, a computer and a TV, light and dark, in the size people really see. The picture stays on your device and is not uploaded.',
     choose: 'Choose a thumbnail',
     drop: 'or drop it here',
     again: 'Choose another one',
@@ -342,7 +353,52 @@ const en = {
 <h2>Preview first, test later</h2>
 <p>A preview shows what people will see. It cannot tell you how many of them will click, and no tool can. When the video is online, YouTube can <a href="https://support.google.com/youtube/answer/13861714">compare up to three thumbnails</a> with real viewers and keep the one that makes people watch longer.</p>
 <h2>Something looks wrong?</h2>
-<p>If the title is too small or your face disappears, build it again in a minute: open the <a href="{home}">free YouTube thumbnail maker</a>, add your photo, and pick one of the <a href="{templates}">templates</a>. If only the file is wrong, see <a href="{size}">the right size for a YouTube thumbnail</a>.</p>`,
+<p>If the title is too small or your face disappears, build it again in a minute: open the <a href="{home}">free YouTube thumbnail maker</a>, add your photo, and pick one of the <a href="{templates}">templates</a>. If only the size is wrong, put it right with the <a href="{resize}">thumbnail resizer</a>.</p>`,
+  },
+  resize: {
+    title: 'YouTube Thumbnail Resizer: 1280 × 720, 4K, Shorts | Framecut',
+    desc: 'Resize any picture for YouTube in your browser: 3840 × 2160, 1920 × 1080, 1280 × 720 or a Shorts cover. You choose what stays. Free, nothing is uploaded.',
+    h1: 'YouTube thumbnail resizer',
+    lead: 'Choose any picture and save it in the exact size of a YouTube thumbnail. You decide which part stays. The picture never leaves your device.',
+    choose: 'Choose a picture',
+    drop: 'or drop it here',
+    again: 'Another picture',
+    hint: 'Drag the picture to choose which part stays. The arrow keys work too.',
+    video: 'Video',
+    shorts: 'Shorts',
+    fit: 'Shape',
+    fits: { fill: 'Cut to fill', all: 'Show everything' },
+    file: 'File',
+    files: { jpg: 'JPG', png: 'PNG', small: 'JPG under 2 MB' },
+    save: 'Save the picture',
+    say: {
+      ready: 'Ready: {W} × {H} pixels, {mb} MB.',
+      soft: 'Your picture is only {w} × {h} pixels. A larger size does not add detail to it.',
+      heavy: 'This is more than 50 MB, the limit of YouTube. Choose JPG.',
+      bad: 'This file is not a picture that the browser can open.',
+    },
+    body: `
+<h2>Which size should you choose?</h2>
+<ul>
+<li><strong>3840 × 2160</strong> is what YouTube recommends for videos. Choose it when the photo comes from a camera or a new phone.</li>
+<li><strong>1920 × 1080</strong> fits screenshots and frames from a Full HD video.</li>
+<li><strong>1280 × 720</strong> is still fine for YouTube, and many other websites ask for exactly this size.</li>
+<li><strong>2160 × 3840</strong> is for the cover of a Short.</li>
+</ul>
+<p>All numbers and their source are on the page about <a href="{size}">YouTube thumbnail size</a>.</p>
+<h2>Cut it, or show everything?</h2>
+<p>"Cut to fill" uses the whole frame. Drag the picture until your face is where it should be, and keep the bottom right corner free, because YouTube prints the length of the video there.</p>
+<p>"Show everything" keeps the whole picture and puts a soft copy of it behind. That helps with a tall photo or a screenshot that must not lose its edges. The face gets smaller that way, so cut it when a face is the main thing.</p>
+<h2>How heavy may the file be?</h2>
+<p>YouTube takes thumbnails of <a href="https://support.google.com/youtube/answer/72431">up to 50 MB</a>. For a long time it was 2 MB, and other websites often still ask for that. "JPG under 2 MB" lowers the quality only as far as it has to. PNG keeps every pixel, but with a photo the file gets many times heavier.</p>
+<h2>Why a thumbnail looks blurry</h2>
+<ul>
+<li>The photo is small. No resizer can bring back detail that is not there.</li>
+<li>It was sent with a chat app, which makes photos smaller. Take the original from the phone or the camera.</li>
+<li>It is a screenshot of a video that was playing in low quality.</li>
+</ul>
+<h2>The right size is only the start</h2>
+<p>A photo with the right number of pixels is not a thumbnail yet. Add a title, cut yourself out and pick a design in the <a href="{home}">free YouTube thumbnail maker</a>. Then see it between other videos in the <a href="{preview}">thumbnail preview</a>.</p>`,
   },
   size: {
     title: 'YouTube Thumbnail Size 2026: Pixels, MB and Shorts | Framecut',
@@ -373,7 +429,14 @@ const en = {
 <ul>
 <li>Export as JPG in place of PNG. With photos you will hardly see a difference, and the file is many times smaller.</li>
 <li>Stay at 1920 × 1080 if your photo is not larger than that anyway.</li>
+<li>Or let the <a href="{resize}">thumbnail resizer</a> do it: it cuts any picture to the right size and can keep the file under 2 MB.</li>
 </ul>
+<h2>How to put the thumbnail on your video</h2>
+<ol>
+<li>Open YouTube Studio, choose Content and open your video.</li>
+<li>Under "Thumbnail", press "Upload file" and choose your picture.</li>
+<li>Press Save. It can take some time until everybody sees the new picture.</li>
+</ol>
 <h2>Make one in the right size</h2>
 <p><a href="{app}">Open the editor</a>, add your photo and two lines, and choose the size next to "Export PNG". It offers 3840 × 2160, 1920 × 1080 and 1280 × 720, and the same for Shorts covers. It is free and your photo is not uploaded.</p>`,
     corner_alt: 'A YouTube thumbnail with the bottom right corner marked, where the length of the video is printed',
@@ -382,6 +445,72 @@ const en = {
     tiny_alt: 'The same YouTube thumbnail at 168 pixels wide',
     phone: '360 pixels wide',
     side: '168 pixels wide',
+  },
+  copy: {
+    title: 'Copy a YouTube Thumbnail Layout With Your Own Photo | Framecut',
+    desc: 'Saw a thumbnail you like? Drop in a screenshot and get the same layout with your own photo and your own words. Free, no sign up, nothing is uploaded.',
+    h1: 'Copy a YouTube thumbnail layout, with your own photo',
+    lead: 'Drop in a screenshot of a thumbnail you like. Framecut reads where the face and the words are, and builds the same arrangement with your photo and your words.',
+    go: 'Copy a layout',
+    two: 'Above: two layouts somebody liked. Below: both of them with another photo.',
+    two_alt: 'Two YouTube thumbnails, and under each one the same layout with another person and other words',
+    body: `
+<h2>How it works</h2>
+<ol>
+<li>Make a screenshot of the thumbnail, or save the picture.</li>
+<li>Open <a href="/app/#do=copy">Copy a layout</a> and drop it in. You can also paste it.</li>
+<li>Look at the boxes: one for the face, one for the title, one for a small second line. If something was read wrong, drag the box or pull its corner.</li>
+<li>Press "Use this layout". Your photo and your words are in it, and every part is a normal layer that you can change.</li>
+</ol>
+{two}
+<h2>What it takes, and what it leaves</h2>
+<table class="pair">
+<thead><tr><th scope="col">It takes</th><th scope="col">It leaves</th></tr></thead>
+<tbody>
+<tr><td>Where the face is and how big it is</td><td>The person and the photo</td></tr>
+<tr><td>Where the title is, how big, on how many lines</td><td>The words</td></tr>
+<tr><td>The colors of the letters, and if they stand on a box</td><td>Logos and drawings</td></tr>
+<tr><td>Light or dark, a photo or a plain color behind</td><td>Everything else in the picture</td></tr>
+</tbody></table>
+<h2>When it is difficult</h2>
+<p>It looks for one face and up to two pieces of text. A picture with three people, ten small words or handwriting is hard to read, and then you move the boxes yourself. That takes a few seconds, and you see the result next to it while you drag.</p>
+<h2>Is that allowed?</h2>
+<p>An arrangement such as "face on the right, two big words on the left" is shared by thousands of channels. The photo, the drawings and the logo of another channel are not yours, and Framecut does not put them into your picture.</p>
+<p>Do not copy a whole channel. YouTube <a href="https://support.google.com/youtube/answer/2801947">does not allow</a> channels that take over the profile picture, the banner or the colors of another one so that people mix them up. This is how we read the rule. It is not legal advice.</p>
+<h2>Learn from it, do not repeat it</h2>
+<ul>
+<li><strong>Look outside your topic.</strong> A layout from a cooking channel can be new for travel videos.</li>
+<li><strong>Ask why it works.</strong> Is it the big face, the one word, the empty space? Keep that, and change the rest.</li>
+<li><strong>Make three.</strong> YouTube can test up to three thumbnails for one video. Three different layouts teach you more than three colors.</li>
+</ul>
+<h2>No example at hand?</h2>
+<p>Start with one of the <a href="{templates}">32 templates</a>, or read <a href="{travel}">what big travel channels do</a>. When you are done, look at your thumbnail in the <a href="{preview}">preview</a>.</p>`,
+  },
+  offline: {
+    title: 'Offline Thumbnail Maker: Free, Open Source, No Login | Framecut',
+    desc: 'A thumbnail maker that works without internet and without an account. Use it in the browser or keep it as one file. Open source, and your photos stay with you.',
+    h1: 'Offline thumbnail maker, free and open source',
+    lead: 'Make YouTube thumbnails on a plane, in a tent or behind a slow hotel connection. Framecut runs in your browser, needs no account, and your photos never leave your device.',
+    body: `
+<h2>Two ways to work without internet</h2>
+<h3>In the browser</h3>
+<p><a href="{app}">Open the editor</a> once and export one thumbnail. Now your browser has everything it needs. The next time, the same address opens without a connection. You can also install it from the menu of the browser, so it gets its own icon.</p>
+<h3>As one file</h3>
+<p>Download <a href="https://github.com/artfull-boy/framecut/releases/latest">Framecut.html from GitHub</a>. It is one file of about 80 MB. Put it on your computer or on a USB stick and open it with Chrome, Edge, Firefox or Safari. There is nothing to install. The file comes with every release, so the website can be a little newer.</p>
+<h2>What works offline</h2>
+<p>All of it: cutting you out of the photo, the 32 templates, Arabic and Latin fonts, emoji, flags, the world map, your earlier thumbnails, and the export up to 3840 × 2160 pixels. You only need a connection to open the website for the first time, and to upload the finished thumbnail to YouTube.</p>
+<h2>No account. So where are my thumbnails?</h2>
+<p>In your browser, on your own device, with a history by day and projects for each series. If you clear the data of the browser, they are gone, so save a backup file now and then. The same file moves your work to another computer.</p>
+{saved}
+<h2>Check it yourself</h2>
+<p>Turn off the Wi-Fi, add a photo and export. It works, because nothing has to be sent. The page also carries a rule that makes the browser refuse connections to other addresses. The website counts visits and measures how fast it loads, without cookies. The downloaded file does not even do that.</p>
+<h2>Open source</h2>
+<p>The <a href="https://github.com/artfull-boy/framecut">whole code is on GitHub</a> under the AGPL 3.0 licence. You can read it, change it and use it for free. If you publish a changed version, also as a website, you have to publish your changes too. Fonts, emoji, photos and the models for the cutout have licences of their own, and <a href="https://github.com/artfull-boy/framecut/blob/main/THIRD-PARTY.md">this list</a> names them.</p>
+<h2>AI that does not draw</h2>
+<p>Framecut uses AI for one job: it decides which pixels of your photo are you, so the background can go. It runs on your device. It does not draw faces, hands or letters, so you look like you.</p>
+<h2>When something else fits better</h2>
+<p>If several people have to work on one design at the same time, or you need a large library of stock photos, an online service with accounts is the better choice. Framecut is for one person with their own photos who wants a good thumbnail quickly.</p>
+<p>Go on with the <a href="{templates}">templates</a>, the <a href="{shorts}">Shorts thumbnail maker</a> or the <a href="{resize}">resizer</a>.</p>`,
   },
   travel: {
     title: 'Travel Vlog Thumbnails: 8 Ideas and What We Counted | Framecut',
@@ -398,6 +527,8 @@ const en = {
 <p>The pattern behind most of them is simple: one person, one place and at most one short line. We counted by eye in December 2026. It shows what these channels do. It does not prove that this is the reason they get views.</p>
 <h2>Eight ideas for your next trip</h2>
 {ideas}
+<h2>Show the way on a map</h2>
+<p>A map answers "where is that?" before anybody asks. For one country, use <a href="/app/#t=map">On the map</a>: the country is filled with color and the flag stands beside you. For a road trip or a flight, use <a href="/app/#t=route">The journey</a>: choose where you started and where you end, and the line is drawn for you. Leave out the names of cities, nobody can read them on a phone.</p>
 <h2>Five things to check before you upload</h2>
 <ol>
 <li>Your face is large and looks at the camera, or at the thing the video is about.</li>
@@ -491,26 +622,30 @@ const ar = {
   skip: 'انتقل إلى النص',
   menu: { templates: 'قوالب', shorts: 'أغلفة Shorts', preview: 'معاينة', size: 'المقاسات' },
   names: {
-    home: 'صانع صور مصغرة ليوتيوب',
-    templates: 'قوالب صور مصغرة ليوتيوب',
-    shorts: 'صور مصغرة لفيديوهات Shorts',
-    preview: 'معاينة الصورة المصغرة',
-    size: 'مقاس الصورة المصغرة ليوتيوب',
+    home: 'صانع ثمنيل يوتيوب',
+    templates: 'قوالب ثمنيل يوتيوب',
+    shorts: 'صورة مصغرة لفيديوهات Shorts',
+    preview: 'معاينة الثمنيل قبل النشر',
+    resize: 'تغيير حجم الصورة المصغرة',
+    size: 'مقاس ثمنيل يوتيوب',
+    copy: 'انسخ ترتيب ثمنيل أعجبك',
+    offline: 'برنامج ثمنيل بدون إنترنت',
     travel: 'صور مصغرة لفلوقات السفر',
-    fonts: 'خطوط عربية للصور المصغرة',
+    fonts: 'خطوط عربية للثمنيل',
   },
   guides: 'أدوات وأدلة',
   source: 'الكود المصدري',
-  about: 'Framecut صانع صور مصغرة مجاني على الإنترنت لمن يصوّرون أنفسهم. لا علاقة له بشركة YouTube أو Google.',
+  by: 'من تطوير <a href="https://iliasrais.com/" hreflang="en">Ilias Rais</a>.',
+  about: 'Framecut صانع صور مصغرة (ثمنيل) مجاني على الإنترنت لمن يصوّرون أنفسهم. لا علاقة له بشركة YouTube أو Google.',
   credits: 'الصور: ',
   credits_more: 'وكل الصور الأخرى',
   credits_end: '، برخصة CC BY 2.0 مع إضافة العناوين والقص. الأشخاص وكثير من الأماكن مصنوعة بالذكاء الاصطناعي.',
   checked: 'تمت المراجعة في ديسمبر 2026',
   home: {
-    title: 'صانع صور مصغرة يوتيوب مجاني اون لاين بدون علامة مائية | Framecut',
-    desc: 'تصميم صورة مصغرة لليوتيوب مجانًا: أضف صورتك واكتب سطرين واحصل على 32 تصميمًا قابلًا للتعديل بخطوط عربية واضحة. بدون تسجيل وبدون رفع صورك.',
-    h1: 'صانع صور مصغرة ليوتيوب مجاني بوجهك الحقيقي',
-    lead: 'أضف صورة واحدة لك واكتب سطرين قصيرين، فيمتلئ بهما 32 تصميمًا. اختر واحدًا وغيّر فيه ما تريد. يعمل اون لاين، بدون تسجيل وبدون علامة مائية.',
+    title: 'تصميم ثمنيل يوتيوب مجانًا اون لاين: صانع صور مصغرة | Framecut',
+    desc: 'صانع ثمنيل يوتيوب مجاني: أضف صورتك واكتب سطرين واحصل على 32 صورة مصغرة قابلة للتعديل بخطوط عربية واضحة. بدون تسجيل وبدون علامة مائية وبدون رفع صورك.',
+    h1: 'تصميم ثمنيل يوتيوب مجانًا وبوجهك الحقيقي',
+    lead: 'أضف صورة واحدة لك واكتب سطرين قصيرين، فتحصل على 32 صورة مصغرة جاهزة للتعديل. اختر واحدة وغيّر فيها ما تريد. يعمل اون لاين، بدون تسجيل وبدون علامة مائية.',
     demo: 'جرّب عنوانك',
     small: 'السطر الصغير',
     big: 'الكلمة الكبيرة',
@@ -571,6 +706,7 @@ const ar = {
     copy_text:
       'ضع لقطة شاشة منها في Framecut. يقرأ أين الوجه وأين الكلام، وما حجمهما وما ألوانهما، ثم يبني الترتيب نفسه بصورتك وكلامك. ولا ينتقل أي جزء من تلك الصورة إلى صورتك.',
     copy_alt: 'نسخ الترتيب في Framecut: الوجه والعنوان اللذان وُجدا في صورة مصغرة، والترتيب نفسه بشخص آخر وكلام آخر',
+    copy_link: 'كيف يعمل نسخ الترتيب',
     moods: 'نقرة واحدة وأجواء أخرى',
     moods_text:
       'ساعة الغروب أو السينما أو الليل أو النيون، أو كل شيء رمادي إلا أنت. أحد عشر جوًا تغيّر ضوء المكان ولونه وتبقى بشرتك طبيعية. وتراها كلها على صورتك قبل أن تختار.',
@@ -589,7 +725,7 @@ const ar = {
     save_text:
       'سجل مرتب حسب الأيام، ومشاريع لكل رحلة أو سلسلة، ونسخ سابقة من كل صورة مصغرة. كل ذلك يحفظه متصفحك على جهازك. وملف نسخة احتياطية واحد ينقله إلى جهاز آخر.',
     save_alt: 'صفحة صوري المصغرة في Framecut وفيها تسع صور لفلوقات سفر مرتبة حسب اليوم والمشروع',
-    how: 'كيف تصمم صورة مصغرة ليوتيوب اون لاين',
+    how: 'كيف تصمم ثمنيل يوتيوب اون لاين',
     steps: [
       ['أضف صورتك.', 'الأفضل صورة وجهك فيها كبير وواضح. نقرة واحدة تقصك من الخلفية.'],
       ['اكتب سطرين قصيرين.', 'سطر صغير وكلمة كبيرة. من كلمتين إلى أربع كلمات تبقى مقروءة على الهاتف.'],
@@ -598,10 +734,17 @@ const ar = {
     ],
     faq: 'أسئلة شائعة',
     questions: [
-      ['هل صانع الصور المصغرة هذا مجاني فعلًا؟', 'نعم. لا حساب ولا علامة مائية ولا حد لعدد الصور التي تصدّرها.'],
+      [
+        'ما هو الثمنيل؟',
+        'الثمنيل أو الثامبنيل هو الصورة المصغرة التي يراها الناس قبل أن يفتحوا الفيديو. الكلمة من الإنجليزية thumbnail، أي ظفر الإبهام، لأن الصورة تظهر صغيرة جدًا. لهذا يحتاج الثمنيل وجهًا كبيرًا وكلمات قليلة.',
+      ],
+      [
+        'هل صانع الثمنيل هذا مجاني فعلًا وبدون تسجيل؟',
+        'نعم. لا حساب ولا فترة تجريبية ولا علامة مائية ولا حد لعدد الصور التي تصدّرها. تفتح المحرر وتبدأ.',
+      ],
       [
         'هل أحتاج إلى تثبيت برنامج؟',
-        'لا. يعمل اون لاين في Chrome وEdge وFirefox وSafari. وإذا أردت العمل بدون إنترنت فافتحه مرة واحدة وصدّر صورة، وبعدها يعمل بدون اتصال أيضًا.',
+        'لا. يعمل اون لاين في Chrome وEdge وFirefox وSafari. وإذا أردت العمل بدون إنترنت فافتحه مرة واحدة وصدّر صورة، وبعدها يعمل بدون اتصال أيضًا. <a href="{offline}">المزيد عن العمل بدون إنترنت</a>',
       ],
       [
         'هل تُرفع صوري إلى الإنترنت؟',
@@ -631,16 +774,19 @@ const ar = {
       templates: '32 قالبًا مرتبة حسب نوع الفيديو. نقرة واحدة تفتحها في المحرر.',
       shorts: 'أغلفة بمقاس 9:16 لفيديوهات YouTube Shorts، وكيف تضعها على الفيديو.',
       preview: 'شاهد أي صورة مصغرة على الهاتف والكمبيوتر والتلفاز قبل النشر.',
+      resize: 'أي صورة بالمقاس الصحيح ليوتيوب، وأنت تختار الجزء الذي يبقى.',
       size: 'البكسل والميغابايت والنسب للفيديوهات وShorts والبودكاست.',
+      copy: 'لقطة شاشة من ثمنيل أعجبك تصبح ترتيبًا لصورتك وكلامك.',
+      offline: 'بدون إنترنت وبدون حساب، في المتصفح أو كملف واحد. مفتوح المصدر.',
       travel: 'ثماني أفكار، وما تشترك فيه 252 صورة مصغرة من قنوات كبيرة.',
       fonts: 'اكتب عنوانك وقارن بين ثلاثة عشر خطًا عربيًا مجانيًا.',
     },
-    last: 'الفيديو القادم يحتاج صورة مصغرة',
+    last: 'الفيديو القادم يحتاج ثمنيل',
   },
   templates: {
-    title: 'قوالب صور مصغرة يوتيوب: 32 قالبًا مجانيًا للتعديل | Framecut',
-    desc: '32 قالبًا مجانيًا لصور يوتيوب المصغرة: فلوقات وسفر وطعام وتحديات ومراجعات. اختر قالبًا وأضف صورتك وكلامك ثم صدّرها. بدون تسجيل.',
-    h1: 'قوالب صور مصغرة ليوتيوب، مجانية وقابلة للتعديل بالكامل',
+    title: 'قوالب ثمنيل يوتيوب: 32 صورة مصغرة جاهزة للتعديل | Framecut',
+    desc: '32 قالب ثمنيل مجاني لصور يوتيوب المصغرة: فلوقات وسفر وطعام وتحديات ومراجعات. اختر قالبًا وأضف صورتك وكلامك ثم صدّرها. بدون تسجيل.',
+    h1: 'قوالب ثمنيل يوتيوب مجانية وجاهزة للتعديل',
     lead: '32 قالبًا للفلوقات والسفر والطعام والتحديات والمراجعات. انقر على أحدها فيُفتح في المحرر. القالب مكوّن من طبقات عادية، فتستطيع تحريك كل جزء أو تغييره أو حذفه. بدون تسجيل وبدون علامة مائية.',
     use: 'استخدم هذا القالب',
     groups: [
@@ -721,9 +867,9 @@ const ar = {
 <p>نعم. كل القوالب موجودة أيضًا بالمقاس الطولي 9:16. شاهد صفحة <a href="{shorts}">الصور المصغرة لفيديوهات Shorts</a>. وقبل الرفع انظر إلى صورتك في <a href="{preview}">معاينة الصورة المصغرة</a>.</p>`,
   },
   shorts: {
-    title: 'صورة مصغرة لفيديو شورتس: أغلفة 9:16 مجانًا | Framecut',
+    title: 'صورة مصغرة شورتس: تصميم ثمنيل Shorts بمقاس 9:16 | Framecut',
     desc: 'صمّم صورة مصغرة لفيديوهات يوتيوب شورتس من صورتك وسطرين من الكلام. تصاميم طولية 9:16 حتى 2160 × 3840 بكسل، مجانًا وبدون تسجيل وبدون علامة مائية.',
-    h1: 'صورة مصغرة لفيديو شورتس بمقاس 9:16',
+    h1: 'صورة مصغرة لفيديو شورتس: ثمنيل بمقاس 9:16',
     lead: 'اصنع غلافًا لفيديو Shorts من صورتك وسطرين من الكلام. التصاميم مبنية للشكل الطولي، وتصدّرها حتى 2160 × 3840 بكسل، وهو المقاس الذي ينصح به يوتيوب.',
     go: 'اصنع غلاف Shorts',
     alt: 'صورة مصغرة لفيديو Shorts',
@@ -753,9 +899,9 @@ const ar = {
 <p>في المحرر تنتقل بين "Video 16:9" و"Short 9:16". صورتك وكلامك يبقيان، وكل تصميم يُبنى من جديد للشكل الآخر. ابدأ من <a href="{home}">صانع الصور المصغرة ليوتيوب</a> أو شاهد <a href="{templates}">كل القوالب</a>.</p>`,
   },
   preview: {
-    title: 'معاينة الصورة المصغرة يوتيوب على الهاتف والتلفاز | Framecut',
-    desc: 'معاينة مجانية للصورة المصغرة: اختر صورتك وشاهدها بين فيديوهات أخرى على الهاتف والكمبيوتر والتلفاز، في الوضع الداكن والفاتح. صورتك لا تُرفع.',
-    h1: 'معاينة الصورة المصغرة ليوتيوب قبل النشر',
+    title: 'معاينة الصورة المصغرة يوتيوب: جرّب الثمنيل قبل نشره | Framecut',
+    desc: 'معاينة مجانية للثمنيل: اختر صورتك وشاهدها بين فيديوهات أخرى على الهاتف والكمبيوتر والتلفاز، في الوضع الداكن والفاتح. صورتك لا تُرفع.',
+    h1: 'معاينة الصورة المصغرة ليوتيوب: جرّب الثمنيل قبل نشره',
     lead: 'اختر صورتك المصغرة وشاهدها بين فيديوهات أخرى، في الوضع الداكن والفاتح، وبالحجم الذي يراه الناس فعلًا. تبقى الصورة على جهازك ولا تُرفع.',
     choose: 'اختر صورة مصغرة',
     drop: 'أو أفلتها هنا',
@@ -803,13 +949,58 @@ const ar = {
 <h2>عاين أولًا ثم اختبر</h2>
 <p>المعاينة تُظهر ما سيراه الناس. لا تستطيع أن تخبرك كم منهم سينقر، ولا توجد أداة تستطيع ذلك. بعد نشر الفيديو يمكن ليوتيوب أن <a href="https://support.google.com/youtube/answer/13861714?hl=ar">يقارن حتى ثلاث صور مصغرة</a> مع مشاهدين حقيقيين ويُبقي الصورة التي تجعل الناس يشاهدون مدة أطول.</p>
 <h2>هناك شيء لا يعجبك؟</h2>
-<p>إذا كان العنوان صغيرًا أو اختفى وجهك، فأعد بناءها في دقيقة: افتح <a href="{home}">صانع الصور المصغرة ليوتيوب</a>، وأضف صورتك، واختر أحد <a href="{templates}">القوالب</a>. وإذا كانت المشكلة في الملف فقط فراجع <a href="{size}">المقاس الصحيح للصورة المصغرة</a>.</p>`,
+<p>إذا كان العنوان صغيرًا أو اختفى وجهك، فأعد بناءها في دقيقة: افتح <a href="{home}">صانع الصور المصغرة ليوتيوب</a>، وأضف صورتك، واختر أحد <a href="{templates}">القوالب</a>. وإذا كانت المشكلة في المقاس فقط فاستخدم <a href="{resize}">أداة تغيير الحجم</a>.</p>`,
+  },
+  resize: {
+    title: 'تغيير حجم الصورة المصغرة ليوتيوب 1280 × 720 و4K | Framecut',
+    desc: 'غيّر حجم أي صورة لتناسب يوتيوب داخل متصفحك: 3840 × 2160 أو 1920 × 1080 أو 1280 × 720 أو غلاف Shorts. أنت تختار ما يبقى. مجانًا وبدون رفع الصورة.',
+    h1: 'تغيير حجم الصورة المصغرة ليوتيوب',
+    lead: 'اختر أي صورة واحفظها بمقاس الثمنيل الصحيح في يوتيوب. أنت تقرر أي جزء يبقى. والصورة لا تغادر جهازك.',
+    choose: 'اختر صورة',
+    drop: 'أو أفلتها هنا',
+    again: 'صورة أخرى',
+    hint: 'اسحب الصورة لتختار الجزء الذي يبقى. أسهم لوحة المفاتيح تعمل أيضًا.',
+    video: 'فيديو',
+    shorts: 'Shorts',
+    fit: 'الشكل',
+    fits: { fill: 'قص لملء الإطار', all: 'إظهار الصورة كاملة' },
+    file: 'الملف',
+    files: { jpg: 'JPG', png: 'PNG', small: 'JPG أقل من 2 ميغابايت' },
+    save: 'احفظ الصورة',
+    say: {
+      ready: 'جاهزة: {W} × {H} بكسل، {mb} ميغابايت.',
+      soft: 'صورتك {w} × {h} بكسل فقط. المقاس الأكبر لا يضيف إليها تفاصيل.',
+      heavy: 'الملف أكبر من 50 ميغابايت، وهو حد يوتيوب. اختر JPG.',
+      bad: 'هذا الملف ليس صورة يستطيع المتصفح فتحها.',
+    },
+    body: `
+<h2>أي مقاس تختار؟</h2>
+<ul>
+<li><strong>3840 × 2160</strong> هو المقاس الذي ينصح به يوتيوب للفيديوهات. اختره إذا كانت الصورة من كاميرا أو هاتف حديث.</li>
+<li><strong>1920 × 1080</strong> يناسب لقطات الشاشة واللقطات المأخوذة من فيديو Full HD.</li>
+<li><strong>1280 × 720</strong> ما زال كافيًا ليوتيوب، ومواقع كثيرة أخرى تطلب هذا المقاس بالضبط.</li>
+<li><strong>2160 × 3840</strong> لغلاف فيديو Shorts.</li>
+</ul>
+<p>كل الأرقام ومصدرها في صفحة <a href="{size}">مقاس ثمنيل يوتيوب</a>.</p>
+<h2>هل تقص الصورة أم تُظهرها كاملة؟</h2>
+<p>خيار "قص لملء الإطار" يستخدم المساحة كلها. اسحب الصورة حتى يصبح وجهك في مكانه، واترك الزاوية السفلية اليمنى فارغة لأن يوتيوب يكتب فيها مدة الفيديو.</p>
+<p>خيار "إظهار الصورة كاملة" لا يقص شيئًا، ويضع خلف الصورة نسخة ضبابية منها. هذا مفيد لصورة طولية أو لقطة شاشة لا تريد أن تفقد أطرافها. لكن الوجه يصبح أصغر، فاختر القص عندما يكون الوجه هو الأهم.</p>
+<h2>كم يمكن أن يكون حجم الملف؟</h2>
+<p>يقبل يوتيوب صورًا مصغرة <a href="https://support.google.com/youtube/answer/72431?hl=ar">حتى 50 ميغابايت</a>. كان الحد لسنوات 2 ميغابايت، ومواقع أخرى ما زالت تطلب ذلك. خيار "JPG أقل من 2 ميغابايت" يخفض الجودة بالقدر اللازم فقط. أما PNG فيحفظ كل بكسل، لكن ملف الصورة الفوتوغرافية يصبح أثقل بمرات كثيرة.</p>
+<h2>لماذا تبدو الصورة المصغرة ضبابية؟</h2>
+<ul>
+<li>الصورة الأصلية صغيرة. لا توجد أداة تعيد تفاصيل غير موجودة.</li>
+<li>أُرسلت الصورة عبر تطبيق محادثة، وهذه التطبيقات تصغّر الصور. خذ الأصل من الهاتف أو الكاميرا.</li>
+<li>هي لقطة شاشة من فيديو كان يعمل بجودة منخفضة.</li>
+</ul>
+<h2>المقاس الصحيح هو البداية فقط</h2>
+<p>صورة بعدد البكسلات الصحيح ليست ثمنيلًا بعد. أضف عنوانًا، وقص نفسك من الخلفية، واختر تصميمًا في <a href="{home}">صانع ثمنيل يوتيوب المجاني</a>. ثم شاهد النتيجة بين فيديوهات أخرى في <a href="{preview}">معاينة الصورة المصغرة</a>.</p>`,
   },
   size: {
-    title: 'مقاس الصورة المصغرة يوتيوب 2026: البكسل والحجم وShorts | Framecut',
-    desc: 'مقاس الصورة المصغرة ليوتيوب: 3840 × 2160 بكسل بنسبة 16:9 وحتى 50 ميغابايت. وغلاف Shorts بمقاس 2160 × 3840. مع الأجزاء التي يغطيها يوتيوب وأداة مجانية.',
-    h1: 'مقاس الصورة المصغرة ليوتيوب: كل الأرقام التي تحتاجها',
-    lead: 'المقاس المناسب للصورة المصغرة في يوتيوب هو <strong>3840 × 2160 بكسل</strong> بنسبة 16:9، بصيغة JPG أو PNG وبحجم لا يتجاوز 50 ميغابايت. أما غلاف Shorts فمقاسه <strong>2160 × 3840 بكسل</strong> بنسبة 9:16.',
+    title: 'مقاس ثمنيل يوتيوب 2026: أبعاد الصورة المصغرة وShorts | Framecut',
+    desc: 'مقاس الثمنيل في يوتيوب: 3840 × 2160 بكسل بنسبة 16:9 وحتى 50 ميغابايت. وغلاف Shorts بمقاس 2160 × 3840. مع الأجزاء التي يغطيها يوتيوب وأداة مجانية.',
+    h1: 'مقاس ثمنيل يوتيوب: كل أبعاد الصورة المصغرة',
+    lead: 'المقاس المناسب للصورة المصغرة (الثمنيل) في يوتيوب هو <strong>3840 × 2160 بكسل</strong> بنسبة 16:9، بصيغة JPG أو PNG وبحجم لا يتجاوز 50 ميغابايت. أما غلاف Shorts فمقاسه <strong>2160 × 3840 بكسل</strong> بنسبة 9:16.',
     body: `
 <table><caption>مقاسات الصور المصغرة المخصصة حسب <a href="https://support.google.com/youtube/answer/72431?hl=ar">مساعدة YouTube</a></caption>
 <thead><tr><th scope="col">النوع</th><th scope="col">أفضل مقاس</th><th scope="col">النسبة</th><th scope="col">أصغر مقاس</th><th scope="col">الملف</th></tr></thead>
@@ -834,7 +1025,14 @@ const ar = {
 <ul>
 <li>صدّر بصيغة JPG بدل PNG. بالكاد ترى فرقًا في الصور الفوتوغرافية، والملف أصغر بمرات كثيرة.</li>
 <li>اكتفِ بمقاس 1920 × 1080 إذا لم تكن صورتك أكبر من ذلك.</li>
+<li>أو اترك الأمر <a href="{resize}">لأداة تغيير الحجم</a>: تقص أي صورة بالمقاس الصحيح وتُبقي الملف أقل من 2 ميغابايت إذا أردت.</li>
 </ul>
+<h2>كيف تضع الصورة المصغرة على الفيديو</h2>
+<ol>
+<li>افتح YouTube Studio واختر المحتوى ثم افتح الفيديو.</li>
+<li>في قسم الصورة المصغرة اضغط على رفع ملف واختر صورتك.</li>
+<li>اضغط حفظ. قد يمر بعض الوقت حتى يرى الجميع الصورة الجديدة.</li>
+</ol>
 <h2>اصنع صورة بالمقاس الصحيح</h2>
 <p><a href="{app}">افتح المحرر</a>، وأضف صورتك وسطرين، ثم اختر المقاس بجانب زر "Export PNG". ستجد 3840 × 2160 و1920 × 1080 و1280 × 720، ومثلها لأغلفة Shorts. الأداة مجانية وصورتك لا تُرفع إلى أي مكان.</p>`,
     corner_alt: 'صورة مصغرة ليوتيوب وعليها علامة في الزاوية السفلية اليمنى حيث تظهر مدة الفيديو',
@@ -844,8 +1042,74 @@ const ar = {
     phone: 'عرض 360 بكسل',
     side: 'عرض 168 بكسل',
   },
+  copy: {
+    title: 'انسخ ترتيب ثمنيل أعجبك بصورتك وكلامك مجانًا | Framecut',
+    desc: 'أعجبك ثمنيل في يوتيوب؟ ضع لقطة شاشة منه واحصل على الترتيب نفسه بصورتك أنت وكلامك أنت. مجانًا وبدون تسجيل، ولا تُرفع أي صورة إلى الإنترنت.',
+    h1: 'انسخ ترتيب ثمنيل أعجبك، بصورتك أنت',
+    lead: 'ضع لقطة شاشة من صورة مصغرة أعجبتك. يقرأ Framecut أين الوجه وأين الكلام، ثم يبني الترتيب نفسه بصورتك وكلامك.',
+    go: 'انسخ ترتيبًا',
+    two: 'في الأعلى ترتيبان أعجبا أحدًا، وفي الأسفل الترتيبان نفسهما بصورة أخرى.',
+    two_alt: 'صورتان مصغرتان، وتحت كل واحدة الترتيب نفسه بشخص آخر وكلام آخر',
+    body: `
+<h2>كيف يعمل</h2>
+<ol>
+<li>خذ لقطة شاشة من الصورة المصغرة أو احفظها على جهازك.</li>
+<li>افتح <a href="/app/#do=copy">نسخ الترتيب</a> وأفلت الصورة هناك. يمكنك لصقها أيضًا.</li>
+<li>انظر إلى المربعات: واحد للوجه وواحد للعنوان وواحد للسطر الصغير. إذا قرأ شيئًا بشكل خاطئ فاسحب المربع أو شد زاويته.</li>
+<li>اضغط "Use this layout". تجد فيه صورتك وكلامك، وكل جزء طبقة عادية تستطيع تغييرها.</li>
+</ol>
+{two}
+<h2>ماذا يأخذ وماذا يترك</h2>
+<table class="pair">
+<thead><tr><th scope="col">يأخذ</th><th scope="col">يترك</th></tr></thead>
+<tbody>
+<tr><td>مكان الوجه وحجمه</td><td>الشخص والصورة</td></tr>
+<tr><td>مكان العنوان وحجمه وعدد سطوره</td><td>الكلام</td></tr>
+<tr><td>ألوان الحروف، وهل تقف على مربع ملون</td><td>الشعارات والرسومات</td></tr>
+<tr><td>فاتح أم داكن، وصورة في الخلفية أم لون سادة</td><td>كل شيء آخر في الصورة</td></tr>
+</tbody></table>
+<h2>متى يكون الأمر صعبًا</h2>
+<p>يبحث عن وجه واحد وعن نصين على الأكثر. صورة فيها ثلاثة أشخاص أو عشر كلمات صغيرة أو خط يد تصعب قراءتها، وعندها تحرّك المربعات بنفسك. يأخذ ذلك ثواني قليلة، وترى النتيجة بجانبها أثناء السحب.</p>
+<h2>هل هذا مسموح؟</h2>
+<p>ترتيب مثل "الوجه على اليمين وكلمتان كبيرتان على اليسار" تستخدمه آلاف القنوات. أما صورة القناة الأخرى ورسوماتها وشعارها فليست لك، وFramecut لا يضعها في صورتك.</p>
+<p>لا تنسخ قناة كاملة. يوتيوب <a href="https://support.google.com/youtube/answer/2801947?hl=ar">لا يسمح</a> بقناة تأخذ صورة ملف قناة أخرى أو غلافها أو ألوانها حتى يخلط الناس بينهما. هكذا نفهم القاعدة، وهذه ليست استشارة قانونية.</p>
+<h2>تعلّم منه ولا تكرره</h2>
+<ul>
+<li><strong>انظر خارج مجالك.</strong> ترتيب من قناة طبخ قد يكون جديدًا في فيديوهات السفر.</li>
+<li><strong>اسأل لماذا ينجح.</strong> هل هو الوجه الكبير أم الكلمة الواحدة أم المساحة الفارغة؟ احتفظ بهذا وغيّر الباقي.</li>
+<li><strong>اصنع ثلاثة.</strong> يستطيع يوتيوب اختبار حتى ثلاث صور مصغرة للفيديو الواحد. ثلاثة ترتيبات مختلفة تعلّمك أكثر من ثلاثة ألوان.</li>
+</ul>
+<h2>لا يوجد عندك مثال؟</h2>
+<p>ابدأ بأحد <a href="{templates}">قوالب الثمنيل الاثنين والثلاثين</a>، أو اقرأ <a href="{travel}">ماذا تفعل قنوات السفر الكبيرة</a>. وعندما تنتهي شاهد صورتك في <a href="{preview}">المعاينة</a>.</p>`,
+  },
+  offline: {
+    title: 'برنامج تصميم ثمنيل بدون إنترنت، مجاني ومفتوح المصدر | Framecut',
+    desc: 'صانع صور مصغرة يعمل بدون إنترنت وبدون حساب. استخدمه في المتصفح أو احتفظ به كملف واحد على الكمبيوتر. مفتوح المصدر، وصورك تبقى عندك.',
+    h1: 'برنامج تصميم ثمنيل بدون إنترنت، مجاني ومفتوح المصدر',
+    lead: 'صمّم صورك المصغرة في الطائرة أو في الخيمة أو مع إنترنت الفندق البطيء. يعمل Framecut داخل متصفحك بدون حساب، وصورك لا تغادر جهازك.',
+    body: `
+<h2>طريقتان للعمل بدون إنترنت</h2>
+<h3>في المتصفح</h3>
+<p><a href="{app}">افتح المحرر</a> مرة واحدة وصدّر صورة مصغرة واحدة. الآن عند متصفحك كل ما يحتاجه. في المرة القادمة يُفتح العنوان نفسه بدون اتصال. ويمكنك أيضًا تثبيته من قائمة المتصفح ليصبح له رمز خاص.</p>
+<h3>كملف واحد</h3>
+<p>حمّل <a href="https://github.com/artfull-boy/framecut/releases/latest">Framecut.html من GitHub</a>. هو ملف واحد حجمه نحو 80 ميغابايت. ضعه على الكمبيوتر أو على مفتاح USB وافتحه في Chrome أو Edge أو Firefox أو Safari. لا يحتاج إلى تثبيت. يصدر الملف مع كل إصدار، لذلك قد يكون الموقع أحدث منه قليلًا.</p>
+<h2>ما الذي يعمل بدون اتصال</h2>
+<p>كل شيء: قصك من الخلفية، والقوالب الاثنان والثلاثون، والخطوط العربية واللاتينية، والإيموجي، والأعلام، وخريطة العالم، وصورك المصغرة السابقة، والتصدير حتى 3840 × 2160 بكسل. تحتاج إلى الإنترنت فقط لفتح الموقع أول مرة ولرفع الصورة الجاهزة إلى يوتيوب.</p>
+<h2>بدون حساب، فأين تُحفظ صوري؟</h2>
+<p>في متصفحك وعلى جهازك، مع سجل مرتب حسب الأيام ومشاريع لكل سلسلة. إذا مسحت بيانات المتصفح ضاعت، فاحفظ نسخة احتياطية من وقت لآخر. والملف نفسه ينقل عملك إلى كمبيوتر آخر.</p>
+{saved}
+<h2>تأكد بنفسك</h2>
+<p>أطفئ الواي فاي، وأضف صورة، ثم صدّر. سينجح الأمر لأن لا شيء يحتاج إلى الإرسال. وفي الصفحة أيضًا قاعدة تجعل المتصفح يرفض الاتصال بأي عنوان آخر. الموقع يعدّ الزيارات ويقيس سرعة التحميل بدون ملفات تعريف الارتباط، أما الملف الذي تحمّله فلا يفعل حتى ذلك.</p>
+<h2>مفتوح المصدر</h2>
+<p><a href="https://github.com/artfull-boy/framecut">الكود كله على GitHub</a> برخصة AGPL 3.0. يمكنك قراءته وتعديله واستخدامه مجانًا. وإذا نشرت نسخة معدلة، حتى كموقع، فعليك أن تنشر تعديلاتك أيضًا. للخطوط والإيموجي والصور ونماذج قص الخلفية رخص خاصة بها تجدها في <a href="https://github.com/artfull-boy/framecut/blob/main/THIRD-PARTY.md">هذه القائمة</a>.</p>
+<h2>ذكاء اصطناعي لا يرسم</h2>
+<p>يستخدم Framecut الذكاء الاصطناعي لمهمة واحدة: يحدد أي جزء من صورتك هو أنت حتى تُزال الخلفية. يعمل ذلك على جهازك. لا يرسم وجوهًا ولا أيدي ولا حروفًا، فتبقى أنت كما أنت.</p>
+<h2>متى تناسبك أداة أخرى</h2>
+<p>إذا كان عدة أشخاص يعملون على التصميم نفسه في الوقت نفسه، أو كنت تحتاج مكتبة كبيرة من الصور الجاهزة، فخدمة على الإنترنت بحسابات أنسب لك. Framecut لشخص واحد عنده صوره ويريد ثمنيلًا جيدًا بسرعة.</p>
+<p>أكمل مع <a href="{templates}">القوالب</a> أو <a href="{shorts}">الصور المصغرة لفيديوهات Shorts</a> أو <a href="{resize}">تغيير الحجم</a>.</p>`,
+  },
   travel: {
-    title: 'صور مصغرة لفلوقات السفر: 8 أفكار ونتائج دراسة | Framecut',
+    title: 'ثمنيل فلوقات السفر: 8 أفكار لصورة مصغرة تلفت النظر | Framecut',
     desc: 'راجعنا 252 صورة مصغرة من 21 قناة يوتيوب كبيرة. فقط 15% من صور قنوات السفر والفلوقات فيها كلام. إليك ثماني أفكار لصورتك المصغرة القادمة.',
     h1: 'صور مصغرة لفلوقات السفر: ماذا تفعل القنوات الكبيرة، وثماني أفكار لك',
     lead: 'قبل أن نبني Framecut راجعنا أحدث 252 صورة مصغرة من 21 قناة يوتيوب كبيرة وعددنا ما فيها. هذه هي النتائج، ومعها ثمانية تصاميم مبنية عليها.',
@@ -859,6 +1123,8 @@ const ar = {
 <p>القاعدة وراء معظمها بسيطة: شخص واحد، ومكان واحد، وسطر قصير على الأكثر. قمنا بالعد بالعين في ديسمبر 2026. هذا يوضح ما تفعله هذه القنوات، ولا يثبت أنه سبب المشاهدات.</p>
 <h2>ثماني أفكار لرحلتك القادمة</h2>
 {ideas}
+<h2>أظهر الطريق على الخريطة</h2>
+<p>الخريطة تجيب عن سؤال "أين هذا؟" قبل أن يسأله أحد. لبلد واحد استخدم <a href="/app/#t=map">على الخريطة</a>: يمتلئ البلد باللون ويقف العلم بجانبك. ولرحلة بالسيارة أو الطائرة استخدم <a href="/app/#t=route">الرحلة</a>: اختر من أين بدأت وأين تصل، والخط يُرسم وحده. لا تكتب أسماء المدن، فلن يقرأها أحد على الهاتف.</p>
 <h2>خمسة أشياء تفحصها قبل الرفع</h2>
 <ol>
 <li>وجهك كبير وينظر إلى الكاميرا، أو إلى الشيء الذي يدور حوله الفيديو.</li>
@@ -890,9 +1156,9 @@ const ar = {
     ],
   },
   fonts: {
-    title: 'خطوط عربية للصور المصغرة في يوتيوب: جرّب 13 خطًا | Framecut',
-    desc: 'اكتب عنوانك مرة واحدة وشاهده بثلاثة عشر خطًا عربيًا مجانيًا على صورة مصغرة حقيقية. مع نصائح عن النقاط والتطويل وما يبقى مقروءًا على الهاتف.',
-    h1: 'خطوط عربية للصور المصغرة: جرّب عنوانك بثلاثة عشر خطًا',
+    title: 'خطوط ثمنيل يوتيوب: جرّب 13 خطًا عربيًا مجانيًا | Framecut',
+    desc: 'اكتب عنوان الثمنيل مرة واحدة وشاهده بثلاثة عشر خطًا عربيًا مجانيًا على صورة مصغرة حقيقية. مع نصائح عن النقاط والتطويل وما يبقى مقروءًا على الهاتف.',
+    h1: 'خطوط عربية للثمنيل: جرّب عنوانك بثلاثة عشر خطًا',
     lead: 'اكتب كلامك هنا، وستتغير كل الصور أثناء الكتابة. الخطوط الثلاثة عشر كلها مجانية، حتى للفيديوهات التي تكسب منها المال.',
     word: 'إيطاليا',
     line: 'أول نهار ف',

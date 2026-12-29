@@ -80,6 +80,7 @@ function creditsDialog() {
     h(
       'div',
       { class: 'credits' },
+      line(h('strong', {}, 'Framecut '), 'is made by ', a('Ilias Rais', 'https://iliasrais.com/'), '.'),
       line('The sample photos are only there to fill the templates. Replace them with yours before you publish.'),
       Object.values(PICS)
         .filter(p => p.credit)

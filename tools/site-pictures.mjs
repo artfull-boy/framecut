@@ -2,6 +2,7 @@
 // The photos are in private/story: me.png, italy.jpg and village.jpg.
 // With the word "cards" it only makes the pictures that show when somebody shares a link. They need the others to be there.
 // With the word "features" it only makes the pictures that explain Copy a layout, Moods and the new ideas.
+// With the word "layouts" it only makes the picture with two copied layouts.
 // With the word "stories" it leaves out the designs that are filled with these photos, and makes everything else.
 import fs from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -33,15 +34,21 @@ async function cards() {
         templates: ['FREE YOUTUBE THUMBNAILS', big('32 TEMPLATES')],
         shorts: ['SHORTS THUMBNAIL', big('MAKER')],
         preview: ['YOUR THUMBNAIL', big('PREVIEW IT')],
+        resize: ['THUMBNAIL RESIZER', big('1280 × 720')],
+        copy: ['SAW ONE YOU LIKE?', big('COPY THE LAYOUT')],
+        offline: ['OPEN SOURCE, NO LOGIN', big('OFFLINE')],
         fonts: ['13 ARABIC FONTS', big('إيطاليا') + big('إيطاليا', 'Marhey')],
       },
       ar: {
-        home: ['صور مصغرة ليوتيوب', big('بوجهك أنت')],
-        size: ['مقاس الصورة المصغرة', big('3840 × 2160')],
+        home: ['ثمنيل يوتيوب', big('بوجهك أنت')],
+        size: ['مقاس ثمنيل يوتيوب', big('3840 × 2160')],
         travel: ['صور مصغرة لفلوقات السفر', big('8 أفكار')],
-        templates: ['صور مصغرة ليوتيوب', big('32 قالبًا')],
+        templates: ['قوالب ثمنيل يوتيوب', big('32 قالبًا')],
         shorts: ['صور مصغرة لفيديوهات', big('Shorts')],
         preview: ['معاينة الصورة المصغرة', big('قبل النشر')],
+        resize: ['تغيير حجم الثمنيل', big('1280 × 720')],
+        copy: ['أعجبك ثمنيل؟', big('انسخ ترتيبه')],
+        offline: ['مجاني ومفتوح المصدر', big('بدون إنترنت')],
         fonts: ['13 خطًا عربيًا', big('إيطاليا') + big('إيطاليا', 'Marhey')],
       },
     },
@@ -77,7 +84,7 @@ async function cards() {
               ? `<div class="side ${name}">${side.map(id => pic(lang, id)).join('')}</div>`
               : '<div class="photo"></div>'
         }
-        ${name === 'size' ? '<div class="frame"></div>' : ''}<div class="words"><p class="a" dir="auto">${a}</p>${b}</div>
+        ${['size', 'resize'].includes(name) ? '<div class="frame"></div>' : ''}<div class="words"><p class="a" dir="auto">${a}</p>${b}</div>
         <div class="brand"><img src="${url('assets/icon.svg', 'image/svg+xml')}">framecut.art</div>`);
       await view.evaluate(async () => {
         await document.fonts.ready;
@@ -132,7 +139,8 @@ const draw = (id, p, width, change = '', raw = false) =>
 const EMPTY = { me: null, shot: null, place: null, thing: null, a: '', b: '', ep: '', number: '', country: '', written: false };
 const ids = await run('return X.TEMPLATES.map(t => t.id)'),
   own = await run('return X.TEMPLATES.filter(t => t.sample?.ar).map(t => t.id)'), // these tell their own story
-  features = process.argv.includes('features'),
+  layouts = process.argv.includes('layouts'),
+  features = layouts || process.argv.includes('features'),
   stories = features || process.argv.includes('stories'),
   mine = stories ? [] : ids.filter(id => !own.includes(id)),
   tall = ['arrive', 'behind', 'vlog', 'point', 'map', 'number', 'studio', 'quiet'],
@@ -176,18 +184,42 @@ const explain = await browser.newPage({ viewport: { width: 1200, height: 675 }, 
           ['data:image/png;base64,' + png.toString('base64'), type, q],
         );
     if (name !== 'ideas') save(`${lang}/feature-${name}.webp`, await as('image/webp', 0.84));
-    if (lang === 'en') save(`../../docs/images/${name}.jpg`, await as('image/jpeg', 0.86));
+    if (lang === 'en' && name !== 'layouts') save(`../../docs/images/${name}.jpg`, await as('image/jpeg', 0.86));
   };
-for (const [lang, w] of Object.entries(words)) {
-  await run(`X.talk('${lang}')`);
-  // a thumbnail somebody else could have made, and what Framecut reads in it
-  const liked = await run(`
-      await X.readySample('search'); await X.readySample('poster');
-      const P = { ...X.s.P, ...${JSON.stringify(EMPTY)}, emoji: '', me: 'gamer', place: 'medina', ${lang === 'ar' ? `a: 'تلفت ف', b: 'فاس'` : `a: 'I GOT LOST', b: 'IN FES'`}, written: false },
-        d = X.buildTemplate('arrive', X.full(P, 'arrive'));
+// a thumbnail somebody else could have made, and what Framecut reads in it
+const example = (id, p) =>
+  run(`
+      for (const t of X.TEMPLATES) await X.readySample(t.id);
+      const P = { ...X.s.P, ...${JSON.stringify({ ...EMPTY, emoji: '', ...p })} },
+        d = X.buildTemplate('${id}', X.full(P, '${id}'));
       await X.ready(d.layers);
       const c = X.picture(d, 1280), L = await X.readLayout(c);
       return { url: c.toDataURL('image/webp', 0.9), L }`);
+for (const [lang, w] of Object.entries(words)) {
+  await run(`X.talk('${lang}')`);
+  const pairs = [],
+    short = lang === 'ar' ? { a: 'أسبوع ف' } : { a: 'A WEEK IN' };
+  for (const [id, p, en, ar] of [
+    ['studio', { me: 'podcast' }, ['I QUIT MY', 'JOB'], ['خليت', 'الخدمة']],
+    ['line', { me: 'think', place: 'tokyo' }, ['LOST IN', 'TOKYO'], ['تلفت ف', 'طوكيو']],
+  ]) {
+    const [a, b] = lang === 'ar' ? ar : en,
+      seen = await example(id, { ...p, a, b });
+    pairs.push([seen.url, await draw('copy', { ...w, ...short, ep: '', emoji: '', copy: seen.L }, 1280)]);
+  }
+  await photograph(
+    'layouts',
+    `<div class="grid" style="grid-template:repeat(2,1fr)/repeat(2,1fr);gap:12px">${[0, 1]
+      .flatMap(k => pairs.map(p => `<img src="${p[k]}">`))
+      .join('')}</div>`,
+    lang,
+  );
+  if (layouts) continue;
+  const liked = await example('arrive', {
+    me: 'gamer',
+    place: 'medina',
+    ...(lang === 'ar' ? { a: 'تلفت ف', b: 'فاس' } : { a: 'I GOT LOST', b: 'IN FES' }),
+  });
   const yours = await draw('copy', { ...w, ep: '', emoji: '', copy: liked.L }, 1280),
     mark = (q, cls) =>
       `<i class="box ${cls}" style="left:${q.x * 100}%;top:${q.y * 100}%;width:${q.w * 100}%;height:${q.h * 100}%"></i>`;

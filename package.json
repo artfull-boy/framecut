@@ -3,6 +3,7 @@
   "version": "7.0.0",
   "private": true,
   "license": "AGPL-3.0-only",
+  "author": "Ilias Rais (https://iliasrais.com/)",
   "description": "YouTube thumbnails from your own photos. One HTML file that runs offline in the browser.",
   "type": "module",
   "scripts": {

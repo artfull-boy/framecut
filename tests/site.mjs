@@ -88,7 +88,7 @@ const attr = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1],
   html = path => fs.readFileSync(dir + path.slice(1) + 'index.html', 'utf8'),
   map = fs.readFileSync(dir + 'sitemap.xml', 'utf8'),
   pages = all(map, /<loc>[^<]*/g).map(l => l.replace('<loc>' + HOST, ''));
-ok('the site map lists fourteen pages and the editor', pages.length === 15 && pages.includes('/app/'), pages.join(' '));
+ok('the site map lists twenty pages and the editor', pages.length === 21 && pages.includes('/app/'), pages.join(' '));
 ok('robots.txt names the site map', fs.readFileSync(dir + 'robots.txt', 'utf8').includes(`Sitemap: ${HOST}/sitemap.xml`));
 for (const u of all(map, /<image:loc>[^<]*/g))
   ok(`a picture in the site map exists: ${u}`, has(u.replace('<image:loc>' + HOST, '')));
@@ -138,6 +138,7 @@ for (const path of pages) {
     `${path} is marked with its language`,
     h.includes(path.startsWith('/ar/') ? '<html lang="ar" dir="rtl">' : '<html lang="en" dir="ltr">'),
   );
+  ok(`${path} credits the maker`, h.includes('href="https://iliasrais.com/"'));
   ok(`${path} has one main heading`, all(h, /<h1[ >]/g).length === 1);
   ok(`${path} is light`, h.length < 80000, h.length);
   const facts = JSON.parse(h.match(/<script type="application\/ld\+json">([^]*?)<\/script>/)[1]);
@@ -244,6 +245,46 @@ for (const [screen, wide] of [
 const said = await page.textContent('.verdict');
 ok('the preview says what is wrong with a file', said.includes('1200 × 630') && said.includes('not 16:9'), said);
 
+// the resizer: every size and file type, and the picture can be moved under the frame
+await page.goto(base + '/youtube-thumbnail-resizer/');
+await page.setInputFiles('.drop input', root + 'sample/vlogger.jpg');
+const saved = async () => {
+  await page.waitForFunction(() => document.querySelector('.save[href^=blob]:not([aria-disabled])'), null, { timeout: 60000 });
+  const [d] = await Promise.all([page.waitForEvent('download'), page.click('.save')]),
+    file = fs.readFileSync(await d.path());
+  return {
+    name: d.suggestedFilename(),
+    mb: file.length / 1e6,
+    size: await page.evaluate(async () => {
+      const i = new Image();
+      i.src = document.querySelector('.save').href;
+      await i.decode();
+      return i.naturalWidth + 'x' + i.naturalHeight;
+    }),
+    sum: zlib.crc32(file),
+  };
+};
+for (const [size, file, end] of [
+  ['1280x720', 'jpg', 'jpg'],
+  ['3840x2160', 'small', 'jpg'],
+  ['1080x1920', 'png', 'png'],
+]) {
+  await page.click(`[data-size="${size}"]`);
+  await page.click(`[data-file=${file}]`);
+  const got = await saved();
+  ok(
+    `the resizer saves ${size} as ${file}`,
+    got.size === size && got.name === `vlogger-${size}.${end}` && (file !== 'small' || got.mb < 2),
+    JSON.stringify(got),
+  );
+}
+const before = (await saved()).sum;
+await page.focus('.cut canvas');
+for (let i = 0; i < 9; i++) await page.keyboard.press('ArrowRight');
+ok('the arrow keys move the picture under the frame', (await saved()).sum !== before);
+await page.click('[data-fit=all]');
+ok('the resizer can show the whole picture', (await saved()).size === '1080x1920');
+
 sent = 0;
 await page.goto(base + '/');
 await page.fill('[name=a]', 'TWO NIGHTS IN');
@@ -284,6 +325,13 @@ ok(
     () => document.body.dataset.view === 'edit' && document.body.innerText.includes('720 × 1280') && location.hash === '',
   ),
   await page.evaluate(() => document.body.dataset.view + ' ' + location.hash),
+);
+await page.goto(base + '/copy-thumbnail-layout/');
+await page.locator('a.go[href="/app/#do=copy"]').first().click();
+await page.waitForSelector('body[data-ready]', { timeout: 60000 });
+ok(
+  'a link from the website opens Copy a layout',
+  (await page.locator('dialog[open] .copy .zone').count()) === 1 && new URL(page.url()).hash === '',
 );
 await page.goto(base + '/');
 await page.goto(base + '/app/#a=ONE&b=TWO');

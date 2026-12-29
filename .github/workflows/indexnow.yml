@@ -1,0 +1,31 @@
+# Tells Bing, Yandex and the other search engines behind IndexNow that the website changed. Google does not take part.
+# https://www.indexnow.org/documentation
+name: IndexNow
+on:
+  push:
+    branches: [main]
+    paths: ['site/**']
+  workflow_dispatch:
+permissions: {}
+
+jobs:
+  tell:
+    if: github.repository == 'artfull-boy/framecut'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SITE: https://www.framecut.art
+      KEY: fbda3a030027995f9f5d22000d925d21
+    steps:
+      - name: Wait until Vercel has published this change
+        run: sleep 180
+      - name: Send the addresses in the site map
+        run: |
+          curl -fsS "$SITE/$KEY.txt" | grep -qx "$KEY"
+          curl -fsS "$SITE/sitemap.xml" | grep -oP '(?<=<loc>)[^<]+' |
+            jq -Rn --arg key "$KEY" --arg site "$SITE" \
+              '{host: ($site | sub("https://"; "")), key: $key, keyLocation: "\($site)/\($key).txt", urlList: [inputs]}' > body.json
+          jq '.urlList | length' body.json
+          curl -sS -o answer.txt -w '%{http_code}\n' -H 'content-type: application/json; charset=utf-8' --data @body.json https://api.indexnow.org/indexnow | tee code.txt
+          cat answer.txt
+          grep -qE '^20[02]$' code.txt
