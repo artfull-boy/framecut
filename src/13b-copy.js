@@ -1,5 +1,5 @@
-// Copy a layout: you show a thumbnail you like, Framecut reads where the face and the words are and which colors they have,
-// and builds the same arrangement with your own photo and words. Nothing of that picture goes into yours.
+// Copy a layout: you show a thumbnail you like, Framecut reads where the person, the words and the emoji are and which colors
+// and light it has, and builds the same arrangement with your own photo and words. Nothing of that picture goes into yours.
 const COPY = {
   id: 'copy',
   name: 'Copied layout',
@@ -7,7 +7,9 @@ const COPY = {
   why: 'The arrangement of a thumbnail you liked, with your own photo and words.',
   build: k => {
     const { tall, W, H, P } = k,
-      L = P.copy || { face: NEW_BOX.face(), title: NEW_BOX.title(), light: 0.4 },
+      L = P.copy || { me: NEW_BOX.me(), title: NEW_BOX.title(), light: 0.4 },
+      me = meOf(L),
+      face = me && headOf(me),
       box = q => [q.x, q.y, q.x + q.w, q.y + q.h],
       side = q => (Math.abs(q.x + q.w / 2 - 0.5) < 0.09 || q.w > 0.72 ? 'center' : q.x + q.w / 2 < 0.5 ? 'left' : 'right');
     if (L.flat)
@@ -29,10 +31,20 @@ const COPY = {
         light = clamp(Math.round((L.light - (t?.light ?? 0.45)) * 110), -42, 22);
       k.bg(
         P.place,
-        { zoom: 1.04, fx: L.face ? (L.face.x + L.face.w / 2 > 0.5 ? 0.38 : 0.62) : 0.5 },
+        { zoom: 1.04, fx: me ? (me.x + me.w / 2 > 0.5 ? 0.38 : 0.62) : 0.5 },
         { light, contrast: 10, color: L.grey ? -100 : 10, pop: 14 },
       );
     }
+    // the colored light of that place, from the left and from the right
+    if (L.glow && !L.flat)
+      for (const at of ['left', 'right'])
+        if (L.glow[at])
+          k.shade(at, L.glow.left === L.glow.right ? 1 : 0.72, {
+            label: 'Colored light',
+            blend: 'color',
+            color: L.glow[at],
+            power: L.glow.power,
+          });
     for (const [at, power] of Object.entries(L.shades || {}))
       k.shade(at, at === 'top' || at === 'bottom' ? 0.45 : 0.55, { power });
     const look = q => ({
@@ -45,19 +57,91 @@ const COPY = {
       hs: q.rows > 1 ? q.hs : 1,
       align: side(q),
     });
-    const t = L.title && k.title(roomFor(L.title, L.face, k), { ...look(L.title), ...rowsFor(L.title, L.face, k) });
-    if (L.face) {
-      const f = L.face,
-        hidden = L.title && overlap(L.title, f) > f.w * f.h * 0.25, // the words stood behind the head there
-        me = k.person(
-          { faceH: clamp(f.h, 0.06, 0.8), cx: f.x + f.w / 2, cy: f.y + f.h / 2 },
-          { away: tall || hidden ? null : t, ...(L.flat ? {} : { on: P.place }), shadow: 24 },
-        );
-      if (!hidden) k.under(me, t);
+    const t = L.title && k.title(roomFor(L.title, face, k), { ...look(L.title), ...rowsFor(L.title, face, k) });
+    if (me) {
+      const hidden = L.title && overlap(L.title, face) > face.w * face.h * 0.25, // the words stood behind the head there
+        q = standIn(P.me, cutMask(P.me), k.doc, me),
+        l = k.person(q, { away: tall || hidden ? null : t, ...(L.flat ? {} : { on: P.place }), shadow: 24 });
+      if (L.glow && !L.flat) Object.assign(l.adj, { rim: 45, rimColor: L.glow[q.cx < 0.5 ? 'left' : 'right'] || l.adj.rimColor });
+      if (!hidden) k.under(l, t);
     }
     if (L.tag && P.ep) k.small(P.ep, box(L.tag), { ...look(L.tag), lk: L.tag.look });
+    if (L.emoji) stick(k, L.emoji, t);
   },
 };
+// The person as a box from the hair to where they end. Layouts saved before that was read only know the face.
+const meOf = L => {
+  if (L.me || !L.face) return L.me || null;
+  const f = L.face,
+    y = Math.max(0, f.y - f.h * 0.42),
+    h = 1 - y;
+  return { x: f.x - f.w * 0.7, y, w: f.w * 2.4, h, fh: f.h / h, fx: 0.5, fy: (f.y + f.h / 2 - y) / h };
+};
+// About where the face is in that box
+const headOf = m => {
+  const h = (m.fh || 0.3) * m.h,
+    w = (h * 9) / 16 / 1.25;
+  return { x: m.x + m.w * (m.fx ?? 0.5) - w / 2, y: m.y + m.h * (m.fy ?? 0.27) - h / 2, w, h };
+};
+// The face height and place that make your cutout fill the box of the person there. A close-up stays a close-up: when the
+// face there was bigger than that, your face gets its size and the rest of you goes out of the picture.
+function standIn(src, mask, doc, m) {
+  const a = pic(src),
+    f = faceOf(src, mask),
+    b = infoOf(mask) || { x: 0, y: 0, w: 1, h: 1 },
+    top = Math.max(b.y, f.y - f.h * 0.45),
+    fit = (m.h * doc.h) / ((b.y + b.h - top) * a.h),
+    same = m.fh ? (m.fh * m.h * doc.h) / (f.h * a.h) : 0,
+    ends = m.y + m.h < 0.97 && !b.cut?.bottom, // both of you are seen down to the feet
+    k = ends ? fit : Math.max(fit, same),
+    faceH = clamp((k * f.h * a.h) / doc.h, 0.05, 0.8),
+    cx = clamp(m.x + m.w * (m.fx ?? 0.5), 0.06, 0.94),
+    // a shoulder that ends at the border of your photo belongs to the outside of the picture
+    { left, right } = b.cut || {};
+  return {
+    faceH,
+    cx,
+    flip: (cx < 0.47 && right != null && left == null) || (cx > 0.53 && left != null && right == null),
+    cy: m.y + (faceH * (f.y + f.h / 2 - top)) / f.h,
+  };
+}
+// The emoji, in the same place and size. Your words are not the same length, so it moves along the line when it would cover them.
+function stick(k, q, t) {
+  const { W, H, P } = k,
+    s = Math.max(q.w * W, q.h * H),
+    at = (x, y) => {
+      const l = k.add(
+        layer('emoji', 'Emoji', { a: q.e || P.emoji || '😍', x, y, w: s, h: s, r: q.r || 0, shadow: Math.round(s * 0.08) }),
+      );
+      return l;
+    };
+  let x = (q.x + q.w / 2) * W,
+    y = (q.y + q.h / 2) * H;
+  if (t) {
+    const R = layText(t),
+      z = scaleOf(t, R),
+      rows = R.rows.map(r => ({ x: t.x - t.w / 2 + r.x * z, y: t.y - t.h / 2 + r.top * z, w: r.w * z, h: (r.bot - r.top) * z })),
+      covers = (X, Y) =>
+        rows.reduce((n, r) => n + overlap({ x: X - s * 0.44, y: Y - s * 0.44, w: s * 0.88, h: s * 0.88 }, r), 0) / (s * s),
+      inside = X => clamp(X, s * 0.52, W - s * 0.52);
+    if (covers(x, y) > 0.03) {
+      const spots = rows
+        .flatMap(r => [
+          [inside(r.x - s * 0.58), Math.min(y, r.y + r.h / 2)],
+          [inside(r.x + r.w + s * 0.58), Math.min(y, r.y + r.h / 2)],
+          [inside(r.x - s * 0.58), r.y + r.h / 2],
+          [inside(r.x + r.w + s * 0.58), r.y + r.h / 2],
+          [x, r.y + r.h + s * 0.56],
+          [x, r.y - s * 0.56],
+        ])
+        .filter(([, Y]) => Y > s * 0.5 && Y < H - s * 0.5)
+        .map(([X, Y]) => ({ X, Y, v: covers(X, Y) * 6 + Math.hypot(X - x, Y - y) / W }))
+        .sort((a, b) => a.v - b.v);
+      if (spots[0]) [x, y] = [spots[0].X, spots[0].Y];
+    }
+  }
+  return at(x, y);
+}
 // Your words are not as long as the words there. Look for the box and the number of lines that keep them as big.
 const roomFor = (q, face, k) => fitWords(q, face, k).box,
   rowsFor = (q, face, k) => fitWords(q, face, k).rows;
@@ -116,10 +200,29 @@ function trimBars(c) {
 }
 async function readLayout(c) {
   const faces = await Cut.faces(c).catch(() => []),
-    found = titlesOn(c).filter(q => q.size > 0.0035),
-    t = found.find(q => q.size > 0.011 || q.lines.some(l => l.h > 0.085)),
-    u = found.find(q => q !== t),
-    face = faces.filter(f => f.h > 0.085).sort((a, b) => b.w * b.h - a.w * a.h)[0],
+    [smile] = await emojiOn(c).catch(() => []),
+    emoji = smile && {
+      x: smile.x - smile.w / 2,
+      y: smile.y - smile.h / 2,
+      w: smile.w,
+      h: smile.h,
+      e: smile.e,
+      r: Math.abs(smile.turn) < 6 ? 0 : Math.round(smile.turn),
+    },
+    found = titlesOn(c, emoji ? [emoji] : []).filter(q => q.size > 0.0035),
+    // a "title" as big as the picture with somebody's face in it is a wall of small things
+    wall = q => q.h > 0.55 && faces.some(f => overlap(q, f) > f.w * f.h * 0.8),
+    t = found.find(q => (q.size > 0.011 || q.lines.some(l => l.h > 0.085)) && !wall(q)),
+    corner = badgeOn(c, t),
+    // a second line somewhere else. Lit windows are darker than painted words.
+    light_ = q => Math.max(...hexRgb(q.lines[0].color)) > 215 || q.lines[0].black,
+    u = corner
+      ? null
+      : found.find(
+          q => q !== t && !wall(q) && (!t || q.size < t.size * 0.6) && q.w * c.width > q.h * c.height * 1.6 && light_(q),
+        ),
+    face = faces.filter(f => f.h > 0.05).sort((a, b) => b.w * b.h - a.w * a.h)[0],
+    body = await Cut.bodyOn(c, face).catch(() => null),
     pad = (q, k) => {
       const x = clamp(q.x - q.w * k),
         y = clamp(q.y - q.h * k);
@@ -155,15 +258,15 @@ async function readLayout(c) {
   g.drawImage(c, 0, 0, 64, 36);
   const d = g.getImageData(0, 0, 64, 36).data,
     skip = [
-      ...faces.map(f => ({ x: f.x - f.w * 1.1, y: f.y - f.h * 0.6, w: f.w * 3.2, h: 2 })),
-      ...[t, u].filter(Boolean).map(q => pad(q, 0.12)),
+      ...faces.filter(f => f !== face || !body).map(f => ({ x: f.x - f.w * 1.1, y: f.y - f.h * 0.6, w: f.w * 3.2, h: 2 })),
+      ...[t, u, corner, emoji].filter(Boolean).map(q => pad(q, 0.12)),
     ],
     free = [];
   for (let y = 0; y < 36; y++)
     for (let x = 0; x < 64; x++) {
       const X = (x + 0.5) / 64,
         Y = (y + 0.5) / 36;
-      if (skip.some(q => X > q.x && X < q.x + q.w && Y > q.y && Y < q.y + q.h)) continue;
+      if (skip.some(q => X > q.x && X < q.x + q.w && Y > q.y && Y < q.y + q.h) || body?.on(X, Y)) continue;
       const i = (y * 64 + x) * 4,
         rgb = [d[i], d[i + 1], d[i + 2]];
       free.push({ X, Y, rgb, l: (0.3 * rgb[0] + 0.59 * rgb[1] + 0.11 * rgb[2]) / 255 });
@@ -178,7 +281,10 @@ async function readLayout(c) {
     one = top.length ? [0, 1, 2].map(k => top.reduce((n, q) => n + q.rgb[k], 0) / top.length) : [0, 0, 0],
     near = Math.max(...one) < 60 ? 24 : 50, // dark scenes are all close to black, which does not make them a plain wall
     same = free.filter(q => Math.hypot(...q.rgb.map((v, k) => v - one[k])) < near),
-    plain = free.length > 60 && same.length > free.length * 0.62;
+    // walls are smooth: from one spot to the next hardly anything changes. A street in red light is one color too, but rough.
+    steps = free.flatMap((q, i) => (free[i + 1]?.Y === q.Y && free[i + 1].X - q.X < 0.02 ? [Math.abs(q.l - free[i + 1].l)] : [])),
+    rough = steps.reduce((n, v) => n + v, 0) / Math.max(1, steps.length),
+    plain = free.length > 60 && same.length > free.length * 0.62 && rough < 0.032;
   const mean = (list, f) => list.reduce((n, q) => n + f(q), 0) / Math.max(1, list.length),
     light = free.length > 40 ? mean(free, q => q.l) : 0.4,
     sat = mean(free, q => Math.max(...q.rgb) - Math.min(...q.rgb)),
@@ -201,6 +307,24 @@ async function readLayout(c) {
     else if (cy < 0.32) shades.top = 74;
     else if (t.w < 0.6) shades[cx < 0.5 ? 'left' : 'right'] = 70;
   }
+  const person = () => {
+    // drawings and stones that look like a face have no body
+    if (!body || (!face && (body.n < 0.02 || body.h < 0.25))) return face && face.h > 0.2 ? meOf({ face }) : null;
+    const { x, y, w, h } = body,
+      wide = face ? face.h * 2.7 * (c.height / c.width) : 1, // in a group the bodies hang together
+      mid = face ? face.x + face.w / 2 : x + w / 2,
+      l = Math.max(x, mid - wide),
+      r = Math.min(x + w, mid + wide),
+      top = face ? Math.min(face.y, Math.max(y, face.y - face.h * 0.6)) : y,
+      end = y + h > 0.8 ? 1 : y + h; // the last bit is often lost in a dark fade
+    return {
+      x: l,
+      y: top,
+      w: r - l,
+      h: end - top,
+      ...(face ? { fh: face.h / (end - top), fx: (mid - l) / (r - l), fy: (face.y + face.h / 2 - top) / (end - top) } : {}),
+    };
+  };
   const words = q => {
     const s_ = style(q);
     // dark letters on a light wall need no box
@@ -208,24 +332,139 @@ async function readLayout(c) {
     return s_;
   };
   return {
-    face: face ? { x: face.x, y: face.y, w: face.w, h: face.h } : null,
+    me: person(),
     title: t ? words(t) : null,
-    tag: u ? words(u) : null,
+    tag: corner || (u ? words(u) : null),
+    emoji: emoji || null,
     flat: plain ? [hex(sorted.slice(0, part_)), hex(sorted.slice(-part_))] : null,
     wall: [hex(sorted.slice(0, part_)), hex(sorted.slice(-part_))], // the color to use when you ask for a plain background
-    grey: sat < 10,
+    grey: sat < 10 && free.length > 40,
+    glow: plain ? null : glowOf(free),
     light,
     shades,
   };
 }
+// The light of a place: neon, a sunset, a colored lamp. One strong color on the left and one on the right, or nothing when the
+// colors there are just the colors of things.
+function glowOf(free) {
+  const side = list => {
+    // only vivid pixels: how many there are, and the color that most of them have about in common
+    const vivid = [];
+    for (const { rgb } of list) {
+      const v = Math.max(...rgb),
+        d = v - Math.min(...rgb);
+      if (d < 85 || d < v * 0.5) continue;
+      const [r, g, b] = rgb;
+      vivid.push({ rgb, d, hue: (60 * (v === r ? (g - b) / d : v === g ? 2 + (b - r) / d : 4 + (r - g) / d) + 360) % 360 });
+    }
+    let best = { n: 0, list: [] };
+    for (let h = 0; h < 360; h += 10) {
+      const near = vivid.filter(q => Math.abs(((q.hue - h + 540) % 360) - 180) < 38),
+        n = near.reduce((s, q) => s + q.d, 0);
+      if (n > best.n) best = { n, list: near };
+    }
+    const sum = [0, 1, 2].map(j => best.list.reduce((s, q) => s + q.rgb[j] * q.d, 0)),
+      v = Math.max(...sum),
+      low = Math.min(...sum) * 0.85;
+    return {
+      much: vivid.length / Math.max(1, list.length),
+      agree: best.list.length / Math.max(1, vivid.length),
+      color: rgbHex(...sum.map(q => ((q - low) / Math.max(1, v - low)) * 255)),
+    };
+  };
+  // the sky is blue by itself, so the lower part counts
+  const low = free.filter(q => q.Y > 0.3 && q.l > 0.06),
+    // a side that is hidden behind the person: the bit above them, and without that the light of the other side
+    part_ = far => [low, free.filter(q => q.l > 0.06)].map(l => l.filter(far)).find(l => l.length > 24),
+    west = part_(q => q.X < 0.42),
+    east = part_(q => q.X > 0.58),
+    a = side(west || east || []),
+    b = side(east || west || []);
+  const strong = (q, least) => q.agree > 0.6 && q.much > least;
+  if (low.length < 200 || (!strong(a, 0.28) && !strong(b, 0.28))) return null;
+  return {
+    left: strong(a, 0.07) ? a.color : '',
+    right: strong(b, 0.07) ? b.color : '',
+    power: Math.round(clamp(Math.max(a.much, b.much) * 120 + 25, 70, 100)),
+  };
+}
+// A small label in a corner is too small to be read with the title, so every corner is looked at from close by. The lower right
+// one is left out: YouTube prints the length of the video there.
+function badgeOn(c, title) {
+  const w = 0.3,
+    h = 0.24;
+  for (const [x, y] of [
+    [0, 0],
+    [1 - w, 0],
+    [0, 1 - h],
+  ]) {
+    if (title && overlap(title, { x, y, w, h }) > title.w * title.h * 0.05) continue;
+    const o = mk(480, (480 * h * c.height) / (w * c.width));
+    o.getContext('2d').drawImage(c, x * c.width, y * c.height, w * c.width, h * c.height, 0, 0, o.width, o.height);
+    const boxed = q => q.lines[0].edge > 0.6 && !q.lines[0].black,
+      q = titlesOn(o)
+        .filter(q => q.lines.length === 1 && q.w * o.width > q.h * o.height * (boxed(q) ? 0.8 : 2.5) && q.h < 0.5 && q.w > 0.12)
+        .filter(
+          q => q.lines[0].black || Math.min(...hexRgb(q.lines[0].color)) > 200 || Math.max(...hexRgb(q.lines[0].color)) > 240,
+        )
+        .sort((a, b) => boxed(b) - boxed(a) || b.size - a.size)[0];
+    if (!q) continue;
+    const line = q.lines[0],
+      d = o.getContext('2d').getImageData(0, 0, o.width, o.height).data,
+      dark = (X, Y) => {
+        const i = (clamp(Math.round(Y), 0, o.height - 1) * o.width + clamp(Math.round(X), 0, o.width - 1)) * 4;
+        return Math.max(d[i], d[i + 1], d[i + 2]) < 74;
+      };
+    let [x0, x1, y0, y1] = [q.x * o.width, (q.x + q.w) * o.width, q.y * o.height, (q.y + q.h) * o.height];
+    const tall = y1 - y0,
+      over = y0 - tall * 0.12,
+      box = boxed(q);
+    // the whole dark label, also where a letter was missed. On a dark sky its border can't be seen.
+    const text = [x0, x1, y0, y1];
+    if (box) {
+      const step = Math.round(tall * 0.5), // over the top of a letter
+        next = (from, way) => {
+          for (let i = 1; i <= step; i++)
+            if (from + way * i > 0 && from + way * i < o.width && dark(from + way * i, over)) return i;
+          return 0;
+        };
+      for (let i; (i = next(x0, -1)) && x1 - x0 < tall * 9;) x0 -= i;
+      for (let i; (i = next(x1, 1)) && x1 - x0 < tall * 9;) x1 += i;
+      const from = [y0, y1];
+      while (y0 > 1 && from[0] - y0 < tall && dark(x0 + 4, y0 - 1) && dark(x1 - 4, y0 - 1)) y0--;
+      while (y1 < o.height - 1 && y1 - from[1] < tall && dark(x0 + 4, y1 + 1) && dark(x1 - 4, y1 + 1)) y1++;
+      if (dark(x0 - 3, over) && dark(x1 + 3, over) && x1 - x0 > (text[1] - text[0]) * 1.5)
+        [x0, x1, y0, y1] = [text[0] - tall * 0.5, text[1] + tall * 0.5, text[2] - tall * 0.6, text[3] + tall * 0.6];
+      if (y1 - y0 < tall * 1.6) [y0, y1] = [text[2] - tall * 0.6, text[3] + tall * 0.6];
+    } else [x0, x1, y0, y1] = [x0 - tall * 0.2, x1 + tall * 0.2, y0 - tall * 0.2, y1 + tall * 0.2];
+    if (x1 - x0 < tall * 1.6) continue;
+    const X = clamp(x + (x0 / o.width) * w),
+      Y = clamp(y + (y0 / o.height) * h);
+    return {
+      x: X,
+      y: Y,
+      w: ((x1 - x0) / o.width) * w,
+      h: ((y1 - y0) / o.height) * h,
+      rows: 1,
+      hs: 1,
+      color: line.color,
+      gold: line.color,
+      look: line.black ? 'yellow' : box ? 'badge' : 'soft',
+      boxc: line.black ? line.near : '',
+    };
+  }
+  return null;
+}
 const NEW_BOX = {
-  face: () => ({ x: 0.62, y: 0.2, w: 0.2, h: 0.45 }),
+  me: () => ({ x: 0.6, y: 0.2, w: 0.3, h: 0.8 }),
+  emoji: () => ({ x: 0.45, y: 0.4, w: 0.09, h: 0.16, e: '', r: 0 }),
   title: () => ({ x: 0.05, y: 0.55, w: 0.5, h: 0.36, rows: 2, hs: 1.5, color: '#ffffff', gold: GOLD, look: 'vlog', boxc: '' }),
   tag: () => ({ x: 0.04, y: 0.05, w: 0.2, h: 0.1, rows: 1, hs: 1, color: '#ffffff', gold: '#ffffff', look: 'thick', boxc: '' }),
 };
 let copyFrom = null; // the thumbnail you showed, only while this page is open
 function copyDialog() {
-  let L = P.copy && structuredClone(P.copy),
+  let L = P.copy && { ...structuredClone(P.copy), me: structuredClone(meOf(P.copy)), face: null },
+    lights = null, // what was read, to switch it on again
     job = 0;
   const mine = h('canvas', { width: 640, height: 360 }),
     body = h('div', { class: 'copy' }),
@@ -241,6 +480,7 @@ function copyDialog() {
       try {
         copyFrom = trimBars(c);
         L = await readLayout(copyFrom);
+        lights = null;
       } finally {
         setBusy('');
       }
@@ -274,13 +514,17 @@ function copyDialog() {
           h('span', {}, name),
           h('i', { class: 'grip' }),
         ),
-        put = () =>
+        put = () => {
           Object.assign(el.style, {
             left: q.x * 100 + '%',
             top: q.y * 100 + '%',
             width: q.w * 100 + '%',
             height: q.h * 100 + '%',
-          }),
+          });
+          // the name of a small box stands beside it, so you still see what is in there
+          el.classList.toggle('small', q.h < 0.2);
+          el.classList.toggle('below', q.h < 0.2 && q.y < 0.12);
+        },
         move = (dx, dy, grow) => {
           if (grow) {
             q.w = clamp(q.w + dx, 0.04, 1 - q.x);
@@ -316,7 +560,7 @@ function copyDialog() {
       put();
       return el;
     },
-    names = { face: 'You', title: 'Title', tag: 'Episode' },
+    names = { me: 'You', title: 'Title', tag: 'Episode', emoji: 'Emoji' },
     draw = () => {
       if (!L) {
         body.replaceChildren(
@@ -330,7 +574,7 @@ function copyDialog() {
           h(
             'small',
             {},
-            'Framecut looks at where the face and the words are, their size and their colors. Then it builds the same arrangement with your photo and your words. The picture itself is not used and stays on this computer.',
+            'Framecut looks at where the person, the words and the emoji are, their size, their colors and the light. Then it builds the same arrangement with your photo and your words. The picture itself is not used and stays on this computer.',
           ),
         );
         return;
@@ -341,7 +585,7 @@ function copyDialog() {
         c.getContext('2d').drawImage(copyFrom, 0, 0);
         stage.append(c);
       } else stage.append(h('div', { class: 'gone' }, 'The picture is not kept, only its layout.'));
-      for (const k of ['title', 'tag', 'face']) if (L[k]) stage.append(box(k, names[k]));
+      for (const k of ['me', 'title', 'tag', 'emoji']) if (L[k]) stage.append(box(k, names[k]));
       body.replaceChildren(
         h(
           'div',
@@ -378,6 +622,20 @@ function copyDialog() {
                   },
                 },
                 'Plain background',
+              )
+            : null,
+          (L.glow || lights) && !L.flat
+            ? h(
+                'button',
+                {
+                  class: L.glow ? 'active' : '',
+                  'aria-pressed': String(!!L.glow),
+                  onclick: () => {
+                    [L.glow, lights] = [L.glow ? null : lights, L.glow];
+                    draw();
+                  },
+                },
+                'Colored light',
               )
             : null,
           h(

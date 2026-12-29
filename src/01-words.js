@@ -2,7 +2,7 @@
 // a sharp edge, which is what letters are. With `wide`, also darker colors, smaller letters, and black ones on something light.
 // `maybe` then holds shapes that only count when they stand in line with letters. `turn` moves the borders between the colors,
 // because a yellow that gets darker towards the bottom can lie on both sides of one.
-function lettersOn(canvas, wide, turn = 0) {
+function lettersOn(canvas, wide, turn = 0, skip = []) {
   const W = 480,
     H = Math.round((canvas.height / canvas.width) * W),
     c = mk(W, H),
@@ -46,6 +46,9 @@ function lettersOn(canvas, wide, turn = 0) {
     lab[i * 3 + 1] = 500 * (x - y);
     lab[i * 3 + 2] = 200 * (y - z);
   }
+  for (const q of skip)
+    for (let y = Math.max(0, Math.floor(q.y * H)); y < Math.min(H, (q.y + q.h) * H); y++)
+      for (let x = Math.max(0, Math.floor(q.x * W)); x < Math.min(W, (q.x + q.w) * W); x++) kind[y * W + x] = 0;
   const seen = new Uint8Array(N),
     todo = new Int32Array(N);
   const letters = [],
@@ -98,7 +101,7 @@ function lettersOn(canvas, wide, turn = 0) {
     if (!sure && !wide) continue;
     const rgb = [0, 0, 0];
     for (let k = 0; k < n; k++) for (let j = 0; j < 3; j++) rgb[j] += px[todo[k] * 4 + j] / n;
-    (sure ? letters : maybe).push({ x: x0, y: y0, w, h: t, n, kind: kind[start], rgb });
+    (sure ? letters : maybe).push({ x: x0, y: y0, w, h: t, n, kind: kind[start], rgb, word: sure?.word, edge: sure?.edge ?? 99 });
   }
   return { letters, maybe, W, H, px };
 }
@@ -108,10 +111,10 @@ const wordsOn = canvas => {
   return (letters.reduce((s, l) => s + l.n, 0) / (W * H)) * 100;
 };
 // The letters put together: first to lines, then to titles. Everything in parts of the picture, from 0 to 1.
-function titlesOn(canvas) {
-  const { letters, maybe, W, H, px } = lettersOn(canvas, true, 15),
+function titlesOn(canvas, skip) {
+  const { letters, maybe, W, H, px } = lettersOn(canvas, true, 15, skip),
     lines = [];
-  for (const l of lettersOn(canvas, true).letters) {
+  for (const l of lettersOn(canvas, true, 0, skip).letters) {
     const twin = letters.findIndex(
       q => Math.min(q.x + q.w, l.x + l.w) - Math.max(q.x, l.x) > 0 && Math.min(q.y + q.h, l.y + l.h) - Math.max(q.y, l.y) > 0,
     );
@@ -198,6 +201,8 @@ function titlesOn(canvas) {
   const isLine = l => {
       const foot = l.letters.map(q => q.y + q.h).sort((a, b) => a - b)[l.letters.length >> 1],
         firm = l.letters.filter(q => Math.abs(q.y + q.h - foot) < l.h * 0.2 && q.h > l.h * 0.45).length;
+      // a whole Arabic word can be one single piece
+      if (l.letters.length < 4 && l.letters.some(q => q.word && q.h > H * 0.1 && q.w > l.w * 0.6)) return true;
       return firm >= (l.kind === 14 ? 4 : 3) || (l.kind !== 14 && l.letters.length > 1 && l.h > H * 0.085 && l.w > l.h * 1.2);
     },
     // Titles are painted in light, vivid or black colors. A dull line is a lit shelf or a window, unless there is nothing else.
@@ -206,8 +211,32 @@ function titlesOn(canvas) {
         most = Math.max(...c) / 255;
       return most > 0.25 && most < 0.78 && 1 - Math.min(...c) / 255 / most < 0.82;
     },
-    found = lines.filter(isLine),
-    vivid = found.filter(l => !dull(l)),
+    sure = lines.filter(isLine),
+    // one short white word right above or under a big line, such as "خليت", has too few pieces to be a line on its own
+    found = lines.filter(
+      l =>
+        sure.includes(l) ||
+        (l.kind === 1 &&
+          l.h > H * 0.045 &&
+          l.w > l.h * 1.2 &&
+          l.letters.every(q => q.edge > 90) &&
+          sure.some(
+            q =>
+              q.h > l.h * 1.25 &&
+              q.w > W * 0.2 &&
+              l.x > q.x - q.h * 0.3 &&
+              l.x + l.w < q.x + q.w + q.h * 0.3 &&
+              Math.max(q.y - l.y - l.h, l.y - q.y - q.h) < q.h * 0.4,
+          )),
+    ),
+    // Painted words have a hard edge all around. Next to a big line like that, a soft or dark one is a carpet or a window in
+    // colored light.
+    most = l => Math.max(...inkOf(l.letters).c),
+    crisp = l => l.letters.map(q => q.edge).sort((a, b) => a - b)[l.letters.length >> 1],
+    bright = found.some(l => most(l) > 225 && crisp(l) > 85 && l.h > H * 0.09 && l.w > W * 0.25),
+    vivid = found.filter(
+      l => !dull(l) && !(bright && l.kind !== 14 && (most(l) < 195 || crisp(l) < (l.kind === 1 && l.h < H * 0.14 ? 50 : 72))),
+    ),
     real = (vivid.length ? vivid : found).sort((a, b) => a.y - b.y),
     blocks = [];
   for (const l of real) {
@@ -302,7 +331,8 @@ function isLetter(points, x0, y0, w, t, lab, W, H, even) {
       out.push(Math.hypot(lab[i] - mean[0], lab[i + 1] - mean[1], lab[i + 2] - mean[2]));
     }
   out.sort((a, b) => a - b);
-  if (!(out[(out.length * 0.15) | 0] >= 45)) return false;
+  const edge = out[(out.length * 0.15) | 0];
+  if (!(edge >= 45)) return false;
   // an even pen width: the middle line of the strokes lies at about the same depth everywhere
   const A = 0.955,
     D = 1.3693;
@@ -331,5 +361,7 @@ function isLetter(points, x0, y0, w, t, lab, W, H, even) {
     }
   const depth = sum / m,
     pen = 2 * depth;
-  return m >= 8 && pen >= 3 && m >= 1.6 * pen && Math.sqrt(Math.max(0, sum2 / m - depth ** 2)) / depth <= 0.42;
+  const uneven = Math.sqrt(Math.max(0, sum2 / m - depth ** 2)) / depth;
+  if (m < 8 || pen < 3 || m < 1.6 * pen || uneven > 0.42) return false;
+  return { edge, word: uneven < 0.24 && w > t * 1.7 && m > 6 * pen }; // word: long enough to be one on its own
 }

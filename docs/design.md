@@ -35,4 +35,4 @@ The title is the most important part of a thumbnail with words. The looks were m
 
 ## Emoji
 
-Viewers know Apple's emoji from their phones and from most thumbnails, so Framecut uses them on every device. The pictures belong to Apple, see [before you share](before-you-share.md). `npm run build:free` uses Microsoft's Fluent emoji, which may be shared freely. `tools/emoji.py` makes the files for both sets.
+Viewers know Apple's emoji from their phones and from most thumbnails, so Framecut uses them on every device. The pictures belong to Apple, see [before you share](before-you-share.md). `npm run build:free` uses Microsoft's Fluent emoji, which may be shared freely. `tools/emoji.py` makes the files for both sets, and `tools/emoji_sheet.py` the small copies that Copy a layout compares a thumbnail with.

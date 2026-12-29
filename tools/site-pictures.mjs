@@ -163,7 +163,7 @@ const explain = await browser.newPage({ viewport: { width: 1200, height: 675 }, 
     await explain.setContent(`<style>${['Inter700'].map(n => `@font-face{font-family:${n};src:url(${url(`assets/fonts/${n}.woff2`, 'font/woff2')})}`).join('')}
       *{margin:0;box-sizing:border-box} body{width:1200px;height:675px;overflow:hidden;position:relative;background:#101113;color:#fff;font:24px Inter700}
       img{display:block;width:100%} .pic{position:absolute;border-radius:10px;overflow:hidden;box-shadow:0 24px 60px #000a}
-      .box{position:absolute;border:4px solid #c1fa65;border-radius:8px} .box.b{border-color:#ffcf00}
+      .box{position:absolute;border:4px solid #c1fa65;border-radius:8px} .box.b{border-color:#ffcf00} .box.c{border-color:#ff8bd8}
       .grid{position:absolute;inset:0;display:grid;gap:8px} .grid img{height:100%;object-fit:cover}</style>${html}`);
     await explain.waitForTimeout(150);
     const png = await explain.screenshot(),
@@ -187,12 +187,16 @@ const explain = await browser.newPage({ viewport: { width: 1200, height: 675 }, 
     if (lang === 'en' && name !== 'layouts') save(`../../docs/images/${name}.jpg`, await as('image/jpeg', 0.86));
   };
 // a thumbnail somebody else could have made, and what Framecut reads in it
-const example = (id, p) =>
+// (extra: code that changes the finished layers)
+const example = (id, p, extra = '') =>
   run(`
       for (const t of X.TEMPLATES) await X.readySample(t.id);
       const P = { ...X.s.P, ...${JSON.stringify({ ...EMPTY, emoji: '', ...p })} },
         d = X.buildTemplate('${id}', X.full(P, '${id}'));
       await X.ready(d.layers);
+      ${extra}
+      X.picture(d, 320); // asks for the emoji
+      await new Promise(r => setTimeout(r, 500));
       const c = X.picture(d, 1280), L = await X.readLayout(c);
       return { url: c.toDataURL('image/webp', 0.9), L }`);
 for (const [lang, w] of Object.entries(words)) {
@@ -215,17 +219,20 @@ for (const [lang, w] of Object.entries(words)) {
     lang,
   );
   if (layouts) continue;
-  const liked = await example('arrive', {
-    me: 'gamer',
-    place: 'medina',
-    ...(lang === 'ar' ? { a: 'تلفت ف', b: 'فاس' } : { a: 'I GOT LOST', b: 'IN FES' }),
-  });
-  const yours = await draw('copy', { ...w, ep: '', emoji: '', copy: liked.L }, 1280),
+  const liked = await example(
+    'arrive',
+    { me: 'gamer', place: 'medina', ...(lang === 'ar' ? { a: 'تلفت ف', b: 'فاس' } : { a: 'I GOT LOST', b: 'IN FES' }) },
+    // an emoji and a light of two colors, to show that they come along
+    `d.layers.push(X.layer('emoji', 'Emoji', { a: '😱', x: 610, y: 330, w: 120, h: 120, shadow: 10 }));
+      d.layers.splice(1, 0, ...[['left', '#ff2a10'], ['right', '#2a50ff']].map(([side, color]) =>
+        X.shadeLayer({ side, color, blend: 'color', power: 95, x: side === 'left' ? 460 : 820, y: 360, w: 920, h: 720 })));`,
+  );
+  const yours = await draw('copy', { ...w, ep: '', copy: liked.L }, 1280),
     mark = (q, cls) =>
       `<i class="box ${cls}" style="left:${q.x * 100}%;top:${q.y * 100}%;width:${q.w * 100}%;height:${q.h * 100}%"></i>`;
   await photograph(
     'copy',
-    `<div class="pic" style="left:36px;top:52px;width:556px"><img src="${liked.url}">${mark(liked.L.title, 'b')}${mark(liked.L.face, '')}</div>
+    `<div class="pic" style="left:36px;top:52px;width:556px"><img src="${liked.url}">${mark(liked.L.title, 'b')}${mark(liked.L.me, '')}${liked.L.emoji ? mark(liked.L.emoji, 'c') : ''}</div>
      <svg style="position:absolute;left:660px;top:92px" width="260" height="170" viewBox="0 0 260 170" fill="none" stroke="#c1fa65" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M8 34C110 6 206 34 214 142M176 112l39 38 33-44"/></svg>
      <div class="pic" style="right:36px;bottom:52px;width:640px"><img src="${yours}"></div>`,
     lang,

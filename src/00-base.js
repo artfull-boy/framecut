@@ -4,6 +4,7 @@ const bin = id => JSON.parse($('bin-' + id).textContent);
 const ICONS = bin('icons'),
   EMOJI_LIST = bin('emoji'),
   EMOJI_HD = bin('emojihd'),
+  EMOJI_SHEET = bin('emojisheet'), // small copies of the popular ones, to recognise them in a picture
   FLAG_SVG = bin('flags'),
   MAPNAMES = bin('mapnames'),
   PICS = bin('pics'),

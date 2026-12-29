@@ -18,7 +18,7 @@ export default async t => {
     mimeType: 'image/jpeg',
     buffer: Buffer.from(liked.split(',')[1], 'base64'),
   });
-  await page.locator('dialog .mark.face').waitFor({ timeout: 60000 });
+  await page.locator('dialog .mark.me').waitFor({ timeout: 60000 });
   const wide = await page.evaluate(() => {
     const d = document.querySelector('dialog');
     return Math.max(d.scrollWidth - d.clientWidth, d.getBoundingClientRect().right - innerWidth);

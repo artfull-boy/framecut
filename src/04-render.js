@@ -305,6 +305,7 @@ function paint(g, l, S, scene) {
       break;
     }
     case 'shade': {
+      if (l.blend) g.globalCompositeOperation = l.blend; // colored light: it colors what is below and leaves the shapes alone
       const w = l.w,
         h = l.h,
         c = l.color || '#000000',

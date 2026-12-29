@@ -229,6 +229,7 @@ const X = {
   toBlob,
   wordsOn,
   titlesOn,
+  emojiOn,
   readLayout,
   trimBars,
   copyDialog,

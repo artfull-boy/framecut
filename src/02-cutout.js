@@ -233,6 +233,94 @@ const Cut = {
     if (goesOn) await this.addMissing(c, a, w, h, f, { reach: 4, from: 2.3 });
   },
 
+  // Where a person is in a picture, from the hair to where they end: { x, y, w, h } from 0 to 1. With a face, the person it
+  // belongs to. Without one, the biggest person, also when they look away. `on` says whether a point is on them.
+  async bodyOn(c, f) {
+    await this.boot();
+    if (!this.hasPeople) {
+      const model = await gunzip(await enginePart('people'));
+      await this.call({ op: 'people-model', model }, [model.buffer]);
+      this.hasPeople = true;
+    }
+    const N = 256,
+      W = c.width,
+      H = c.height;
+    let out = null;
+    for (const reach of f ? [2.2, 4.2] : [0]) {
+      const side = f ? Math.min(f.h * H * reach * 2, Math.max(W, H)) : Math.max(W, H),
+        x0 = f ? (f.x + f.w / 2) * W - side / 2 : (W - side) / 2,
+        y0 = f ? Math.max(f.y * H - f.h * H * 0.9, Math.min(0, H - side)) : (H - side) / 2,
+        t = mk(N, N),
+        g = t.getContext('2d', { willReadFrequently: true }),
+        z = N / side;
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(c, -x0 * z, -y0 * z, W * z, H * z);
+      const d = g.getImageData(0, 0, N, N).data,
+        x = new Float32Array(N * N * 3);
+      for (let i = 0; i < N * N; i++) for (let j = 0; j < 3; j++) x[i * 3 + j] = d[i * 4 + j] / 255;
+      const { y } = await this.call({ op: 'people', x }, [x.buffer]),
+        sure = new Float32Array(N * N);
+      for (let i = 0; i < N * N; i++) {
+        let top = -Infinity,
+          sum = 0;
+        for (let j = 0; j < 6; j++) top = Math.max(top, y[i * 6 + j]);
+        const p = [0, 1, 2, 3, 4, 5].map(j => Math.exp(y[i * 6 + j] - top));
+        for (const v of p) sum += v;
+        sure[i] = d[i * 4 + 3] ? (p[1] + p[2] + p[3] + p[4]) / sum : 0;
+      }
+      const bounds = piece => {
+        const b = { x0: N, y0: N, x1: 0, y1: 0, n: 0, piece };
+        for (let i = 0; i < N * N; i++)
+          if (piece[i]) {
+            b.n++;
+            b.x0 = Math.min(b.x0, i % N);
+            b.x1 = Math.max(b.x1, i % N);
+            b.y0 = Math.min(b.y0, (i / N) | 0);
+            b.y1 = Math.max(b.y1, (i / N) | 0);
+          }
+        return b;
+      };
+      let best = null;
+      if (f) {
+        const seeds = [];
+        for (const a of [0.35, 0.5, 0.65])
+          for (const b of [0.35, 0.5, 0.65])
+            seeds.push(Math.round(((f.y + f.h * a) * H - y0) * z) * N + Math.round(((f.x + f.w * b) * W - x0) * z));
+        best = bounds(flood(sure, seeds, N, 0.5));
+      } else {
+        const seen = new Uint8Array(N * N);
+        for (let i = 0; i < N * N; i++) {
+          if (seen[i] || sure[i] < 0.75) continue;
+          const piece = flood(sure, [i], N, 0.5);
+          for (let k = 0; k < N * N; k++) if (piece[k]) seen[k] = 1;
+          const b = bounds(piece);
+          if (!best || b.n > best.n) best = b;
+        }
+      }
+      if (!best || best.n < N * N * 0.006) return out;
+      const box = [best.x0, best.y0, best.x1 + 1, best.y1 + 1],
+        [a, b, r, q] = [(box[0] / z + x0) / W, (box[1] / z + y0) / H, (box[2] / z + x0) / W, (box[3] / z + y0) / H].map(v =>
+          clamp(v),
+        );
+      const wide = grow(best.piece, N, 4);
+      out = {
+        x: a,
+        y: b,
+        w: r - a,
+        h: q - b,
+        n: best.n / N / N,
+        on: (X, Y) => {
+          const i = Math.round((X * W - x0) * z),
+            j = Math.round((Y * H - y0) * z);
+          return i >= 0 && j >= 0 && i < N && j < N && !!wide[j * N + i];
+        },
+      };
+      // seen to the end, or does the person go on below this look?
+      if (best.y1 < N - 3 || (y0 + side) / H > 0.99) break;
+    }
+    return out;
+  },
+
   // Looks at a square around one face. reach is half its side, in face heights. Returns true if the person goes on beyond the left or
   // right border. The next, wider look then only adds what crosses that border (from).
   async addMissing(c, a, w, h, f, { reach, head, from }) {

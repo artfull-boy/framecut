@@ -59,7 +59,7 @@ A photo is stored once, however many versions use it. Saving waits in a queue, s
 
 ## Copying a layout
 
-`readLayout` looks at a picture and keeps only numbers: where the biggest face is, where the title and a second line of text are, how high the letters are, their colors, whether they stand in a box or have an outline, and how light the background is. The picture is thrown away after that. `COPY` is a template that builds layers from those numbers. `fitWords` looks for the box and the number of lines that keep your words as big as the ones there, because yours have another length.
+`readLayout` looks at a picture and keeps only numbers: where the person is from the hair to where they end (`Cut.bodyOn`) and how big the face is, where the title, a second line and a small label in a corner are, how high the letters are, their colors, whether they stand in a box or have an outline, which emoji there is and where (`emojiOn`), how light the background is, and whether a strong colored light comes from the left or the right (`glowOf`). The picture is thrown away after that. `COPY` is a template that builds layers from those numbers. `fitWords` looks for the box and the number of lines that keep your words as big as the ones there, because yours have another length.
 
 The title finder in `01-words.js` looks for rows of strong edges of the same height, which works for Arabic and Latin letters. It does not read the words.
 

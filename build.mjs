@@ -90,7 +90,7 @@ const list = json('assets/emolist.json').filter(([, file]) => has(`${pack}/${fil
     site &&
     put(
       'emoji',
-      [...list.map(([, f]) => f), ...large].map(f => [f.replace('/', '-') + '.webp', read(`${pack}/${f}.webp`)]),
+      ['sheet', ...list.map(([, f]) => f), ...large].map(f => [f.replace('/', '-') + '.webp', read(`${pack}/${f}.webp`)]),
     ),
   webp = f => (site ? `${emojiDir}/${f.replace('/', '-')}.webp` : 'data:image/webp;base64,' + b64(`${pack}/${f}.webp`));
 const emoji = list.map(([char, file, group, words]) => [char, webp(file), group, words]),
@@ -188,7 +188,7 @@ const html = `<!doctype html>
 <link rel="icon" href="data:image/png;base64,${b64('site/static/favicon-96.png')}" sizes="96x96" type="image/png">`
 }
 <style>${fonts}\n${text('src/style.css')}</style></head><body>${text('src/index.html')}
-${data('about', { version, ...about, ...(site ? { site, engine: engineDir } : {}), notices: text('licenses/NOTICES.txt') })}${data('icons', icons)}${data('emoji', emoji)}${data('emojihd', hd)}${data('flags', flags)}${data('mapnames', json('assets/mapnames.json'))}${data('pics', pics)}${site ? `<script type="application/json" id="bin-world" data-src="${mapDir}/world.json"></script>` : `<script type="application/json" id="bin-world">${text('assets/world.json')}</script>`}
+${data('about', { version, ...about, ...(site ? { site, engine: engineDir } : {}), notices: text('licenses/NOTICES.txt') })}${data('icons', icons)}${data('emoji', emoji)}${data('emojihd', hd)}${data('emojisheet', { src: webp('sheet'), list: json(pack + '/sheet.json') })}${data('flags', flags)}${data('mapnames', json('assets/mapnames.json'))}${data('pics', pics)}${site ? `<script type="application/json" id="bin-world" data-src="${mapDir}/world.json"></script>` : `<script type="application/json" id="bin-world">${text('assets/world.json')}</script>`}
 ${engine}
 <script type="module">\n${code}\n</script>${site ? sitePages.COUNTER : ''}</body></html>`;
 

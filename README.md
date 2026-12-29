@@ -28,9 +28,9 @@ A challenge with a day counter, before and after, a star rating, a phone message
 
 ### Copy a layout you like
 
-![A thumbnail on the left with boxes around the face and the title, the same layout with another person and title on the right](docs/images/copy.jpg)
+![A thumbnail on the left with boxes around the person, the title and the emoji, the same layout with another person and title on the right](docs/images/copy.jpg)
 
-Drop in a thumbnail that made you click. Framecut finds the face and the words, their size, place and colors, and builds the same arrangement with your own photo and title. Nothing of the other picture ends up in yours.
+Drop in a thumbnail that made you click. Framecut finds the person, the words, the emoji and the light, their size, place and colors, and builds the same arrangement with your own photo and title. Nothing of the other picture ends up in yours.
 
 ### One click, another feeling
 

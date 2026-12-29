@@ -409,6 +409,7 @@ function emojiFor() {
   const old = P.emoji;
   emojiPicker(null, e => {
     P.emoji = e;
+    if (P.copy?.emoji) P.copy = { ...P.copy, emoji: { ...P.copy.emoji, e: '' } };
     for (const v of V) if (v.touched) for (const q of v.doc.layers) if (q.kind === 'emoji' && q.a === old) q.a = e;
     rebuild();
     remember();

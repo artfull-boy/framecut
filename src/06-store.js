@@ -222,6 +222,7 @@ const cleanLayer = l => {
   for (const k of ['color', 'color2', 'gold', 'edge', 'outc', 'out2c', 'depthc', 'boxc', 'glowc', 'linec', 'off', 'way'])
     if (l[k] && !/^#[0-9a-f]{3,8}$/i.test(l[k])) delete l[k];
   for (const k of ['x', 'y', 'w', 'h']) if (!Number.isFinite(l[k])) l[k] = 100;
+  if (l.blend && l.blend !== 'color') delete l.blend;
   if (l.font && !FONTS.some(f => f[0] === l.font)) l.font = 'Changa';
   if (l.font2 && !FONTS.some(f => f[0] === l.font2)) l.font2 = '';
   l.id ||= nid();

@@ -108,9 +108,9 @@ const en = {
     ],
     copy: 'Saw a thumbnail you like? Copy its layout',
     copy_text:
-      'Drop a screenshot of it into Framecut. It reads where the face and the words are, how big they are and which colors they have. Then it builds the same arrangement with your own photo and your own words. Nothing of the other picture ends up in yours.',
+      'Drop a screenshot of it into Framecut. It reads where the person, the words and the emoji are, how big they are, which colors they have and where the light comes from. Then it builds the same arrangement with your own photo and your own words. Nothing of the other picture ends up in yours.',
     copy_alt:
-      'Copy a layout in Framecut: the found face and title in a thumbnail, and the same arrangement with another person and other words',
+      'Copy a layout in Framecut: the found person, title and emoji in a thumbnail, and the same arrangement with another person and other words',
     copy_link: 'How copying a layout works',
     moods: 'One click, another mood',
     moods_text:
@@ -450,7 +450,7 @@ const en = {
     title: 'Copy a YouTube Thumbnail Layout With Your Own Photo | Framecut',
     desc: 'Saw a thumbnail you like? Drop in a screenshot and get the same layout with your own photo and your own words. Free, no sign up, nothing is uploaded.',
     h1: 'Copy a YouTube thumbnail layout, with your own photo',
-    lead: 'Drop in a screenshot of a thumbnail you like. Framecut reads where the face and the words are, and builds the same arrangement with your photo and your words.',
+    lead: 'Drop in a screenshot of a thumbnail you like. Framecut reads where the person, the words and the emoji are, and builds the same arrangement with your photo and your words.',
     go: 'Copy a layout',
     two: 'Above: two layouts somebody liked. Below: both of them with another photo.',
     two_alt: 'Two YouTube thumbnails, and under each one the same layout with another person and other words',
@@ -459,7 +459,7 @@ const en = {
 <ol>
 <li>Make a screenshot of the thumbnail, or save the picture.</li>
 <li>Open <a href="/app/#do=copy">Copy a layout</a> and drop it in. You can also paste it.</li>
-<li>Look at the boxes: one for the face, one for the title, one for a small second line. If something was read wrong, drag the box or pull its corner.</li>
+<li>Look at the boxes: one for the person, one for the title, one for a small second line, one for the emoji. If something was read wrong, drag the box or pull its corner.</li>
 <li>Press "Use this layout". Your photo and your words are in it, and every part is a normal layer that you can change.</li>
 </ol>
 {two}
@@ -467,13 +467,14 @@ const en = {
 <table class="pair">
 <thead><tr><th scope="col">It takes</th><th scope="col">It leaves</th></tr></thead>
 <tbody>
-<tr><td>Where the face is and how big it is</td><td>The person and the photo</td></tr>
+<tr><td>Where the person is and how big</td><td>The person and the photo</td></tr>
 <tr><td>Where the title is, how big, on how many lines</td><td>The words</td></tr>
 <tr><td>The colors of the letters, and if they stand on a box</td><td>Logos and drawings</td></tr>
-<tr><td>Light or dark, a photo or a plain color behind</td><td>Everything else in the picture</td></tr>
+<tr><td>Which emoji there is, its place and size</td><td>Stickers and arrows</td></tr>
+<tr><td>Light or dark, colored light from the left or right, a photo or a plain color behind</td><td>Everything else in the picture</td></tr>
 </tbody></table>
 <h2>When it is difficult</h2>
-<p>It looks for one face and up to two pieces of text. A picture with three people, ten small words or handwriting is hard to read, and then you move the boxes yourself. That takes a few seconds, and you see the result next to it while you drag.</p>
+<p>It looks for one person, one emoji and up to two pieces of text. A picture with three people, ten small words or handwriting is hard to read, and then you move the boxes yourself. That takes a few seconds, and you see the result next to it while you drag.</p>
 <h2>Is that allowed?</h2>
 <p>An arrangement such as "face on the right, two big words on the left" is shared by thousands of channels. The photo, the drawings and the logo of another channel are not yours, and Framecut does not put them into your picture.</p>
 <p>Do not copy a whole channel. YouTube <a href="https://support.google.com/youtube/answer/2801947">does not allow</a> channels that take over the profile picture, the banner or the colors of another one so that people mix them up. This is how we read the rule. It is not legal advice.</p>
@@ -704,8 +705,8 @@ const ar = {
     ],
     copy: 'أعجبتك صورة مصغرة؟ انسخ ترتيبها',
     copy_text:
-      'ضع لقطة شاشة منها في Framecut. يقرأ أين الوجه وأين الكلام، وما حجمهما وما ألوانهما، ثم يبني الترتيب نفسه بصورتك وكلامك. ولا ينتقل أي جزء من تلك الصورة إلى صورتك.',
-    copy_alt: 'نسخ الترتيب في Framecut: الوجه والعنوان اللذان وُجدا في صورة مصغرة، والترتيب نفسه بشخص آخر وكلام آخر',
+      'ضع لقطة شاشة منها في Framecut. يقرأ أين الشخص وأين الكلام وأين الإيموجي، وما حجمها وما ألوانها ومن أين يأتي الضوء، ثم يبني الترتيب نفسه بصورتك وكلامك. ولا ينتقل أي جزء من تلك الصورة إلى صورتك.',
+    copy_alt: 'نسخ الترتيب في Framecut: الشخص والعنوان والإيموجي كما وُجدت في صورة مصغرة، والترتيب نفسه بشخص آخر وكلام آخر',
     copy_link: 'كيف يعمل نسخ الترتيب',
     moods: 'نقرة واحدة وأجواء أخرى',
     moods_text:
@@ -1046,7 +1047,7 @@ const ar = {
     title: 'انسخ ترتيب ثمنيل أعجبك بصورتك وكلامك مجانًا | Framecut',
     desc: 'أعجبك ثمنيل في يوتيوب؟ ضع لقطة شاشة منه واحصل على الترتيب نفسه بصورتك أنت وكلامك أنت. مجانًا وبدون تسجيل، ولا تُرفع أي صورة إلى الإنترنت.',
     h1: 'انسخ ترتيب ثمنيل أعجبك، بصورتك أنت',
-    lead: 'ضع لقطة شاشة من صورة مصغرة أعجبتك. يقرأ Framecut أين الوجه وأين الكلام، ثم يبني الترتيب نفسه بصورتك وكلامك.',
+    lead: 'ضع لقطة شاشة من صورة مصغرة أعجبتك. يقرأ Framecut أين الشخص وأين الكلام وأين الإيموجي، ثم يبني الترتيب نفسه بصورتك وكلامك.',
     go: 'انسخ ترتيبًا',
     two: 'في الأعلى ترتيبان أعجبا أحدًا، وفي الأسفل الترتيبان نفسهما بصورة أخرى.',
     two_alt: 'صورتان مصغرتان، وتحت كل واحدة الترتيب نفسه بشخص آخر وكلام آخر',
@@ -1055,7 +1056,7 @@ const ar = {
 <ol>
 <li>خذ لقطة شاشة من الصورة المصغرة أو احفظها على جهازك.</li>
 <li>افتح <a href="/app/#do=copy">نسخ الترتيب</a> وأفلت الصورة هناك. يمكنك لصقها أيضًا.</li>
-<li>انظر إلى المربعات: واحد للوجه وواحد للعنوان وواحد للسطر الصغير. إذا قرأ شيئًا بشكل خاطئ فاسحب المربع أو شد زاويته.</li>
+<li>انظر إلى المربعات: واحد للشخص وواحد للعنوان وواحد للسطر الصغير وواحد للإيموجي. إذا قرأ شيئًا بشكل خاطئ فاسحب المربع أو شد زاويته.</li>
 <li>اضغط "Use this layout". تجد فيه صورتك وكلامك، وكل جزء طبقة عادية تستطيع تغييرها.</li>
 </ol>
 {two}
@@ -1063,13 +1064,14 @@ const ar = {
 <table class="pair">
 <thead><tr><th scope="col">يأخذ</th><th scope="col">يترك</th></tr></thead>
 <tbody>
-<tr><td>مكان الوجه وحجمه</td><td>الشخص والصورة</td></tr>
+<tr><td>مكان الشخص وحجمه</td><td>الشخص والصورة</td></tr>
 <tr><td>مكان العنوان وحجمه وعدد سطوره</td><td>الكلام</td></tr>
 <tr><td>ألوان الحروف، وهل تقف على مربع ملون</td><td>الشعارات والرسومات</td></tr>
-<tr><td>فاتح أم داكن، وصورة في الخلفية أم لون سادة</td><td>كل شيء آخر في الصورة</td></tr>
+<tr><td>أي إيموجي فيها ومكانه وحجمه</td><td>الملصقات والأسهم</td></tr>
+<tr><td>فاتح أم داكن، وضوء ملون من اليسار أو اليمين، وصورة في الخلفية أم لون سادة</td><td>كل شيء آخر في الصورة</td></tr>
 </tbody></table>
 <h2>متى يكون الأمر صعبًا</h2>
-<p>يبحث عن وجه واحد وعن نصين على الأكثر. صورة فيها ثلاثة أشخاص أو عشر كلمات صغيرة أو خط يد تصعب قراءتها، وعندها تحرّك المربعات بنفسك. يأخذ ذلك ثواني قليلة، وترى النتيجة بجانبها أثناء السحب.</p>
+<p>يبحث عن شخص واحد وإيموجي واحد وعن نصين على الأكثر. صورة فيها ثلاثة أشخاص أو عشر كلمات صغيرة أو خط يد تصعب قراءتها، وعندها تحرّك المربعات بنفسك. يأخذ ذلك ثواني قليلة، وترى النتيجة بجانبها أثناء السحب.</p>
 <h2>هل هذا مسموح؟</h2>
 <p>ترتيب مثل "الوجه على اليمين وكلمتان كبيرتان على اليسار" تستخدمه آلاف القنوات. أما صورة القناة الأخرى ورسوماتها وشعارها فليست لك، وFramecut لا يضعها في صورتك.</p>
 <p>لا تنسخ قناة كاملة. يوتيوب <a href="https://support.google.com/youtube/answer/2801947?hl=ar">لا يسمح</a> بقناة تأخذ صورة ملف قناة أخرى أو غلافها أو ألوانها حتى يخلط الناس بينهما. هكذا نفهم القاعدة، وهذه ليست استشارة قانونية.</p>

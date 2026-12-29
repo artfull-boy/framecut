@@ -1,7 +1,16 @@
 # Changelog
 
-## Next
+## 7.1.0
 
+"Copy a layout" comes much closer to the thumbnail you liked
+- The emoji comes along, in the same place, size and tilt. Framecut knows the 200 that people use the most, and picking another one in the panel still works.
+- The person is read from the hair down to where they end, so yours has the same size. Before, only the face was measured, and a small person came out far too big.
+- Neon, a sunset or any other strong light is copied as "Colored light" from the left and the right. It is a layer of its own that you can change, and you can add one to any thumbnail: choose a shade, then "Colored light".
+- The small label in a corner is found, with its dark box.
+- Titles made of one long Arabic word are found, also in front of a lit building.
+- When your shoulder is cut off at one side of your photo, that side goes to the border of the picture.
+
+Website
 - Three more pages on the website, in English and Arabic: a resizer that cuts any picture to the right size for YouTube, Copy a layout, and the offline and open source version.
 - The Arabic pages use the word people really search for, ثمنيل. Titles and texts for search engines are sharper in both languages.
 - A link can open Copy a layout: `/app/#do=copy`.

@@ -901,7 +901,21 @@ function props() {
         l.side,
         v => placeShade(l, v),
       ),
-      S('Darkness', 'power', 0, 100, '%'),
+      pick(
+        'Kind',
+        [
+          ['', 'Shade'],
+          ['color', 'Colored light'],
+        ],
+        l.blend || '',
+        v =>
+          change(() => {
+            l.blend = v;
+            // black light would only take the colors away
+            if (v && /^#(000000|000)$/.test(l.color || '#000000')) Object.assign(l, { color: '#ff3b1f', power: 60 });
+          }),
+      ),
+      S(l.blend ? 'Strength' : 'Darkness', 'power', 0, 100, '%'),
       l.side === 'edges'
         ? null
         : range(

@@ -137,18 +137,23 @@ export default async t => {
   // copying the layout of a thumbnail
   await t.tab('start');
   const made = await t.app(`
-    const d = X.buildTemplate('vlog', X.full(X.s.P, 'vlog')); await X.ready(d.layers);
-    d.layers = d.layers.filter(l => l.kind !== 'emoji' && l.kind !== 'flag');
-    const T = d.layers.find(l => l.role === 'title');
-    return { url: X.picture(d, 1280).toDataURL('image/jpeg', 0.92), title: [T.x / d.w, T.y / d.h] }`);
+    const d = X.buildTemplate('vlog', X.full({ ...X.s.P, emoji: '😱' }, 'vlog')); await X.ready(d.layers);
+    d.layers = d.layers.filter(l => l.kind !== 'flag');
+    // a red light from the left and a blue one from the right
+    d.layers.splice(d.layers.findIndex(l => l.role === 'bg') + 1, 0,
+      ...[['left', '#ff2010'], ['right', '#1040ff']].map(([side, color]) =>
+        X.shadeLayer({ side, color, blend: 'color', power: 100, x: side === 'left' ? 460 : 820, y: 360, w: 920, h: 720 })));
+    const T = d.layers.find(l => l.role === 'title'), E = d.layers.find(l => l.kind === 'emoji');
+    return { url: X.picture(d, 1280).toDataURL('image/jpeg', 0.92), title: [T.x / d.w, T.y / d.h], emoji: [E.x / d.w, E.y / d.h, E.w / d.w] }`);
   await page.locator('#cards figure', { hasText: 'Copy a layout' }).locator('.card').click();
   await t.choose(() => page.locator('dialog .zone').click(), {
     name: 'liked.jpg',
     mimeType: 'image/jpeg',
     buffer: Buffer.from(made.url.split(',')[1], 'base64'),
   });
-  await page.locator('dialog .mark.face').waitFor({ timeout: 60000 });
-  ok('the face and the title are found', (await page.locator('dialog .mark.title').count()) === 1);
+  await page.locator('dialog .mark.me').waitFor({ timeout: 60000 });
+  ok('the person and the title are found', (await page.locator('dialog .mark.title').count()) === 1);
+  ok('the emoji is found', (await page.locator('dialog .mark.emoji').count()) === 1);
   const mark = page.locator('dialog .mark.title');
   await mark.focus();
   const left = await mark.evaluate(e => parseFloat(e.style.left));
@@ -167,6 +172,28 @@ export default async t => {
     Math.abs(T.x / v.doc.w - made.title[0]) < 0.12 && Math.abs(T.y / v.doc.h - made.title[1]) < 0.12,
     JSON.stringify([T.x / v.doc.w, T.y / v.doc.h, made.title]),
   );
+  const E = v.doc.layers.find(l => l.kind === 'emoji');
+  ok('it is the same emoji', E?.a === '😱', E?.a);
+  ok(
+    'the emoji has the same size and is close to its place',
+    !!E &&
+      Math.abs(E.w / v.doc.w - made.emoji[2]) < 0.02 &&
+      Math.hypot(E.x / v.doc.w - made.emoji[0], E.y / v.doc.h - made.emoji[1]) < 0.2,
+    JSON.stringify([E && [E.x / v.doc.w, E.y / v.doc.h, E.w / v.doc.w], made.emoji]),
+  );
+  const lights = v.doc.layers.filter(l => l.blend === 'color'),
+    red = c => parseInt(c.slice(1, 3), 16) - parseInt(c.slice(5, 7), 16);
+  ok(
+    'the colored light comes along',
+    lights.length === 2 && red(lights[0].color) > 100 && red(lights[1].color) < -100,
+    JSON.stringify(lights.map(l => [l.side, l.color])),
+  );
+  // layouts saved before the whole person was read only know the face
+  const older = await t.app(`
+    const d = X.buildTemplate('copy', X.full({ ...X.s.P, copy: { face: { x: 0.6, y: 0.2, w: 0.14, h: 0.36 }, title: null, light: 0.4 } }, 'copy'));
+    const l = d.layers.find(l => l.role === 'portrait'), f = X.faceRects(l)[0];
+    return [f.h / d.h, (f.x + f.w / 2) / d.w]`);
+  ok('an older layout still works', Math.abs(older[0] - 0.36) < 0.1 && Math.abs(older[1] - 0.67) < 0.12, JSON.stringify(older));
   ok('nothing of the other picture is kept', !JSON.stringify(s).includes('data:image'));
   await t.saved();
   await t.open('?dev');

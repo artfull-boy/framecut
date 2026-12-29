@@ -2116,6 +2116,9 @@ figcaption strong {
 .mark.tag {
   --c: #6fc7ff;
 }
+.mark.emoji {
+  --c: #ff8bd8;
+}
 .mark span {
   position: absolute;
   left: -2px;
@@ -2128,6 +2131,16 @@ figcaption strong {
   border-radius: 4px 0 4px;
   pointer-events: none;
 }
+.mark.small span {
+  top: auto;
+  bottom: 100%;
+  border-radius: 4px 4px 0 0;
+}
+.mark.below span {
+  top: 100%;
+  bottom: auto;
+  border-radius: 0 0 4px 4px;
+}
 .mark .grip {
   position: absolute;
   right: -9px;
@@ -2138,6 +2151,12 @@ figcaption strong {
   background: var(--c);
   border: 3px solid #101113;
   cursor: nwse-resize;
+}
+.mark.small .grip {
+  right: -7px;
+  bottom: -7px;
+  width: 14px;
+  height: 14px;
 }
 @media (max-width: 760px) {
   .copy .pair {
