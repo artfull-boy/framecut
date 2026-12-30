@@ -170,10 +170,13 @@ function dropUnused() {
 }
 
 // === photos
+let picker; // stays in the page while the file dialog is open, or the browser may throw it away before a file is chosen
 const pickFile = (accept, multiple) =>
   new Promise(ok => {
-    const f = h('input', { type: 'file', accept, multiple });
+    picker?.remove();
+    const f = (picker = h('input', { type: 'file', accept, multiple, hidden: true }));
     f.onchange = () => ok([...f.files]);
+    document.body.append(f);
     f.click();
   });
 let cancelled = false;

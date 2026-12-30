@@ -10,6 +10,9 @@
 - Titles made of one long Arabic word are found, also in front of a lit building.
 - When your shoulder is cut off at one side of your photo, that side goes to the border of the picture.
 
+Fixed
+- Now and then "Open a file" or adding a photo did nothing, because the browser had cleaned up the file dialog too early.
+
 The sample thumbnails speak French
 - When your browser is set to French, the sample titles are French too: PREMIER JOUR EN ITALIE. English and Arabic stay as they were.
 
