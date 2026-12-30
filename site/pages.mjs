@@ -9,7 +9,7 @@ const HOST = 'https://www.framecut.art',
   REPO = 'https://github.com/artfull-boy/framecut',
   AUTHOR = { '@type': 'Person', name: 'Ilias Rais', url: 'https://iliasrais.com/' },
   FIRST = { size: '2026-12-25', travel: '2026-12-25', fonts: '2026-12-25', offline: '2026-12-29' }, // the day a guide went online
-  CHANGED = '2026-12-29', // set this when the text changes, Google reads it in sitemap.xml
+  CHANGED = '2026-12-30', // set this when the text changes, Google reads it in sitemap.xml
   here = fileURLToPath(new URL('.', import.meta.url)),
   read = f => fs.readFileSync(here + f),
   esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'),
@@ -47,7 +47,11 @@ const TITLES = { Changa: 'Changa', RubikAr: 'Rubik' },
 
 const css = read('style.css').toString(),
   script = read('demo.js').toString(),
-  TOOLS = { preview: read('preview.js').toString(), resize: read('resize.js').toString() },
+  TOOLS = {
+    preview: read('preview.js').toString(),
+    resize: read('resize.js').toString(),
+    backgrounds: read('backdrops.js').toString() + read('backgrounds.js').toString(),
+  },
   squeeze = s =>
     s
       .replace(/\/\*[^]*?\*\//g, '')
@@ -161,7 +165,7 @@ function facts(lang, page) {
             name: 'Framecut',
             alternateName: 'framecut.art',
             url: `${HOST}/`,
-            inLanguage: ['en', 'ar'],
+            inLanguage: Object.keys(WORDS),
             publisher: { '@id': maker['@id'] },
           },
           { ...tool, name: 'Framecut', url: `${HOST}/app/`, screenshot: `${HOST}/img/framecut-check.webp` },
@@ -218,6 +222,24 @@ function facts(lang, page) {
 const WALL = 'vlog arrive behind point quiet map split number object line hidden message huge studio versus'.split(' ');
 // Six of the designs with a story of their own. All of them are on the page with the templates.
 const STORIES = 'day route bill news photos poster'.split(' ');
+
+// The backgrounds and the color each of them starts with
+export const KINDS = {
+  rays: 'red',
+  versus: 'red',
+  spotlight: 'purple',
+  speed: 'yellow',
+  horizon: 'pink',
+  dots: 'orange',
+  tubes: 'pink',
+  paper: 'blue',
+  chart: 'green',
+  stripes: 'teal',
+  space: 'purple',
+  lights: 'orange',
+};
+const COLORS = new Function(read('backdrops.js') + ';return COLORS')();
+const backdropOf = id => `/img/backgrounds/youtube-thumbnail-background-${id}.webp`;
 
 // === parts that several pages use
 const picture = (src, alt, w, h, more = 'loading="lazy"') =>
@@ -326,6 +348,36 @@ ${radio('screen', p.screens)}${radio('theme', p.themes)}</div>
 <script type="application/json" id="resize">${JSON.stringify({ say: p.say }).replace(/</g, '\\u003c')}</script>
 <article class="guide">${p.body}<p>${goOn(t)}</p></article></div>`;
   },
+  backgrounds(t, lang) {
+    const p = t.backgrounds,
+      keys = (name, kind, all, on, more = '') =>
+        `<div class="pickone"><span>${name}</span><div class="switch${more}" role="group" aria-label="${name}">${Object.entries(
+          all,
+        )
+          .map(([k, v]) =>
+            kind === 'color'
+              ? `<button type="button" data-color="${k}" aria-pressed="${k === on}" aria-label="${v}" title="${v}" style="--from:${COLORS[k][1]};--to:${COLORS[k][2]}"></button>`
+              : `<button type="button" data-${kind}="${k}" aria-pressed="${k === on}">${v}</button>`,
+          )
+          .join('')}</div></div>`,
+      sizes = Object.fromEntries(
+        ['3840 × 2160', '1920 × 1080', '1280 × 720', '2160 × 3840'].map(s => [s.replace(' × ', 'x'), s]),
+      ),
+      names = Object.fromEntries(Object.entries(p.styles).map(([k, v]) => [k, v[0]])),
+      data = { first: KINDS, styles: names, colors: p.colors, alt: p.alt };
+    return `<div class="wrap"><div class="guide first"><h1>${p.h1}</h1><p class="lead">${p.lead}</p></div>
+<div class="cut still"><canvas width="1280" height="720" tabindex="-1" role="img" aria-label="${esc(p.alt)}"></canvas></div>
+<div class="tool">${keys(p.color, 'color', p.colors, 'red', ' colors')}${keys(p.spot, 'spot', p.spots, 'right')}${keys(p.size, 'size', { ...sizes, '2160x3840': 'Shorts' }, '3840x2160')}${keys(p.file, 'file', { jpg: 'JPG', png: 'PNG' }, 'jpg')}</div>
+<p class="out"><a class="go use-it" href="/app/">${p.use}</a><button type="button" class="go save quiet">${p.save}</button><button type="button" class="another">${p.again}</button></p>
+<script type="application/json" id="backgrounds">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
+<section class="group"><h2>${p.pick}</h2><p class="lead">${p.pick_text}</p><ul class="wall three kinds">${Object.keys(KINDS)
+      .map(
+        id =>
+          `<li id="${id}"><a class="pick" href="#${id}" data-style="${id}">${picture(backdropOf(id), `${p.alt}: ${names[id]}, ${p.colors[KINDS[id]]}`, 640, 360)}<h3>${names[id]}</h3></a><p>${p.styles[id][1]}</p></li>`,
+      )
+      .join('')}</ul></section>
+<article class="guide">${p.body.replace('{two}', `<figure>${picture(img(lang, 'feature-backgrounds'), p.two_alt, 1200, 675)}<figcaption>${p.two}</figcaption></figure>`)}<p>${goOn(t)}</p></article></div>`;
+  },
   copy(t, lang) {
     const p = t.copy,
       go = `<p><a class="go" href="/app/#do=copy">${p.go}</a></p>`;
@@ -394,7 +446,7 @@ function shell(lang, page) {
     p = t[page],
     desc = plain(lang, p.desc),
     url = pathOf(lang, page),
-    other = lang === 'en' ? 'ar' : 'en',
+    tongues = Object.entries(WORDS).filter(([l]) => l !== lang),
     ahead = [
       ...(lang === 'ar' ? ['Lalezar', 'ReadexArabic400'] : ['Lalezar', 'Inter400']),
       ...(page === 'home' || page === 'fonts' ? ['Changa'] : []),
@@ -423,7 +475,7 @@ ${share(t, url, p.title.replace(' | Framecut', ''), desc, card(lang, page), p.h1
 <body><a class="skip" href="#main">${t.skip}</a>
 <header class="wrap top"><a class="brand" href="${pathOf(lang, 'home')}"><img src="/icon.svg" alt="" width="30" height="30">Framecut</a>
 <nav aria-label="Framecut">${menu.join('')}</nav>
-<div class="end"><a href="${pathOf(other, page)}" hreflang="${other}" lang="${other}">${t.other}</a><a class="go" href="/app/" data-on="${esc(t.go_on)}">${t.open}</a></div></header>
+<div class="end"><span class="tongues">${tongues.map(([l, w]) => `<a href="${pathOf(l, page)}" hreflang="${l}" lang="${l}">${w.self}</a>`).join('')}</span><a class="go" href="/app/" data-on="${esc(t.go_on)}">${t.open}</a></div></header>
 <main id="main">${sizes(places(bodies[page](t, lang)))}</main>
 <footer><div class="wrap"><nav aria-label="${t.guides}">${PAGES.map(k => link(k, t.names[k])).join('')}<a href="${REPO}">${t.source}</a></nav>
 <p>${t.by} ${t.about}</p>
@@ -434,7 +486,7 @@ ${share(t, url, p.title.replace(' | Framecut', ''), desc, card(lang, page), p.h1
 const missing = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found | Framecut</title><meta name="robots" content="noindex">
 ${ICONS}
-<style>${FACES.join('')}${squeeze(css)}</style></head><body><main class="wrap last" style="padding-block:18vh"><h1>This page does not exist</h1><p class="lead">Your thumbnails are safe. They are saved in your browser, not at this address.</p><a class="go" href="/app/">Open the editor</a><p><a href="/">Framecut</a> &nbsp; <a href="/ar/" lang="ar" hreflang="ar">العربية</a></p></main>${COUNTER}</body></html>`;
+<style>${FACES.join('')}${squeeze(css)}</style></head><body><main class="wrap last" style="padding-block:18vh"><h1>This page does not exist</h1><p class="lead">Your thumbnails are safe. They are saved in your browser, not at this address.</p><a class="go" href="/app/">Open the editor</a><p><a href="/">Framecut</a> &nbsp; <a href="/ar/" lang="ar" hreflang="ar">العربية</a> &nbsp; <a href="/fr/" lang="fr" hreflang="fr">Français</a></p></main>${COUNTER}</body></html>`;
 
 function sitemap() {
   const urls = [];
@@ -455,9 +507,11 @@ function sitemap() {
             ? [card(lang, page), ...Object.keys(t.home.designs).map(id => img(lang, 'template-' + id))]
             : page === 'shorts'
               ? [card(lang, page), ...t.shorts.ids.map(id => img(lang, 'short-' + id))]
-              : page === 'copy'
-                ? [card(lang, page), img(lang, 'feature-copy'), img(lang, 'feature-layouts')]
-                : [card(lang, page)];
+              : page === 'backgrounds'
+                ? [card(lang, page), ...Object.keys(KINDS).map(backdropOf), img(lang, 'feature-backgrounds')]
+                : page === 'copy'
+                  ? [card(lang, page), img(lang, 'feature-copy'), img(lang, 'feature-layouts')]
+                  : [card(lang, page)];
       urls.push(
         `<url><loc>${HOST}${pathOf(lang, page)}</loc><lastmod>${CHANGED}</lastmod>${[
           ...Object.keys(WORDS).map(l => [l, l]),
@@ -503,7 +557,17 @@ export function files() {
     const parts = f.replaceAll('\\', '/').split('/'),
       name = parts.pop();
     out.push([
-      ['img', ...parts, /^(en|ar)$/.test(parts[0]) && name.endsWith('.webp') ? 'youtube-thumbnail-' + name : name].join('/'),
+      [
+        'img',
+        ...parts,
+        (!name.endsWith('.webp')
+          ? ''
+          : parts[0] === 'backgrounds'
+            ? 'youtube-thumbnail-background-'
+            : parts[0] in WORDS
+              ? 'youtube-thumbnail-'
+              : '') + name,
+      ].join('/'),
       read('img/' + f),
     ]);
   }

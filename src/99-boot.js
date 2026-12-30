@@ -137,9 +137,10 @@ function keepOffline() {
     } catch (e) {
       console.warn(e);
     }
-  // The website hands over what was typed or picked there: #a=small line&b=big word&t=template&f=tall, or #do=copy to copy a layout
+  // The website hands over what was typed or picked there: #a=small line&b=big word&t=template&f=tall, #do=copy to copy a layout,
+  // or #do=place with a background from the website, which waits in the storage of this browser
   const asked = new URLSearchParams(location.hash.slice(1));
-  if (['a', 'b', 't', 'f'].some(k => asked.has(k))) {
+  if (['a', 'b', 't', 'f'].some(k => asked.has(k)) || asked.get('do') === 'place') {
     history.replaceState(null, '', location.pathname + location.search);
     startNew();
     for (const k of ['a', 'b']) P[k] = (asked.get(k) || '').slice(0, 80);
@@ -148,6 +149,15 @@ function keepOffline() {
       await readySample(asked.get('t'));
       if (startWith(asked.get('t'))) view = 'edit';
     }
+    if (asked.get('do') === 'place')
+      try {
+        const shelf = await caches.open('framecut-handed'),
+          r = await shelf.match('/app/handed');
+        if (r) await fillSlot('place', await readPhoto(new File([await r.blob()], 'Background.jpg', { type: 'image/jpeg' })));
+        await caches.delete('framecut-handed');
+      } catch (e) {
+        console.warn('background', e);
+      }
     ok = true;
     remember();
     show();

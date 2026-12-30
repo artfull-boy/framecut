@@ -10,7 +10,12 @@
 - Titles made of one long Arabic word are found, also in front of a lit building.
 - When your shoulder is cut off at one side of your photo, that side goes to the border of the picture.
 
+The sample thumbnails speak French
+- When your browser is set to French, the sample titles are French too: PREMIER JOUR EN ITALIE. English and Arabic stay as they were.
+
 Website
+- Free thumbnail backgrounds: twelve kinds in nine colors, drawn on your own device in 4K, for videos and Shorts. Say where you stand, and the light moves behind you. One click takes the background into the editor.
+- The whole website in French.
 - Three more pages on the website, in English and Arabic: a resizer that cuts any picture to the right size for YouTube, Copy a layout, and the offline and open source version.
 - The Arabic pages use the word people really search for, ثمنيل. Titles and texts for search engines are sharper in both languages.
 - A link can open Copy a layout: `/app/#do=copy`.

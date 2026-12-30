@@ -105,7 +105,7 @@ Most of the size is the cutout model and the emoji.
 
 ## Put it online
 
-[framecut.art](https://www.framecut.art/) is built by [Vercel](https://vercel.com) from this repository, with the settings in `vercel.json`. Every push to `main` updates it. The pages are in `site/`, in English and Arabic: `words.mjs` holds the text, `pages.mjs` builds the pages, the site map and what search engines read. [The website](docs/website.md) explains how to change them and how to help Google find them.
+[framecut.art](https://www.framecut.art/) is built by [Vercel](https://vercel.com) from this repository, with the settings in `vercel.json`. Every push to `main` updates it. The pages are in `site/`, in English, Arabic and French: `words.mjs` and `words-fr.mjs` hold the text, `pages.mjs` builds the pages, the site map and what search engines read. [The website](docs/website.md) explains how to change them and how to help Google find them.
 
 ## Test it
 

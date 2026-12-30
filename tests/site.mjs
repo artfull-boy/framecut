@@ -88,7 +88,7 @@ const attr = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1],
   html = path => fs.readFileSync(dir + path.slice(1) + 'index.html', 'utf8'),
   map = fs.readFileSync(dir + 'sitemap.xml', 'utf8'),
   pages = all(map, /<loc>[^<]*/g).map(l => l.replace('<loc>' + HOST, ''));
-ok('the site map lists twenty pages and the editor', pages.length === 21 && pages.includes('/app/'), pages.join(' '));
+ok('the site map lists 33 pages and the editor', pages.length === 34 && pages.includes('/app/'), pages.join(' '));
 ok('robots.txt names the site map', fs.readFileSync(dir + 'robots.txt', 'utf8').includes(`Sitemap: ${HOST}/sitemap.xml`));
 for (const u of all(map, /<image:loc>[^<]*/g))
   ok(`a picture in the site map exists: ${u}`, has(u.replace('<image:loc>' + HOST, '')));
@@ -131,14 +131,16 @@ for (const path of pages) {
   );
   if (path === '/app/') continue;
   const tongues = link('alternate', 'hreflang').map(l => [attr(l, 'hreflang'), attr(l, 'href')]);
-  ok(`${path} names its languages`, tongues.map(t => t[0]).join() === 'en,ar,x-default');
+  ok(`${path} names its languages`, tongues.map(t => t[0]).join() === 'en,ar,fr,x-default');
   for (const [, to] of tongues)
     ok(`${path} and ${to} name each other`, html(to.replace(HOST, '')).includes(`href="${HOST}${path}"`));
   ok(
     `${path} is marked with its language`,
-    h.includes(path.startsWith('/ar/') ? '<html lang="ar" dir="rtl">' : '<html lang="en" dir="ltr">'),
+    h.includes(
+      { ar: '<html lang="ar" dir="rtl">', fr: '<html lang="fr" dir="ltr">' }[path.split('/')[1]] || '<html lang="en" dir="ltr">',
+    ),
   );
-  ok(`${path} credits the maker`, h.includes('href="https://iliasrais.com/"'));
+  ok(`${path} credits the maker`, /href="https:\/\/iliasrais\.com\/(fr\/)?"/.test(h));
   ok(`${path} has one main heading`, all(h, /<h1[ >]/g).length === 1);
   ok(`${path} is light`, h.length < 80000, h.length);
   const facts = JSON.parse(h.match(/<script type="application\/ld\+json">([^]*?)<\/script>/)[1]);
@@ -162,13 +164,13 @@ const designs = ['07-templates.js', '07b-more-templates.js'].flatMap(f =>
     [...fs.readFileSync(root + 'src/' + f, 'utf8').matchAll(/^ {4}id: '(\w+)',/gm)].map(m => m[1]),
   ),
   offered = path => all(html(path), /href="\/app\/#[^"]*t=\w+/g).map(l => l.split('t=')[1]);
-for (const path of ['/youtube-thumbnail-templates/', '/ar/youtube-thumbnail-templates/'])
+for (const path of ['', '/ar', '/fr'].map(l => l + '/youtube-thumbnail-templates/'))
   ok(
     `${path} opens every template`,
     designs.length === 32 && designs.every(id => offered(path).includes(id)),
     offered(path).join(' '),
   );
-for (const path of ['/shorts-thumbnail-maker/', '/ar/shorts-thumbnail-maker/'])
+for (const path of ['', '/ar', '/fr'].map(l => l + '/shorts-thumbnail-maker/'))
   ok(`${path} opens real templates`, offered(path).length === 8 && offered(path).every(id => designs.includes(id)));
 
 // === in a browser
@@ -285,6 +287,40 @@ ok('the arrow keys move the picture under the frame', (await saved()).sum !== be
 await page.click('[data-fit=all]');
 ok('the resizer can show the whole picture', (await saved()).size === '1080x1920');
 
+// the backgrounds: another kind, color and size, saved as a file, and then taken into the editor
+await page.goto(base + '/youtube-thumbnail-backgrounds/');
+const look = () =>
+  page.evaluate(
+    () =>
+      document.querySelector('.cut canvas').toDataURL().length + document.querySelector('.cut canvas').getAttribute('aria-label'),
+  );
+const looks = [await look()];
+for (const click of ['[data-style=chart]', '[data-color=red]', '[data-spot=left]', '.another']) {
+  await page.click(click);
+  looks.push(await look());
+}
+ok('kind, color, side and arrangement change the background', new Set(looks).size === looks.length, looks.join(' | '));
+for (const [size, type] of [
+  ['2160x3840', 'png'],
+  ['3840x2160', 'jpg'],
+]) {
+  await page.click(`[data-size="${size}"]`);
+  await page.click(`[data-file=${type}]`);
+  const [d] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.click('.save')]);
+  ok(
+    `a background is saved as ${size} ${type}`,
+    d.suggestedFilename() === `youtube-thumbnail-background-chart-red-${size}.${type}` && fs.statSync(await d.path()).size > 3e5,
+    d.suggestedFilename(),
+  );
+}
+await page.click('.use-it');
+await page.waitForSelector('body[data-ready]', { timeout: 60000 });
+ok(
+  'the background waits in the editor, as the place',
+  (await page.locator('#start .slot').nth(2).getAttribute('class')).includes('own') &&
+    !(await page.evaluate(() => caches.has('framecut-handed'))),
+);
+
 sent = 0;
 await page.goto(base + '/');
 await page.fill('[name=a]', 'TWO NIGHTS IN');
@@ -310,6 +346,7 @@ for (const [what, list] of [
 
 for (const [path, word] of [
   ['/youtube-thumbnail-templates/', 'ISTANBUL'],
+  ['/fr/youtube-thumbnail-templates/', 'PREMIER JOUR'],
   ['/ar/shorts-thumbnail-maker/', 'إسطنبول'],
 ]) {
   await page.goto(base + path);

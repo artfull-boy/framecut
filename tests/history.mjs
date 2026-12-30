@@ -86,7 +86,7 @@ export default async t => {
   ok('and Undo brings the newer one back', (await title()) === 'فاس', await title());
   await t.saved();
   await open();
-  ok('nothing was thrown away', (await page.locator('.moment').count()) === 2, String(await page.locator('.moment').count()));
+  ok('nothing was thrown away', await t.count(page.locator('.moment'), 2), String(await page.locator('.moment').count()));
 
   // a backup, opened in a browser that knows nothing
   const backup = await t.download(() => t.button('Save a backup').click());

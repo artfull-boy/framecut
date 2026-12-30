@@ -50,6 +50,7 @@ TEMPLATES.push(
       place: 'camp',
       ar: { number: 'اليوم 30', title: '30 يوم بوحدي فالثلج' },
       en: { number: 'DAY 30', title: 'I spent 30 days alone in the snow' },
+      fr: { number: 'JOUR 30', title: '30 jours seul dans la neige' },
     },
     build: k => {
       const { tall, P, px, a, b } = k,
@@ -76,6 +77,7 @@ TEMPLATES.push(
       place: 'camp',
       ar: { number: 'اليوم 1 vs اليوم 30', title: 'شنو وقع ليا من بعد 30 يوم فالجبل' },
       en: { number: 'DAY 1 vs DAY 30', title: 'What 30 days in the mountains did to me' },
+      fr: { number: 'JOUR 1 vs JOUR 30', title: 'Ce que 30 jours en montagne m’ont fait' },
     },
     build: k => {
       const { tall, W, H, P, rtl } = k,
@@ -188,6 +190,7 @@ TEMPLATES.push(
       shot: 'crowd',
       ar: { a: '', b: 'أنا', title: 'لبست الأصفر وسط ألف واحد' },
       en: { a: '', b: 'me', title: 'I wore yellow in a crowd of 1,000' },
+      fr: { a: '', b: 'moi', title: 'En jaune au milieu de 1000 personnes' },
     },
     build: k => {
       const { tall, W, H, P, a, b } = k,
@@ -277,7 +280,12 @@ TEMPLATES.push(
     group: 'talk',
     needs: ['me', 'cut'],
     why: 'A dark studio, a face and one sentence with the key words marked. For podcasts, advice and honest talk.',
-    sample: { me: 'podcast', ar: { a: 'علاش خليت', b: 'الخدمة ديالي' }, en: { a: 'Why I quit', b: 'my dream job' } },
+    sample: {
+      me: 'podcast',
+      ar: { a: 'علاش خليت', b: 'الخدمة ديالي' },
+      en: { a: 'Why I quit', b: 'my dream job' },
+      fr: { a: 'Pourquoi j’ai quitté', b: 'mon job de rêve' },
+    },
     build: k => {
       const { tall, W, H, px, rtl } = k;
       k.add(
@@ -310,7 +318,12 @@ TEMPLATES.push(
     group: 'talk',
     needs: ['thing'],
     why: 'One object in the dark and a quiet line of text with a red stroke. Science and essay channels live from this.',
-    sample: { thing: 'sand', ar: { a: 'فين كيمشي', b: 'الوقت؟' }, en: { a: 'Where does all', b: 'the time go?' } },
+    sample: {
+      thing: 'sand',
+      ar: { a: 'فين كيمشي', b: 'الوقت؟' },
+      en: { a: 'Where does all', b: 'the time go?' },
+      fr: { a: 'Mais où passe', b: 'le temps ?' },
+    },
     build: k => {
       const { tall, W, H, P, rtl } = k,
         s = pic(P.thing).spot,
@@ -350,6 +363,7 @@ TEMPLATES.push(
       place: 'room',
       ar: { a: 'أسوأ أوتيل ف', b: 'المدينة', number: '1/5' },
       en: { a: 'WORST HOTEL', b: 'IN TOWN', number: '1/5' },
+      fr: { a: 'LE PIRE HÔTEL', b: 'DE LA VILLE', number: '1/5' },
     },
     build: k => {
       const { tall, W, H, P, px } = k,
@@ -390,7 +404,13 @@ TEMPLATES.push(
     group: 'story',
     needs: ['me', 'cut', 'place'],
     why: 'A message lands on the screen and your face reacts. For money, bad news and big surprises.',
-    sample: { me: 'broke', place: 'tokyo', ar: { a: 'رصيدك البنكي', b: '0,00 €' }, en: { a: 'Your balance', b: '€0.00' } },
+    sample: {
+      me: 'broke',
+      place: 'tokyo',
+      ar: { a: 'رصيدك البنكي', b: '0,00 €' },
+      en: { a: 'Your balance', b: '€0.00' },
+      fr: { a: 'Votre solde', b: '0,00 €' },
+    },
     build: k => {
       const { tall, W, H, P, px, a, b, rtl } = k;
       k.bg(P.place, { zoom: 1.1, fx: px(0.4) }, { light: -14, contrast: 8 }, 10);
@@ -449,7 +469,13 @@ TEMPLATES.push(
     group: 'story',
     needs: ['me', 'cut', 'place'],
     why: 'The question your viewers type themselves, in a search bar over your head.',
-    sample: { me: 'think', place: 'medina', ar: { a: 'واش المغرب', b: 'غالي؟' }, en: { a: 'is Morocco', b: 'expensive?' } },
+    sample: {
+      me: 'think',
+      place: 'medina',
+      ar: { a: 'واش المغرب', b: 'غالي؟' },
+      en: { a: 'is Morocco', b: 'expensive?' },
+      fr: { a: 'le Maroc,', b: 'c’est cher ?' },
+    },
     build: k => {
       const { tall, W, H, P, a, b, rtl } = k;
       k.bg(P.place, { zoom: 1.05 }, { color: 12, contrast: 8, light: -4 }, 4);
@@ -522,7 +548,12 @@ TEMPLATES.push(
     group: 'story',
     needs: ['shot'],
     why: 'Your photo as a live report, with a red tag and the headline underneath. Makes a small thing sound big.',
-    sample: { shot: 'storm', ar: { a: 'مباشرة من', b: 'قلب العاصفة' }, en: { a: 'Live from', b: 'inside the storm' } },
+    sample: {
+      shot: 'storm',
+      ar: { a: 'مباشرة من', b: 'قلب العاصفة' },
+      en: { a: 'Live from', b: 'inside the storm' },
+      fr: { a: 'En direct', b: 'de la tempête' },
+    },
     build: k => {
       const { tall, W, H, P, a, b, rtl } = k,
         src = shotOf(P),
@@ -644,6 +675,7 @@ TEMPLATES.push(
       place: 'wood',
       ar: { a: 'كلا آخر', b: 'طاجين', number: '5000€' },
       en: { a: 'HE ATE MY', b: 'PIZZA', number: '$5,000' },
+      fr: { a: 'IL A MANGÉ MA', b: 'PIZZA', number: '5000 €' },
     },
     build: k => {
       const { tall, W, H, P, rtl } = k,
@@ -734,6 +766,7 @@ TEMPLATES.push(
       number: '10€ vs 100€ vs 1000€',
       ar: { title: 'أوتيل ب 10€ ولا ب 1000€؟' },
       en: { title: 'I slept in a €10, €100 and €1,000 hotel' },
+      fr: { title: 'Hôtel à 10€, 100€ ou 1000€ ?' },
     },
     build: k => {
       const { tall, W, H, P } = k,
@@ -814,6 +847,7 @@ TEMPLATES.push(
       country: 'jp',
       ar: { a: 'سيمانة ف', b: 'اليابان' },
       en: { a: 'ONE WEEK IN', b: 'JAPAN' },
+      fr: { a: 'UNE SEMAINE AU', b: 'JAPON' },
     },
     build: k => {
       const { tall, W, H, P } = k,
@@ -868,7 +902,13 @@ TEMPLATES.push(
     group: 'story',
     needs: ['me', 'cut', 'place'],
     why: 'The place in one dark color and you in front of it, as you are. Serious, and it stands out between bright pictures.',
-    sample: { me: 'serious', place: 'dubai', ar: { a: 'الوجه الآخر ل', b: 'دبي' }, en: { a: 'THE OTHER SIDE OF', b: 'DUBAI' } },
+    sample: {
+      me: 'serious',
+      place: 'dubai',
+      ar: { a: 'الوجه الآخر ل', b: 'دبي' },
+      en: { a: 'THE OTHER SIDE OF', b: 'DUBAI' },
+      fr: { a: 'L’AUTRE VISAGE DE', b: 'DUBAÏ' },
+    },
     build: k => {
       const { tall, P, px } = k;
       k.bg(P.place, { zoom: 1.05, fx: px(0.42) }, { tint: 94, tintColor: '#e1121f', contrast: 26, light: -6, pop: 24 });
@@ -898,6 +938,7 @@ TEMPLATES.push(
       from: 'fr',
       ar: { title: 'إيطاليا ولا فرنسا، شكون يربح؟' },
       en: { title: 'Italy or France: which one is better?' },
+      fr: { title: 'Italie ou France, qui gagne ?' },
     },
     build: k => {
       const { tall, W, H, P, rtl } = k,
@@ -961,6 +1002,7 @@ TEMPLATES.push(
       from: 'es',
       ar: { a: 'بالطوموبيل ل', b: 'تركيا' },
       en: { a: 'DRIVING TO', b: 'TURKEY' },
+      fr: { a: 'EN VOITURE EN', b: 'TURQUIE' },
     },
     build: k => {
       const { tall, W, H, P, px } = k,
@@ -1024,6 +1066,7 @@ TEMPLATES.push(
       number: '847€',
       ar: { title: 'عشاء واحد ب 847€' },
       en: { title: 'One dinner cost me €847' },
+      fr: { title: 'Un dîner à 847€' },
     },
     build: k => {
       const { tall, W, H, P, px, rtl } = k;
@@ -1078,6 +1121,7 @@ TEMPLATES.push(
       place: 'medina',
       ar: { a: '30 يوم بلا', b: 'تيليفون' },
       en: { a: '30 DAYS WITHOUT', b: 'A PHONE' },
+      fr: { a: '30 JOURS SANS', b: 'TÉLÉPHONE' },
     },
     build: k => {
       const { tall, W, H, P, px } = k,

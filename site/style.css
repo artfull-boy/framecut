@@ -129,6 +129,11 @@ h3 {
   gap: 20px;
   margin-inline-start: auto;
 }
+.tongues {
+  display: flex;
+  gap: 16px;
+  font-size: 0.95rem;
+}
 .go {
   display: inline-block;
   padding: 0.72em 1.25em;
@@ -850,6 +855,11 @@ figcaption {
 .cut canvas.still {
   cursor: default;
 }
+.cut.still canvas {
+  border-radius: 8px;
+  cursor: default;
+  touch-action: auto;
+}
 .cut .drop {
   flex-wrap: wrap;
   place-content: center;
@@ -867,6 +877,31 @@ figcaption {
 .pickone .switch {
   width: fit-content;
 }
+.colors {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.colors button {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  background: linear-gradient(135deg, var(--from), var(--to));
+}
+.colors [aria-pressed='true'] {
+  outline: 3px solid var(--text);
+  outline-offset: -1px;
+  background: linear-gradient(135deg, var(--from), var(--to));
+}
+.go.quiet {
+  background: #3a3f46;
+  color: var(--text);
+}
+.go.quiet:hover {
+  background: #4a5059;
+}
+.kinds [aria-current='true'] img {
+  outline: 3px solid var(--lime);
+}
 .out {
   display: flex;
   flex-wrap: wrap;
@@ -874,7 +909,7 @@ figcaption {
   gap: 12px 20px;
   margin-top: 16px;
 }
-.save[aria-disabled] {
+.out [aria-disabled] {
   opacity: 0.5;
 }
 .another {
@@ -940,11 +975,28 @@ footer p {
   .steps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .top nav {
-    order: 9;
+  /* name and button in the first row, then the pages and the languages together */
+  .top {
+    gap: 8px 20px;
+  }
+  .top nav,
+  .end {
+    display: contents;
+  }
+  .end .go {
+    margin-inline-start: auto;
+  }
+  .top::after {
+    content: '';
+    order: 1;
     width: 100%;
-    flex-wrap: wrap;
-    gap: 4px 20px;
+  }
+  .top nav a {
+    order: 2;
+  }
+  .tongues {
+    order: 3;
+    margin-inline-start: auto;
   }
 }
 @media (max-width: 560px) {
@@ -977,6 +1029,12 @@ footer p {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
   }
+  .switch {
+    flex-wrap: wrap;
+  }
+  .colors button {
+    width: min(34px, (100vw - 78px) / 9);
+  }
   .switch button {
     padding: 0.5em 0.65em;
   }
@@ -986,8 +1044,5 @@ footer p {
   .guide .ideas li {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
-  }
-  .end {
-    gap: 14px;
   }
 }

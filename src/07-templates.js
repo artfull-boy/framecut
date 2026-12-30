@@ -15,20 +15,22 @@ const talk = l => {
     SAMPLE,
     l === 'en'
       ? { a: 'FIRST DAY IN', b: 'ISTANBUL', ep: 'PART 1', title: 'My first day in Istanbul' }
-      : { a: 'أول نهار ف', b: 'إسطنبول', ep: 'الجزء الأول', title: 'أول نهار ف إسطنبول' },
+      : l === 'fr'
+        ? { a: 'PREMIER JOUR À', b: 'ISTANBUL', ep: 'PARTIE 1', title: 'Mon premier jour à Istanbul' }
+        : { a: 'أول نهار ف', b: 'إسطنبول', ep: 'الجزء الأول', title: 'أول نهار ف إسطنبول' },
   );
 };
 talk('ar');
 // The website shows the sample in the language of the page you came from, or else of your browser. The file always starts in Arabic.
 if (ABOUT.site) {
   const from = document.referrer.startsWith(location.origin) ? document.referrer : '',
-    arabic = from ? from.includes('/ar/') : navigator.languages.some(l => l.startsWith('ar'));
-  if (!arabic) talk('en');
+    speaks = l => (from ? from.includes(`/${l}/`) : navigator.languages.some(n => n.startsWith(l)));
+  if (!speaks('ar')) talk(speaks('fr') ? 'fr' : 'en');
 }
 // Most templates bring their own person, place and story, so the page shows what each one is for.
 const sampleOf = id => {
-  const { ar, en, ...own } = tplOf(id)?.sample || {},
-    words = sampleTalk === 'en' ? en : ar;
+  const { ar, en, fr, ...own } = tplOf(id)?.sample || {},
+    words = { ar, en, fr }[sampleTalk];
   return {
     ...SAMPLE,
     ...own,

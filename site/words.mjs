@@ -1,8 +1,11 @@
-// Everything the website says, in English and Arabic. The keys are the same in both, so no page can miss a translation.
+// Everything the website says, in English and Arabic. The French texts are in words-fr.mjs. The keys are the same in all three, so no page can miss a translation.
 // A guide body is plain HTML. {app} is the address of the editor and {img} the folder with the pictures in that language.
+import fr from './words-fr.mjs';
+
 export const PATHS = {
   home: '',
   templates: 'youtube-thumbnail-templates/',
+  backgrounds: 'youtube-thumbnail-backgrounds/',
   shorts: 'shorts-thumbnail-maker/',
   preview: 'youtube-thumbnail-preview/',
   resize: 'youtube-thumbnail-resizer/',
@@ -19,14 +22,14 @@ const en = {
   dir: 'ltr',
   locale: 'en_US',
   self: 'English',
-  other: 'العربية',
   open: 'Open the editor',
   go_on: 'Continue your thumbnail',
   skip: 'Skip to the text',
-  menu: { templates: 'Templates', shorts: 'Shorts', preview: 'Preview', size: 'Sizes' },
+  menu: { templates: 'Templates', backgrounds: 'Backgrounds', shorts: 'Shorts', preview: 'Preview', size: 'Sizes' },
   names: {
     home: 'YouTube thumbnail maker',
     templates: 'YouTube thumbnail templates',
+    backgrounds: 'YouTube thumbnail backgrounds',
     shorts: 'Shorts thumbnail maker',
     preview: 'YouTube thumbnail preview and tester',
     resize: 'YouTube thumbnail resizer',
@@ -175,6 +178,7 @@ const en = {
     more: 'More free thumbnail tools and guides',
     more_text: {
       templates: '32 templates, sorted by the kind of video they fit. One click opens them in the editor.',
+      backgrounds: 'Twelve kinds in nine colors, in 4K. Take one, or stand in front of it right away.',
       shorts: 'Covers in 9:16 for YouTube Shorts, and how to put them on your Short.',
       preview: 'Look at any thumbnail on a phone, a computer and a TV before you publish it.',
       resize: 'Any picture in the exact size for YouTube. You decide which part stays.',
@@ -268,7 +272,74 @@ const en = {
 <h2>Make your own template</h2>
 <p>Changed a design until it looks like your channel? Press "Save as my template" in the editor. Your next video starts from it, with the same fonts, colors and positions. That is how a channel gets a look that people know.</p>
 <h2>Do the templates also work for Shorts?</h2>
-<p>Yes. All of them also exist in the tall 9:16 format. See the <a href="{shorts}">Shorts thumbnail maker</a>. And before you upload, look at your thumbnail in the <a href="{preview}">YouTube thumbnail preview</a>.</p>`,
+<p>Yes. All of them also exist in the tall 9:16 format. See the <a href="{shorts}">Shorts thumbnail maker</a>. No photo of a place at hand? Take one of the <a href="{backgrounds}">free thumbnail backgrounds</a>. And before you upload, look at your thumbnail in the <a href="{preview}">YouTube thumbnail preview</a>.</p>`,
+  },
+  backgrounds: {
+    title: 'YouTube Thumbnail Backgrounds: Free, 4K, Any Color | Framecut',
+    desc: 'Free YouTube thumbnail backgrounds in nine colors: sunburst, neon, versus, spotlight, stripes and more. Download in 3840 × 2160 or for Shorts. No sign up.',
+    h1: 'Free YouTube thumbnail backgrounds',
+    lead: 'Pick a background, choose the color and where you stand, and download it in 4K. Or put yourself in front of it right away. No sign up, no watermark, and free for videos you earn money with.',
+    color: 'Color',
+    colors: {
+      red: 'Red',
+      orange: 'Orange',
+      yellow: 'Yellow',
+      green: 'Green',
+      teal: 'Turquoise',
+      blue: 'Blue',
+      purple: 'Purple',
+      pink: 'Pink',
+      black: 'Black',
+    },
+    spot: 'You stand',
+    spots: { left: 'Left', middle: 'Middle', right: 'Right' },
+    size: 'Size',
+    file: 'File',
+    save: 'Download the background',
+    use: 'Put me in front of it',
+    again: 'Draw another one',
+    alt: 'YouTube thumbnail background',
+    pick: 'Twelve kinds of background',
+    pick_text: 'Click one and it opens above, where you change the color and the size.',
+    styles: {
+      rays: ['Sunburst', 'All eyes go to the middle. For big news, prices and challenges.'],
+      versus: ['Versus', 'Two colors and a bolt between them. For one thing against another.'],
+      spotlight: ['Spotlight', 'Dark around you, bright behind your head. For stories and serious talks.'],
+      speed: ['Speed lines', 'Straight out of a comic. For shock, speed and a loud face.'],
+      horizon: ['Neon horizon', 'A big sun over a glowing floor. For games, music and night drives.'],
+      dots: ['Comic dots', 'Loud and flat. Good under one huge word.'],
+      tubes: ['Neon tubes', 'A studio wall with light in two colors. For podcasts and gaming.'],
+      paper: ['Paper layers', 'Soft shadows between the layers. For crafts, kids and explainers.'],
+      chart: ['Chart', 'A line that climbs, or falls when you choose red. For money and growth.'],
+      stripes: ['Stripes', 'Calm and modern. For lists, lessons and news.'],
+      space: ['Space', 'A planet, stars and a cloud of color. For science and big questions.'],
+      lights: ['Soft lights', 'Blurred lights, like a street at night. For food, evenings and talks.'],
+    },
+    two: 'Above: two backgrounds from this page. Below: the same two with a person and a title.',
+    two_alt: 'Two free YouTube thumbnail backgrounds, and the finished thumbnails made with them',
+    body: `
+<h2>From a background to a thumbnail</h2>
+<ol>
+<li>Choose where you stand. The light of the background moves behind your head, and the other side stays calm for the title.</li>
+<li>Press "Put me in front of it". The editor opens with this background in every design that shows a place.</li>
+<li>Add your photo. You are cut out of it, and your face stays as it is.</li>
+<li>Write two to four words and export.</li>
+</ol>
+{two}
+<h2>Which color should it be?</h2>
+<ul>
+<li><strong>One you are not wearing.</strong> A red shirt disappears in front of red. Blue behind a warm skin tone nearly always works.</li>
+<li><strong>One that the others do not use.</strong> Search for your topic on YouTube. If the first ten thumbnails are blue, take orange.</li>
+<li><strong>The same one for a series.</strong> People recognise the next episode by the color before they read the number.</li>
+</ul>
+<h2>A drawn background or a real place?</h2>
+<p>If your video happens somewhere, show that place. On the <a href="{travel}">travel channels we counted</a>, one person and one place is the normal thumbnail. A drawn background is for videos without a place: talks, lists, lessons, games, money and challenges. It is also the quick way out when your room is all you have behind you.</p>
+<h2>Which size do you need?</h2>
+<p>3840 × 2160 is what YouTube recommends for videos, and 2160 × 3840 for Shorts. Every background is drawn again for the size you choose and not pulled larger, so the edges stay sharp. All numbers are on the page about <a href="{size}">YouTube thumbnail size</a>. For a picture you already have, there is the <a href="{resize}">thumbnail resizer</a>.</p>
+<h2>May I use them for free?</h2>
+<p>Yes, in every thumbnail and every video, also when you earn money with it, and you do not have to name us. These are not stock photos and not AI pictures. A small program on this page draws them on your own device, and "Draw another one" gives you an arrangement that nobody else has.</p>
+<h2>Need more than a background?</h2>
+<p>Start with one of the <a href="{templates}">32 thumbnail templates</a>, or open the <a href="{home}">free YouTube thumbnail maker</a> with your own photo.</p>`,
   },
   shorts: {
     title: 'YouTube Shorts Thumbnail Maker: Free 9:16 Covers | Framecut',
@@ -280,7 +351,7 @@ const en = {
     ids: ['arrive', 'behind', 'map', 'number', 'point', 'studio', 'vlog', 'quiet'],
     pick: 'Eight designs to start from',
     body: `
-<h2>What size is a Shorts thumbnail?</h2>
+<h2>YouTube Shorts thumbnail size</h2>
 <p>YouTube recommends 2160 × 3840 pixels in the shape 9:16, as a JPG or PNG. The height has to be at least 640 pixels, and on a computer the file can have up to 50 MB. Your account must be verified before you can upload your own. You find the numbers for normal videos on the page about <a href="{size}">YouTube thumbnail size</a>.</p>
 <h2>How to put the thumbnail on your Short</h2>
 <ol>
@@ -423,7 +494,8 @@ const en = {
 <h2>How small people really see it</h2>
 <p>You design it big, and most people see it small. These are real sizes: the first is about what a phone shows, the second about the size of a list beside another video. If you cannot read a word in the small one, make it bigger or take it out.</p>
 {small}
-<h2>Vertical videos</h2>
+<h2>Vertical thumbnail size</h2>
+<p>A vertical thumbnail for a Short is 2160 × 3840 pixels, or 1080 × 1920 if your photo is not larger, always in the shape 9:16. You make one in the <a href="{shorts}">Shorts thumbnail maker</a>.</p>
 <p>If you give a vertical video a 16:9 thumbnail, YouTube replaces it on the home, explore and subscription pages with an automatic 4:5 picture. Make a 9:16 cover instead.</p>
 <h2>The file is too big</h2>
 <ul>
@@ -617,14 +689,14 @@ const ar = {
   dir: 'rtl',
   locale: 'ar_AR',
   self: 'العربية',
-  other: 'English',
   open: 'افتح المحرر',
   go_on: 'أكمل صورتك المصغرة',
   skip: 'انتقل إلى النص',
-  menu: { templates: 'قوالب', shorts: 'أغلفة Shorts', preview: 'معاينة', size: 'المقاسات' },
+  menu: { templates: 'قوالب', backgrounds: 'خلفيات', shorts: 'أغلفة Shorts', preview: 'معاينة', size: 'المقاسات' },
   names: {
     home: 'صانع ثمنيل يوتيوب',
     templates: 'قوالب ثمنيل يوتيوب',
+    backgrounds: 'خلفيات ثمنيل يوتيوب',
     shorts: 'صورة مصغرة لفيديوهات Shorts',
     preview: 'معاينة الثمنيل قبل النشر',
     resize: 'تغيير حجم الصورة المصغرة',
@@ -773,6 +845,7 @@ const ar = {
     more: 'أدوات وأدلة مجانية أخرى',
     more_text: {
       templates: '32 قالبًا مرتبة حسب نوع الفيديو. نقرة واحدة تفتحها في المحرر.',
+      backgrounds: 'اثنا عشر نوعًا بتسعة ألوان وبدقة 4K. حمّل واحدة أو قف أمامها مباشرة.',
       shorts: 'أغلفة بمقاس 9:16 لفيديوهات YouTube Shorts، وكيف تضعها على الفيديو.',
       preview: 'شاهد أي صورة مصغرة على الهاتف والكمبيوتر والتلفاز قبل النشر.',
       resize: 'أي صورة بالمقاس الصحيح ليوتيوب، وأنت تختار الجزء الذي يبقى.',
@@ -787,7 +860,7 @@ const ar = {
   templates: {
     title: 'قوالب ثمنيل يوتيوب: 32 صورة مصغرة جاهزة للتعديل | Framecut',
     desc: '32 قالب ثمنيل مجاني لصور يوتيوب المصغرة: فلوقات وسفر وطعام وتحديات ومراجعات. اختر قالبًا وأضف صورتك وكلامك ثم صدّرها. بدون تسجيل.',
-    h1: 'قوالب ثمنيل يوتيوب مجانية وجاهزة للتعديل',
+    h1: 'قوالب ثمنيل يوتيوب: صور مصغرة جاهزة للتعديل',
     lead: '32 قالبًا للفلوقات والسفر والطعام والتحديات والمراجعات. انقر على أحدها فيُفتح في المحرر. القالب مكوّن من طبقات عادية، فتستطيع تحريك كل جزء أو تغييره أو حذفه. بدون تسجيل وبدون علامة مائية.',
     use: 'استخدم هذا القالب',
     groups: [
@@ -866,6 +939,73 @@ const ar = {
 <p>عدّلت تصميمًا حتى صار يشبه قناتك؟ اضغط "Save as my template" في المحرر. الفيديو القادم يبدأ منه، بالخطوط والألوان والأماكن نفسها. هكذا تحصل القناة على شكل يعرفه الناس.</p>
 <h2>هل تعمل القوالب مع Shorts أيضًا؟</h2>
 <p>نعم. كل القوالب موجودة أيضًا بالمقاس الطولي 9:16. شاهد صفحة <a href="{shorts}">الصور المصغرة لفيديوهات Shorts</a>. وقبل الرفع انظر إلى صورتك في <a href="{preview}">معاينة الصورة المصغرة</a>.</p>`,
+  },
+  backgrounds: {
+    title: 'خلفيات صور مصغرة لليوتيوب مجانًا بدقة 4K | Framecut',
+    desc: 'خلفيات ثمنيل يوتيوب مجانية بتسعة ألوان: أشعة ونيون وتحدٍّ وضوء مسرح وخطوط وغيرها. حمّلها بمقاس 3840 × 2160 أو لفيديوهات Shorts، بدون تسجيل وبدون علامة مائية.',
+    h1: 'خلفيات صور مصغرة لليوتيوب مجانًا',
+    lead: 'اختر خلفية ولونها والجهة التي تقف فيها، ثم حمّلها بدقة 4K. أو ضع نفسك أمامها مباشرة. بدون تسجيل وبدون علامة مائية، ومجانية أيضًا للفيديوهات التي تربح منها.',
+    color: 'اللون',
+    colors: {
+      red: 'أحمر',
+      orange: 'برتقالي',
+      yellow: 'أصفر',
+      green: 'أخضر',
+      teal: 'فيروزي',
+      blue: 'أزرق',
+      purple: 'بنفسجي',
+      pink: 'وردي',
+      black: 'أسود',
+    },
+    spot: 'مكانك في الصورة',
+    spots: { left: 'يسار', middle: 'وسط', right: 'يمين' },
+    size: 'المقاس',
+    file: 'الملف',
+    save: 'حمّل الخلفية',
+    use: 'ضعني أمامها',
+    again: 'ارسم واحدة أخرى',
+    alt: 'خلفية ثمنيل يوتيوب',
+    pick: 'اثنا عشر نوعًا من الخلفيات',
+    pick_text: 'انقر على واحدة فتظهر في الأعلى، وهناك تغيّر لونها ومقاسها.',
+    styles: {
+      rays: ['أشعة', 'كل العيون تذهب إلى الوسط. للأخبار الكبيرة والأسعار والتحديات.'],
+      versus: ['تحدٍّ', 'لونان وبينهما برق. لمقارنة شيء بشيء.'],
+      spotlight: ['ضوء المسرح', 'ظلام حولك وضوء خلف رأسك. للقصص والكلام الجاد.'],
+      speed: ['خطوط السرعة', 'كأنها من قصة مصورة. للصدمة والسرعة والوجه المندهش.'],
+      horizon: ['أفق النيون', 'شمس كبيرة فوق أرض مضيئة. للألعاب والموسيقى والقيادة ليلًا.'],
+      dots: ['نقاط الكوميكس', 'قوية وبسيطة. مناسبة تحت كلمة واحدة ضخمة.'],
+      tubes: ['أضواء النيون', 'جدار استوديو بضوء من لونين. للبودكاست والألعاب.'],
+      paper: ['طبقات الورق', 'ظلال ناعمة بين الطبقات. للأشغال اليدوية والأطفال والشروحات.'],
+      chart: ['رسم بياني', 'خط يصعد، وينزل إذا اخترت الأحمر. للمال والأرباح.'],
+      stripes: ['خطوط مائلة', 'هادئة وحديثة. للقوائم والدروس والأخبار.'],
+      space: ['الفضاء', 'كوكب ونجوم وسحابة ملونة. للعلوم والأسئلة الكبيرة.'],
+      lights: ['أضواء ناعمة', 'أضواء ضبابية مثل شارع في الليل. للطعام والسهرات والأحاديث.'],
+    },
+    two: 'في الأعلى: خلفيتان من هذه الصفحة. في الأسفل: الخلفيتان نفسهما مع شخص وعنوان.',
+    two_alt: 'خلفيتان مجانيتان لصور يوتيوب المصغرة، والثمنيل الجاهز المصنوع بكل واحدة منهما',
+    body: `
+<h2>من خلفية إلى ثمنيل</h2>
+<ol>
+<li>اختر الجهة التي تقف فيها. ينتقل ضوء الخلفية إلى ما وراء رأسك، وتبقى الجهة الأخرى هادئة للعنوان.</li>
+<li>اضغط "ضعني أمامها". يُفتح المحرر وهذه الخلفية موجودة في كل تصميم فيه مكان.</li>
+<li>أضف صورتك. تُقص من خلفيتها ويبقى وجهك كما هو.</li>
+<li>اكتب من كلمتين إلى أربع كلمات ثم صدّر الصورة.</li>
+</ol>
+{two}
+<h2>أي لون تختار؟</h2>
+<ul>
+<li><strong>لونًا لا تلبسه.</strong> القميص الأحمر يختفي أمام خلفية حمراء. والأزرق خلف الوجه ينجح في أغلب الأحيان.</li>
+<li><strong>لونًا لا يستخدمه الآخرون.</strong> ابحث عن موضوعك في يوتيوب. إذا كانت أول عشر صور زرقاء فخذ البرتقالي.</li>
+<li><strong>اللون نفسه لكل حلقات السلسلة.</strong> يعرف الناس الحلقة الجديدة من لونها قبل أن يقرؤوا رقمها.</li>
+</ul>
+<h2>خلفية مرسومة أم مكان حقيقي؟</h2>
+<p>إذا كان الفيديو في مكان معروف فأظهر المكان. في <a href="{travel}">قنوات السفر التي أحصيناها</a> الصورة المعتادة هي شخص واحد ومكان واحد. أما الخلفية المرسومة فهي للفيديوهات التي لا مكان فيها: الأحاديث والقوائم والدروس والألعاب والمال والتحديات. وهي حل سريع أيضًا عندما لا يوجد خلفك إلا غرفتك.</p>
+<h2>أي مقاس تحتاج؟</h2>
+<p>ينصح يوتيوب بمقاس 3840 × 2160 للفيديوهات و2160 × 3840 لفيديوهات Shorts. كل خلفية تُرسم من جديد بالمقاس الذي تختاره ولا تُمطّ، فتبقى حوافها واضحة. كل الأرقام في صفحة <a href="{size}">مقاس ثمنيل يوتيوب</a>. وإذا كانت عندك صورة جاهزة فاستخدم <a href="{resize}">أداة تغيير حجم الصورة المصغرة</a>.</p>
+<h2>هل استخدامها مجاني؟</h2>
+<p>نعم، في كل ثمنيل وكل فيديو، حتى إذا كنت تربح منه، ولا يلزمك ذكر اسمنا. هذه ليست صورًا من مكتبة ولا صورًا بالذكاء الاصطناعي. برنامج صغير في هذه الصفحة يرسمها على جهازك، وزر "ارسم واحدة أخرى" يعطيك ترتيبًا لا يملكه غيرك.</p>
+<h2>تحتاج أكثر من خلفية؟</h2>
+<p>ابدأ بواحد من <a href="{templates}">32 قالب ثمنيل جاهز</a>، أو افتح <a href="{home}">صانع ثمنيل يوتيوب المجاني</a> بصورتك.</p>`,
   },
   shorts: {
     title: 'صورة مصغرة شورتس: تصميم ثمنيل Shorts بمقاس 9:16 | Framecut',
@@ -1196,4 +1336,4 @@ const ar = {
 <p>اقرأ أيضًا: <a href="/ar/youtube-thumbnail-size/">مقاس الصورة المصغرة الصحيح</a>، أو <a href="/ar/travel-vlog-thumbnails/">ثماني أفكار لفلوقات السفر</a>.</p>`,
   },
 };
-export const WORDS = { en, ar };
+export const WORDS = { en, ar, fr };

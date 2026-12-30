@@ -3,10 +3,12 @@
 // With the word "cards" it only makes the pictures that show when somebody shares a link. They need the others to be there.
 // With the word "features" it only makes the pictures that explain Copy a layout, Moods and the new ideas.
 // With the word "layouts" it only makes the picture with two copied layouts.
+// With the word "backgrounds" it only makes the pictures of the page with the backgrounds.
 // With the word "stories" it leaves out the designs that are filled with these photos, and makes everything else.
 import fs from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
+import { KINDS } from '../site/pages.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url)),
   out = root + 'site/img/',
@@ -35,6 +37,7 @@ async function cards() {
         shorts: ['SHORTS THUMBNAIL', big('MAKER')],
         preview: ['YOUR THUMBNAIL', big('PREVIEW IT')],
         resize: ['THUMBNAIL RESIZER', big('1280 × 720')],
+        backgrounds: ['FREE YOUTUBE THUMBNAIL', big('BACKGROUNDS')],
         copy: ['SAW ONE YOU LIKE?', big('COPY THE LAYOUT')],
         offline: ['OPEN SOURCE, NO LOGIN', big('OFFLINE')],
         fonts: ['13 ARABIC FONTS', big('إيطاليا') + big('إيطاليا', 'Marhey')],
@@ -47,19 +50,35 @@ async function cards() {
         shorts: ['صور مصغرة لفيديوهات', big('Shorts')],
         preview: ['معاينة الصورة المصغرة', big('قبل النشر')],
         resize: ['تغيير حجم الثمنيل', big('1280 × 720')],
+        backgrounds: ['خلفيات ثمنيل يوتيوب', big('مجانًا')],
         copy: ['أعجبك ثمنيل؟', big('انسخ ترتيبه')],
         offline: ['مجاني ومفتوح المصدر', big('بدون إنترنت')],
         fonts: ['13 خطًا عربيًا', big('إيطاليا') + big('إيطاليا', 'Marhey')],
+      },
+      fr: {
+        home: ['MINIATURE YOUTUBE AVEC', big('VOTRE VISAGE')],
+        size: ['TAILLE MINIATURE YOUTUBE', big('3840 × 2160')],
+        travel: ['MINIATURES DE VLOG VOYAGE', big('8 IDÉES')],
+        templates: ['MINIATURES YOUTUBE GRATUITES', big('32 MODÈLES')],
+        shorts: ['MINIATURE', big('SHORTS')],
+        preview: ['VOTRE MINIATURE', big('TESTEZ-LA')],
+        resize: ['REDIMENSIONNER', big('1280 × 720')],
+        backgrounds: ['MINIATURE YOUTUBE', big('FONDS 4K')],
+        copy: ['UNE MINIATURE VOUS PLAÎT ?', big('COPIEZ-LA')],
+        offline: ['OPEN SOURCE, SANS COMPTE', big('HORS LIGNE')],
+        fonts: ['13 POLICES ARABES', big('إيطاليا') + big('إيطاليا', 'Marhey')],
       },
     },
     view = await browser.newPage({ viewport: { width: 1200, height: 630 } });
   for (const [lang, all] of Object.entries(say))
     for (const [name, [a, b]] of Object.entries(all)) {
       const wall =
-          name === 'templates'
-            ? ['day', 'route', 'review', 'levels', 'dark', 'change', 'search', 'photos', 'note']
-            : ['arrive', 'point', 'map', 'behind', 'line', 'split', 'quiet', 'number', 'object'],
-        full = ['travel', 'templates'].includes(name),
+          name === 'backgrounds'
+            ? ['rays', 'space', 'versus', 'horizon', 'dots', 'tubes', 'chart', 'speed', 'paper']
+            : name === 'templates'
+              ? ['day', 'route', 'review', 'levels', 'dark', 'change', 'search', 'photos', 'note']
+              : ['arrive', 'point', 'map', 'behind', 'line', 'split', 'quiet', 'number', 'object'],
+        full = ['travel', 'templates', 'backgrounds'].includes(name),
         side = { shorts: ['short-arrive', 'short-behind', 'short-number'], preview: ['../near/spice', 'vlog', '../near/oia'] }[
           name
         ];
@@ -79,7 +98,7 @@ async function cards() {
         .brand img{width:52px;display:block} .frame{position:absolute;inset:16px;border:7px solid #c1fa65}</style>
         <body class="${full ? 'full' : side ? 'part' : ''}">${
           full
-            ? `<div class="wall">${wall.map(id => pic(lang, name === 'templates' ? 'template-' + id : id)).join('')}</div><div class="shade"></div>`
+            ? `<div class="wall">${wall.map(id => pic(name === 'backgrounds' ? name : lang, name === 'templates' ? 'template-' + id : id)).join('')}</div><div class="shade"></div>`
             : side
               ? `<div class="side ${name}">${side.map(id => pic(lang, id)).join('')}</div>`
               : '<div class="photo"></div>'
@@ -127,7 +146,11 @@ await run(`X.pic(X.s.P.place).spot = [0.52, 0.66]; X.pic(X.s.P.thing).spot = [0.
 const words = {
   en: { a: 'FIRST DAY IN', b: 'ITALY', ep: 'PART 1', number: '5€ vs 500€' },
   ar: { a: 'أول نهار ف', b: 'إيطاليا', ep: 'الجزء الأول', number: '5€ vs 500€' },
+  fr: { a: 'PREMIER JOUR EN', b: 'ITALIE', ep: 'PARTIE 1', number: '5€ vs 500€' },
 };
+// One language alone: node tools/site-pictures.mjs fr
+const only = Object.keys(words).find(l => process.argv.includes(l));
+if (only) for (const l of Object.keys(words)) if (l !== only) delete words[l];
 // A template as a WebP picture. change is code that may alter the layers in d first.
 const draw = (id, p, width, change = '', raw = false) =>
   run(`
@@ -140,11 +163,16 @@ const EMPTY = { me: null, shot: null, place: null, thing: null, a: '', b: '', ep
 const ids = await run('return X.TEMPLATES.map(t => t.id)'),
   own = await run('return X.TEMPLATES.filter(t => t.sample?.ar).map(t => t.id)'), // these tell their own story
   layouts = process.argv.includes('layouts'),
-  features = layouts || process.argv.includes('features'),
+  backgrounds = process.argv.includes('backgrounds'),
+  features = layouts || backgrounds || process.argv.includes('features'),
   stories = features || process.argv.includes('stories'),
   mine = stories ? [] : ids.filter(id => !own.includes(id)),
   tall = ['arrive', 'behind', 'vlog', 'point', 'map', 'number', 'studio', 'quiet'],
-  trip = { en: { a: '5 VILLAGES IN', b: 'ONE DAY' }, ar: { a: '5 قرى ف', b: 'نهار واحد' } },
+  trip = {
+    en: { a: '5 VILLAGES IN', b: 'ONE DAY' },
+    ar: { a: '5 قرى ف', b: 'نهار واحد' },
+    fr: { a: '5 VILLAGES EN', b: 'UN JOUR' },
+  },
   { place, thing } = await run('return X.s.P');
 for (const [lang, w] of Object.entries(words)) {
   for (const id of mine) save(`${lang}/${id}.webp`, await draw(id, w, 640));
@@ -184,7 +212,8 @@ const explain = await browser.newPage({ viewport: { width: 1200, height: 675 }, 
           ['data:image/png;base64,' + png.toString('base64'), type, q],
         );
     if (name !== 'ideas') save(`${lang}/feature-${name}.webp`, await as('image/webp', 0.84));
-    if (lang === 'en' && name !== 'layouts') save(`../../docs/images/${name}.jpg`, await as('image/jpeg', 0.86));
+    if (lang === 'en' && !['layouts', 'backgrounds'].includes(name))
+      save(`../../docs/images/${name}.jpg`, await as('image/jpeg', 0.86));
   };
 // a thumbnail somebody else could have made, and what Framecut reads in it
 // (extra: code that changes the finished layers)
@@ -199,15 +228,57 @@ const example = (id, p, extra = '') =>
       await new Promise(r => setTimeout(r, 500));
       const c = X.picture(d, 1280), L = await X.readLayout(c);
       return { url: c.toDataURL('image/webp', 0.9), L }`);
+// The backgrounds: twelve plain ones, and two of them with a person and a title
+await page.addScriptTag({ content: fs.readFileSync(root + 'site/backdrops.js', 'utf8') + ';window.backdrop = backdrop;' });
+const plain = (style, color, spot, seed = 1) =>
+  `const c = Object.assign(document.createElement('canvas'), { width: 1920, height: 1080 });
+    window.backdrop(c.getContext('2d'), 1920, 1080, ${JSON.stringify({ style, color, spot, seed })});`;
+if (!layouts) {
+  for (const [id, color] of Object.entries(KINDS))
+    save(
+      `backgrounds/${id}.webp`,
+      await run(`${plain(id, color, 0.5)}
+        const d = Object.assign(document.createElement('canvas'), { width: 640, height: 360 }), g = d.getContext('2d');
+        g.imageSmoothingQuality = 'high';
+        g.drawImage(c, 0, 0, 640, 360);
+        return d.toDataURL('image/webp', 0.86);`),
+    );
+  for (const lang of Object.keys(words)) {
+    const top = [],
+      done = [];
+    for (const [style, color, seed, id, me, all] of [
+      ['rays', 'blue', 1, 'arrive', 'gamer', { en: ['I WON', '$5,000'], ar: ['ربحت', '5000€'], fr: ['J’AI GAGNÉ', '5000€'] }],
+      ['chart', 'red', 4, 'arrive', 'broke', { en: ['I LOST', 'IT ALL'], ar: ['خسرت', 'كلشي'], fr: ['J’AI TOUT', 'PERDU'] }],
+    ]) {
+      const [a, b] = all[lang],
+        spot = 0.7;
+      top.push(await run(`${plain(style, color, spot, seed)} return c.toDataURL('image/webp', 0.9);`));
+      const place = await run(`${plain(style, color, spot, seed)} return X.addPic(c, { name: 'Background', rev: 0 });`);
+      done.push(
+        await draw(id, { ...EMPTY, me, place, a, b, emoji: '' }, 1280, `d.layers = d.layers.filter(l => l.kind !== 'flag');`),
+      );
+    }
+    await photograph(
+      'backgrounds',
+      `<div class="grid" style="grid-template:repeat(2,1fr)/repeat(2,1fr);gap:12px">${[...top, ...done].map(u => `<img src="${u}">`).join('')}</div>`,
+      lang,
+    );
+  }
+}
+if (backgrounds) {
+  await cards();
+  await browser.close();
+  process.exit();
+}
 for (const [lang, w] of Object.entries(words)) {
   await run(`X.talk('${lang}')`);
   const pairs = [],
-    short = lang === 'ar' ? { a: 'أسبوع ف' } : { a: 'A WEEK IN' };
-  for (const [id, p, en, ar] of [
-    ['studio', { me: 'podcast' }, ['I QUIT MY', 'JOB'], ['خليت', 'الخدمة']],
-    ['line', { me: 'think', place: 'tokyo' }, ['LOST IN', 'TOKYO'], ['تلفت ف', 'طوكيو']],
+    short = { a: { en: 'A WEEK IN', ar: 'أسبوع ف', fr: 'UNE SEMAINE EN' }[lang] };
+  for (const [id, p, all] of [
+    ['studio', { me: 'podcast' }, { en: ['I QUIT MY', 'JOB'], ar: ['خليت', 'الخدمة'], fr: ['J’AI QUITTÉ MON', 'JOB'] }],
+    ['line', { me: 'think', place: 'tokyo' }, { en: ['LOST IN', 'TOKYO'], ar: ['تلفت ف', 'طوكيو'], fr: ['PERDU À', 'TOKYO'] }],
   ]) {
-    const [a, b] = lang === 'ar' ? ar : en,
+    const [a, b] = all[lang],
       seen = await example(id, { ...p, a, b });
     pairs.push([seen.url, await draw('copy', { ...w, ...short, ep: '', emoji: '', copy: seen.L }, 1280)]);
   }
@@ -221,7 +292,11 @@ for (const [lang, w] of Object.entries(words)) {
   if (layouts) continue;
   const liked = await example(
     'arrive',
-    { me: 'gamer', place: 'medina', ...(lang === 'ar' ? { a: 'تلفت ف', b: 'فاس' } : { a: 'I GOT LOST', b: 'IN FES' }) },
+    {
+      me: 'gamer',
+      place: 'medina',
+      ...{ en: { a: 'I GOT LOST', b: 'IN FES' }, ar: { a: 'تلفت ف', b: 'فاس' }, fr: { a: 'PERDU', b: 'À FÈS' } }[lang],
+    },
     // an emoji and a light of two colors, to show that they come along
     `d.layers.push(X.layer('emoji', 'Emoji', { a: '😱', x: 610, y: 330, w: 120, h: 120, shadow: 10 }));
       d.layers.splice(1, 0, ...[['left', '#ff2a10'], ['right', '#2a50ff']].map(([side, color]) =>
@@ -244,7 +319,7 @@ for (const [lang, w] of Object.entries(words)) {
     `<div class="grid" style="grid-template:repeat(2,1fr)/repeat(2,1fr)">${feel.map(u => `<img src="${u}">`).join('')}</div>`,
     lang,
   );
-  if (lang === 'ar') continue;
+  if (lang !== 'en') continue;
   await photograph(
     'ideas',
     `<div class="grid" style="grid-template:repeat(3,1fr)/repeat(3,1fr)">${[
@@ -263,7 +338,7 @@ for (const [lang, w] of Object.entries(words)) {
   );
   await run(`X.talk('ar')`);
 }
-if (stories) {
+if (stories || only) {
   await cards();
   await browser.close();
   process.exit();
